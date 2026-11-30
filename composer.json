@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "dedoc/scramble": "^0.13.55",
         "intervention/image-laravel": "^4.1",
         "laravel/framework": "^13.17",
         "laravel/mcp": "^1.3",
