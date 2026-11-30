@@ -146,3 +146,14 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Project operating rules
+
+Shared agent rules live in `docs/agent/`. Read `docs/agent/OPERATING_SYSTEM.md` first. Related files: `SKILLS.md`, `TESTING.md`, `LARAVEL_BOOST.md`, `LARAVEL_PACKAGES.md`.
+
+- Discover before changing files. Ask for approval before non-trivial changes.
+- Assess Caveman, Ponytail and Matt Pocock skills each request. Use only what helps. If a command does not exist in your agent, follow the written rule.
+- Use Laravel Boost tools (or Artisan if they are down) for docs, schema and errors. Never guess an API.
+- Prefer installed packages. Add no dependency without approval.
+- Run tests, PHPStan and Pint before finishing. Report only what you actually ran.
+- This project needs PHP 8.4 or newer.

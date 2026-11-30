@@ -5,7 +5,7 @@
             "type": "local",
             "enabled": true,
             "command": [
-                "php",
+                "C:\\Users\\mohta\\.laramonster\\php\\8.4\\php.exe",
                 "artisan",
                 "boost:mcp"
             ]
