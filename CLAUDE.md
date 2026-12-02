@@ -171,3 +171,7 @@ Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, 
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at repo root. See `docs/agents/domain.md`.
+
+## Project log
+
+`docs/agent/PROJECT_LOG.md` is the memory of this project. Read it at the start of every session. After every action that changes the project, append one entry to it before you finish your reply.

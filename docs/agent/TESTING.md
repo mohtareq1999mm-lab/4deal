@@ -1,10 +1,10 @@
-# Testing
+﻿# Testing
 
 ## Commands
 
 Use PHP 8.4. On this machine `php` on PATH may be 8.2, so use `C:\Users\mohta\.laramonster\php\8.4\php.exe`.
 
-- Tests: `php artisan test --compact` (narrow with a path or `--filter=`).
+- Tests: `php artisan test --compact` runs everything. Narrow with `--testsuite=Unit|Integration|Feature|System|Acceptance`, a path or `--filter=`.
 - Static analysis: `vendor/bin/phpstan analyse --memory-limit=1G` (config: `phpstan.neon`, Larastan level 5).
 - Style: `vendor/bin/pint --dirty --format agent`. Never use `--test` locally.
 - Frontend: `npm run build`.
@@ -27,3 +27,15 @@ Treat these as four separate states. Never call a package operational because Co
 - Create tests with `php artisan make:test --phpunit {name}`. Use factories.
 - New logic gets a test that fails when it breaks.
 - Rerun a test after each change to it.
+
+## Test suites
+
+| Suite | Folder | What it checks |
+|---|---|---|
+| Unit | `tests/Unit` | One function or class alone, no database or HTTP. |
+| Integration | `tests/Integration` | Several parts together, such as models with the database. |
+| Feature | `tests/Feature` | One HTTP endpoint or feature end to end. |
+| System | `tests/System` | The whole application boots and runs (health, config). |
+| Acceptance | `tests/Acceptance` | What a user or the business expects, as a user flow. |
+
+CI runs all five, one after the other, and stops at the first failure. Every new feature gets tests in the suites that fit it.

@@ -57,6 +57,10 @@ jobs:
           fi
 
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-      - run: php artisan test --compact
+      - name: Tests (unit, integration, feature, system, acceptance)
+        run: |
+          for suite in Unit Integration Feature System Acceptance; do
+            php artisan test --compact --testsuite=$suite || exit 1
+          done
       - run: npm run build
       - run: composer audit

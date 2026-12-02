@@ -39,3 +39,8 @@ VERIFIED (checked directly), TESTED (a test ran and passed), INFERRED (reasoned,
 ## Agent compatibility
 
 Plugin commands (`/caveman`, `/ponytail`, Matt skills) exist only in agents that load those plugins. If a command is missing, follow the written rule instead of the command. Do not assume other agents share Claude Code's syntax.
+
+## Project log
+
+Read docs/agent/PROJECT_LOG.md first in every session. Append one entry after every action that changes the project. This is part of the definition of done.
+

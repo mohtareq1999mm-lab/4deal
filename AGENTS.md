@@ -157,3 +157,7 @@ Shared agent rules live in `docs/agent/`. Read `docs/agent/OPERATING_SYSTEM.md` 
 - Prefer installed packages. Add no dependency without approval.
 - Run tests, PHPStan and Pint before finishing. Report only what you actually ran.
 - This project needs PHP 8.4 or newer.
+
+## Project log
+
+`docs/agent/PROJECT_LOG.md` is the memory of this project. Read it at the start of every session. After every action that changes the project, append one entry to it before you finish your reply.
