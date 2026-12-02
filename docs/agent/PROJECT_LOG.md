@@ -1,4 +1,4 @@
-﻿# Project Log
+# Project Log
 
 Running record of what happened in this project. Read this file first in a new session instead of scanning the whole repo.
 
@@ -14,7 +14,8 @@ Running record of what happened in this project. Read this file first in a new s
 
 - Stack: Laravel 13.44, PHP 8.4 (needs >= 8.4.1; `php` on PATH may be 8.2, use `C:\Users\mohta\.laramonster\php\8.4\php.exe`).
 - Repo: `https://github.com/mohtareq1999mm-lab/4deal`, branch `main`.
-- App code: only the stock welcome route and `User`. No API routes yet.
+- App code: only the stock welcome route and `User`. No API routes yet. Epic 1 plan written and waiting for confirmation: `docs/epic-1/PLAN.md` (read it before Epic 1 work; it holds every architecture decision and why).
+- Planned (not done yet): MySQL 8 for production and tests, modules in `app/Modules/{Identity, Admin, Authorization, Audit, Settings, Notification}` + `app/Support`, separate admins table and guard, JWT (jwt-auth) + own refresh tokens. Dependencies to add after confirmation: jwt-auth, firebase/php-jwt, spatie/laravel-translatable, resend/resend-php; remove spatie/laravel-data.
 - Tests: five suites (Unit, Integration, Feature, System, Acceptance), run in CI. See `docs/agent/TESTING.md`.
 - Planning source: ClickUp space 4Deal. Epic 1 tasks are in `docs/epic-1/tasks.md`.
 - Shared agent rules: `docs/agent/OPERATING_SYSTEM.md`.
@@ -32,3 +33,5 @@ Running record of what happened in this project. Read this file first in a new s
 - 2026-12-02: Added a project log (this file) and rules in CLAUDE.md, AGENTS.md and OPERATING_SYSTEM.md. Added Integration, System and Acceptance test suites with one test each; CI now runs all five suites. Files: docs/agent/PROJECT_LOG.md, phpunit.xml, tests/*, .github/workflows/ci.yml, docs/agent/TESTING.md. Result: all five suites, PHPStan and Pint passed locally; CI not run yet.
 - 2026-12-02: Added the project-log skill so agents read and update this file. Files: .claude/skills/project-log/SKILL.md, .agents/skills/project-log/SKILL.md. Result: files written; not yet loaded in a new session.
 - 2026-12-02: Committed and pushed the test suites, CI change, project log, project-log skill and Epic 1 task export to origin/main. Result: pushed.
+- 2026-12-02: Grilled Epic 1 story by story (7 rounds) and settled the architecture: MySQL 8, modules per domain, separate admins, JWT + own refresh tokens, activitylog audit with MySQL triggers, one verification-codes table, Turnstile, Google ID token, own settings registry, translatable, Resend + failover mailer, failover queue, FormRequest + Resources, error envelope with request_id. Files: docs/epic-1/PLAN.md. Result: plan saved, waiting for user confirmation; no code or dependency changes.
+- 2026-12-02: Committed and pushed docs/epic-1/PLAN.md and this log update to origin/main. Plan still waiting for confirmation.
