@@ -1,6 +1,28 @@
-﻿# Epic 1: Foundation
+# Epic 1: Foundation
 
 Source: ClickUp, space 4Deal, folder EP-1, list "Sprint 1 (11/29 - 12/5)". Exported 2026-12-02. 62 tasks, all status Open.
+
+Plan: `PLAN.md`. Build runbook for agents: `IMPLEMENTATION.md`. Story sprint tags re-checked against ClickUp on 2026-12-03 (no change).
+
+## Stage to story map
+
+| Stage | Story |
+|---|---|
+| S0 to S3, S5 | Setup (plan, specs, dependencies, MySQL tests, module skeletons) |
+| S4 | E1-13, E1-08, E1-07 (BE) |
+| S5a | E1-05 (audit core) |
+| S5b | E1-06 (settings core, legal documents) |
+| S6 | E1-09 |
+| S7 | E1-04 |
+| S8 | E1-12, E1-03 (Admin sign-in) |
+| S9 | E1-01 |
+| S10 | E1-03 (User) |
+| S11 | E1-05 |
+| S12 | E1-06 |
+| S13 | E1-02 |
+| S14 | E1-10 |
+| S15 | E1-11, E1-01 (release mobile) |
+| S16 | Epic close |
 
 Epic task: [Epic 1: Foundation](https://app.clickup.com/t/123nktk116w), priority high, tags `epic-1`, `wave-1`.
 
@@ -9,7 +31,8 @@ Each story (E1-nn) is assigned to Karim Naser, Eyad Osama, Mohamed Tareq and Esr
 
 ## [E1-01 Register and verify an account](https://app.clickup.com/t/123nktk1177)
 
-Priority: high. Sprint: 1.
+Priority: high. Sprint: 1. Build stages: S9, S15.
+Updated 2026-12-03, see ClickUp: Arabic-digit rule and mobile release behaviour clarified.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
@@ -31,7 +54,8 @@ Priority: normal. Sprint: 2.
 
 ## [E1-03 Sign in, sign out and recover a password](https://app.clickup.com/t/123nktk1179)
 
-Priority: high. Sprint: 1.
+Priority: high. Sprint: 1. Build stages: S8 (Admin), S10 (User).
+Updated 2026-12-03, see ClickUp: refresh token grace window (20 seconds) added.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
@@ -53,7 +77,8 @@ Priority: high. Sprint: 1.
 
 ## [E1-05 Audit log](https://app.clickup.com/t/123nktk117b)
 
-Priority: high. Sprint: 2.
+Priority: high. Sprint: 2. Build stages: S5a, S11.
+Updated 2026-12-03, see ClickUp: database enforcement replaced by application-only protection.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
@@ -117,7 +142,8 @@ Priority: normal. Sprint: 2.
 
 ## [E1-11 Suspend and reactivate an account](https://app.clickup.com/t/123nktk12qk)
 
-Priority: high. Sprint: 2.
+Priority: high. Sprint: 2. Build stage: S15.
+Updated 2026-12-03, see ClickUp: simple users list added.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
@@ -128,7 +154,8 @@ Priority: high. Sprint: 2.
 
 ## [E1-12 First Admin and Admin accounts](https://app.clickup.com/t/123nktk12qm)
 
-Priority: high. Sprint: 1.
+Priority: high. Sprint: 1. Build stage: S8.
+Updated 2026-12-03, see ClickUp: invitation code validity and Admin list clarified.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
@@ -139,7 +166,8 @@ Priority: high. Sprint: 1.
 
 ## [E1-13 Scheduler and queue foundation](https://app.clickup.com/t/123nktk12qn)
 
-Priority: high. Sprint: 1.
+Priority: high. Sprint: 1. Build stage: S4.
+Updated 2026-12-03, see ClickUp: two always-running workers and failed-job alert rules added.
 
 | Sub-task | Priority | Sprint |
 |---|---|---|
