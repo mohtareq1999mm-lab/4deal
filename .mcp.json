@@ -1,7 +1,7 @@
 {
     "mcpServers": {
         "laravel-boost": {
-            "command": "C:\\Users\\mohta\\.laramonster\\php\\8.4\\php.exe",
+            "command": "${USERPROFILE}\\.laramonster\\php\\8.4\\php.exe",
             "args": [
                 "artisan",
                 "boost:mcp"

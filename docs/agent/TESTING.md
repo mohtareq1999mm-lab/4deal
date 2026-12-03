@@ -2,7 +2,7 @@
 
 ## Commands
 
-Use PHP 8.4. On this machine `php` on PATH may be 8.2, so use `C:\Users\mohta\.laramonster\php\8.4\php.exe`.
+Use PHP 8.4. `php` on PATH may be a different version (8.2 on one machine, 8.5 on another), so use `%USERPROFILE%\.laramonster\php\8.4\php.exe` (PHP 8.4.28 here).
 
 - Tests: `php artisan test --compact` runs everything. Narrow with `--testsuite=Unit|Integration|Feature|System|Acceptance`, a path or `--filter=`.
 - Static analysis: `vendor/bin/phpstan analyse --memory-limit=1G` (config: `phpstan.neon`, Larastan level 5).

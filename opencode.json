@@ -5,7 +5,7 @@
             "type": "local",
             "enabled": true,
             "command": [
-                "C:\\Users\\mohta\\.laramonster\\php\\8.4\\php.exe",
+                "{env:USERPROFILE}\\.laramonster\\php\\8.4\\php.exe",
                 "artisan",
                 "boost:mcp"
             ]

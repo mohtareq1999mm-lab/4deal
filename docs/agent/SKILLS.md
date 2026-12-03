@@ -1,6 +1,6 @@
 # Skills
 
-Verified against installed plugins: caveman 4.2.0, ponytail 5.3.3, mattpocock-skills 1.3.1.
+Installed plugin versions (checked with `claude plugin list` on 2026-12-03): caveman 5.1.0, ponytail 5.3.3, mattpocock-skills 1.3.2. Every skill name below was checked against the installed plugin folders (`~/.claude/plugins/cache`) on the same date and exists.
 
 ## Caveman
 

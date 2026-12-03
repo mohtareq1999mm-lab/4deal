@@ -14,7 +14,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 
 ## Rules for every stage
 
-- **PHP:** use `C:\Users\mohta\.laramonster\php\8.4\php.exe`. Composer: `C:\Users\mohta\.laramonster\bin\composer.phar`. In CI, use plain `php`.
+- **PHP:** use `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Composer: `%USERPROFILE%\.laramonster\bin\composer.phar`. In CI, use plain `php`.
 - **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `app/Modules/<Module>/<Folder>/` and fix the namespace. Migrations, factories and seeders stay in `database/`.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
