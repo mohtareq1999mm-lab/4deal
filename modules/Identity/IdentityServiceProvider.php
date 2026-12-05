@@ -5,12 +5,15 @@ namespace Modules\Identity;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
+use Modules\Identity\Repositories\EloquentUserRepository;
+use Modules\Identity\Repositories\UserRepository;
 
 class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         config(['jwt' => array_merge(config('jwt', []), require __DIR__.'/config/jwt.php')]);
+        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
         config(['identity' => require __DIR__.'/config/identity.php']);
     }
 
