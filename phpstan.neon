@@ -11,3 +11,4 @@ parameters:
         - modules/Identity/Database/Migrations
         - modules/Settings/Database/Migrations
         - modules/Authorization/Database/Migrations
+        - modules/Audit/Database/Migrations
