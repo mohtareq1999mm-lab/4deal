@@ -16,6 +16,7 @@ class AdminServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+        $this->loadTranslationsFrom(__DIR__.'/lang', 'admin');
         $this->commands([CreateFirstAdminCommand::class]);
 
         Route::prefix('api/v1')

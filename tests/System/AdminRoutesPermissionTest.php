@@ -17,6 +17,8 @@ class AdminRoutesPermissionTest extends TestCase
         'GET api/v1/admin/me/permissions',
         'POST api/v1/admin/auth/change-password',
         'POST api/v1/admin/auth/backup-codes/regenerate',
+        'POST api/v1/admin/invitations/code',
+        'POST api/v1/admin/invitations/accept',
     ];
 
     public function test_t_c_e1_04_06_every_admin_route_has_permission_middleware(): void
