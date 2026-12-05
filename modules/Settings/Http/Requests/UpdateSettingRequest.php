@@ -1,0 +1,66 @@
+<?php
+
+namespace Modules\Settings\Http\Requests;
+
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use Illuminate\Foundation\Http\FormRequest;
+use Modules\Settings\SettingDefinition;
+use Modules\Settings\SettingsRegistry;
+
+class UpdateSettingRequest extends FormRequest
+{
+    public function definition(): SettingDefinition
+    {
+        return SettingsRegistry::find((string) $this->route('key')) ?? throw new ApiException(ErrorCode::SettingsUnknownKey);
+    }
+
+    public function authorize(): bool
+    {
+        return (bool) $this->user('admin')?->hasPermissionTo($this->definition()->permission);
+    }
+
+    /**
+     * Type rules only; the numeric limits are checked by the action so they answer settings.out_of_limits.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $definition = $this->definition();
+
+        return match ($definition->type) {
+            'int' => ['value' => ['required', 'integer']],
+            'bool' => ['value' => ['required', 'boolean']],
+            'string' => ['value' => ['nullable', 'string', 'max:'.$definition->max, ...$this->stringFormat($definition->key)]],
+            'array' => [
+                'value' => ['present', 'array'],
+                'value.*.name' => ['required', 'string', 'max:100'],
+                'value.*.details' => ['required', 'string', 'max:255'],
+                'value.*.enabled' => ['required', 'boolean'],
+            ],
+            default => ['value' => ['prohibited']],
+        };
+    }
+
+    public function settingValue(): mixed
+    {
+        $value = $this->validated('value');
+
+        return $this->definition()->type === 'array'
+            ? array_map(fn (array $item) => ['name' => $item['name'], 'details' => $item['details'], 'enabled' => (bool) $item['enabled']], $value)
+            : $value;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function stringFormat(string $key): array
+    {
+        return match ($key) {
+            'support_email' => ['email'],
+            'support_whatsapp' => ['regex:/^\+?[0-9]{8,19}$/'],
+            default => [],
+        };
+    }
+}

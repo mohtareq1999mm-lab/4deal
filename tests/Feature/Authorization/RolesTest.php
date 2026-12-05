@@ -77,11 +77,11 @@ class RolesTest extends TestCase
     public function test_t_c_e1_04_03_permissions_are_sum_of_roles(): void
     {
         $admin = $this->adminWith(['audit.view']);
-        $admin->assignRole($this->adminWith(['settings.manage'])->roles->first());
+        $admin->assignRole($this->adminWith(['settings.view'])->roles->first());
 
         $names = $this->actingAsAdmin($admin)->getJson('/api/v1/admin/me/permissions')->assertOk()->json('data.permissions');
 
-        $this->assertEqualsCanonicalizing(['audit.view', 'settings.manage'], $names);
+        $this->assertEqualsCanonicalizing(['audit.view', 'settings.view'], $names);
     }
 
     public function test_t_c_e1_04_04_admin_without_permission_gets_403_envelope(): void
