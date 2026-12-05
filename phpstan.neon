@@ -4,4 +4,5 @@ includes:
 parameters:
     paths:
         - app
+        - modules
     level: 5

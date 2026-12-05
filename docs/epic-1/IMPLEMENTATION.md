@@ -15,7 +15,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 ## Rules for every stage
 
 - **PHP:** use `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Composer: `%USERPROFILE%\.laramonster\bin\composer.phar`. In CI, use plain `php`.
-- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `app/Modules/<Module>/<Folder>/` and fix the namespace. Migrations, factories and seeders stay in `database/`.
+- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `modules/<Module>/<Folder>/` (namespace `Modules\<Module>`) and fix the namespace. Module-specific config goes in `modules/<Module>/config/`; only env-bound keys stay in `config/` (env() is allowed only there). Migrations, factories and seeders stay in `database/`.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
   - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. No body: HTTP 204.
@@ -96,7 +96,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 - Link each spec from `tasks.md`.
 - Done when: 13 specs exist and every criterion has at least one test case id.
 
-### [ ] S2 Dependencies
+### [x] S2 Dependencies
 ```
 composer remove spatie/laravel-data
 composer require php-open-source-saver/jwt-auth firebase/php-jwt spatie/laravel-translatable resend/resend-php
@@ -108,7 +108,7 @@ php artisan jwt:secret --no-interaction
 - Publish the permission and activitylog configs if they are missing.
 - Done when: `composer install` is clean, all suites are green, and `composer audit` is clean.
 
-### [ ] S3 Tests on MySQL
+### [x] S3 Tests on MySQL
 - `phpunit.xml`: `DB_CONNECTION=mysql`, `DB_DATABASE=4deal_testing`. Remove the SQLite `:memory:` lines.
 - `.github/workflows/ci.yml`:
   - Add a `mysql:8` service with a health check.
@@ -159,8 +159,8 @@ php artisan jwt:secret --no-interaction
     - The cache still works when the redis store throws.
 - Done when: the checks pass and a manual `curl /api/v1/nope` shows the envelope.
 
-### [ ] S5 Module skeletons
-- Make `app/Modules/{Identity,Admin,Authorization,Audit,Settings,Notification}/`. Each gets a `<Module>ServiceProvider.php` and a `routes.php`.
+### [x] S5 Module skeletons
+- Make `modules/{Identity,Admin,Authorization,Audit,Settings,Notification}/`. Each gets a `<Module>ServiceProvider.php` and a `routes.php`.
 - Register the providers in `bootstrap/providers.php`. Each provider loads its routes with the `api/v1` prefix and the `api` middleware.
 - Make only the folders the module needs now. Add the others later as needed.
 - Done when: `php artisan route:list --path=api` works and all suites are green.
@@ -386,3 +386,30 @@ php artisan jwt:secret --no-interaction
 - Record the manual test cases with their evidence in ClickUp. A peer tester who is not the author runs them.
 - Tick every story in `tasks.md`. Update "Current state" in `PROJECT_LOG.md`.
 - Done when: the user accepts the epic.
+
+## Tickets (GitHub)
+
+Every ticket is built from this file. Each ticket covers the stages below; tick the stage here when the ticket is done. Spec: issue #1.
+
+| Ticket | Title | Stages |
+|---|---|---|
+| #2 | Domain docs and Epic 1 story specs | S1 |
+| #3 | Prefactor: dependency swap, MySQL tests, module skeletons | S2, S3, S5 |
+| #4 | Response envelope and request id | S4 (envelope, request id, language) |
+| #5 | Business time | S4 (time) |
+| #6 | Failover and alerts | S4 (queue, cache, mail, alert, scheduler) |
+| #7 | Audit core | S5a |
+| #8 | Settings core | S5b |
+| #9, #10 | Admin sign-in, backup codes | S8 |
+| #11 | Roles | S7 |
+| #12 | Invitations | S8 |
+| #13 | Register | S9 |
+| #14, #15 | User sign-in, recovery | S10 |
+| #16 | Audit endpoint | S11 |
+| #17 | Settings endpoints | S12 |
+| #18 | Google | S13 |
+| #19 | Account details | S14 |
+| #20 | Suspend | S15 |
+| #21 | Release mobile | S15 |
+
+Check each ticket's body on GitHub for its exact scope.
