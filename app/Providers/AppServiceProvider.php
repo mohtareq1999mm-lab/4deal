@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\Queue\FailedJobAlerter;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Event::listen(JobFailed::class, function (JobFailed $event): void {
+            try {
+                app(FailedJobAlerter::class)->recordFailure($event->job->resolveName(), $event->exception->getMessage());
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 }
