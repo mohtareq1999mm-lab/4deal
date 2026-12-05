@@ -9,6 +9,7 @@ return [
         'unauthenticated' => 'You must sign in first.',
         'forbidden' => 'You are not allowed to do this.',
         'invalid_credentials' => 'The credentials are incorrect.',
+        'current_password_wrong' => 'The current password is incorrect.',
         'google_only_account' => 'Your account uses Google. Sign in with Google, or use Forgot password to create a password.',
         'account_suspended' => 'Your account is suspended. Contact support.',
         'account_deactivated' => 'This account is deactivated.',

@@ -8,6 +8,7 @@ use Modules\Identity\Enums\VerificationPurpose;
 
 /**
  * @property string $email
+ * @property string|null $challenge_id
  * @property string $code_hmac
  * @property int $attempts
  * @property Carbon $expires_at

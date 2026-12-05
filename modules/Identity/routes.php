@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Identity\Http\AccountController;
 use Modules\Identity\Http\AuthController;
 
 Route::prefix('auth')->group(function (): void {
@@ -10,4 +11,12 @@ Route::prefix('auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('verify-email', [AuthController::class, 'verifyEmail']);
     Route::post('resend-code', [AuthController::class, 'resendCode']);
+});
+
+Route::prefix('me')->middleware(['auth:api', 'account.active:api'])->group(function (): void {
+    Route::put('password', [AccountController::class, 'changePassword']);
+    Route::post('email/request', [AccountController::class, 'requestEmailChange']);
+    Route::post('email/confirm', [AccountController::class, 'confirmEmailChange']);
+    Route::put('mobile', [AccountController::class, 'changeMobile']);
+    Route::patch('language', [AccountController::class, 'changeLanguage']);
 });

@@ -9,6 +9,7 @@ return [
         'unauthenticated' => 'يجب تسجيل الدخول أولاً.',
         'forbidden' => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
         'invalid_credentials' => 'بيانات الدخول غير صحيحة.',
+        'current_password_wrong' => 'كلمة المرور الحالية غير صحيحة.',
         'google_only_account' => 'حسابك مرتبط بجوجل. سجّل الدخول بجوجل أو استخدم «نسيت كلمة المرور» لإنشاء كلمة مرور.',
         'account_suspended' => 'حسابك موقوف. تواصل مع الدعم.',
         'account_deactivated' => 'هذا الحساب معطّل.',

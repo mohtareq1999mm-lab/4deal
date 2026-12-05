@@ -12,6 +12,7 @@ enum ErrorCode: string
     case Unauthenticated = 'auth.unauthenticated';
     case Forbidden = 'auth.forbidden';
     case InvalidCredentials = 'auth.invalid_credentials';
+    case CurrentPasswordWrong = 'auth.current_password_wrong';
     case GoogleOnlyAccount = 'auth.google_only_account';
     case AccountSuspended = 'auth.account_suspended';
     case AccountDeactivated = 'auth.account_deactivated';
@@ -47,7 +48,7 @@ enum ErrorCode: string
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::SettingsOutOfLimits, self::SettingsInvalidImage,
-            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
+            self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
             self::LegalVersionLocked, self::LastSuperAdmin => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
