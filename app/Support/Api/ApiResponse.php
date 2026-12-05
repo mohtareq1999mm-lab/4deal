@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Support\Api;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Context;
+
+class ApiResponse
+{
+    public const MAX_PER_PAGE = 100;
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    public static function success(mixed $data = null, array $meta = [], ?string $message = null, int $status = 200): JsonResponse
+    {
+        $body = ['success' => true, 'data' => $data instanceof JsonResource ? $data->resolve() : $data];
+
+        if ($meta !== []) {
+            $body['meta'] = $meta;
+        }
+
+        if ($message !== null) {
+            $body['message'] = $message;
+        }
+
+        return response()->json($body + ['request_id' => Context::get('request_id')], $status);
+    }
+
+    public static function noContent(): JsonResponse
+    {
+        return response()->json(null, 204);
+    }
+
+    public static function paginated(LengthAwarePaginator $paginator): JsonResponse
+    {
+        return self::success($paginator->items(), [
+            'page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'last_page' => $paginator->lastPage(),
+        ]);
+    }
+
+    public static function perPage(Request $request, int $default = 15): int
+    {
+        return max(1, min(self::MAX_PER_PAGE, $request->integer('per_page', $default)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $errors
+     * @param  array<string, mixed>  $meta
+     */
+    public static function error(ErrorCode $code, array $errors = [], array $meta = []): JsonResponse
+    {
+        $body = [
+            'success' => false,
+            'code' => $code->value,
+            'message' => $code->message(),
+            'errors' => (object) $errors,
+        ];
+
+        if ($meta !== []) {
+            $body['meta'] = $meta;
+        }
+
+        return response()->json($body + ['request_id' => Context::get('request_id')], $code->status());
+    }
+}

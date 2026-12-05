@@ -1,0 +1,120 @@
+<?php
+
+namespace Modules\Admin\Services;
+
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use App\Support\Http\Throttle;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Modules\Admin\Models\Admin;
+use Modules\Admin\Repositories\AdminRepository;
+use Modules\Audit\Actions\AuditLogger;
+use Modules\Identity\Actions\IssueTokens;
+use Modules\Identity\Actions\VerifyTurnstile;
+use Modules\Identity\Enums\VerificationPurpose;
+use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Identity\Services\OneTimeCodeService;
+use Modules\Identity\Support\TokenPair;
+use Throwable;
+
+/**
+ * Admin sign-in in two steps. Step 1: CAPTCHA and password, answered with an opaque challenge id, never a token.
+ * Step 2: challenge id plus the emailed code (or a backup code). Only here are tokens issued.
+ */
+class AdminSignInService
+{
+    public function __construct(
+        private AdminRepository $admins,
+        private AdminBackupCodeService $backupCodes,
+        private VerifyTurnstile $turnstile,
+        private OneTimeCodeService $codes,
+        private IssueTokens $tokens,
+        private AuditLogger $audit,
+    ) {}
+
+    public function start(string $email, string $password, ?string $captchaToken, ?string $ip): string
+    {
+        $email = mb_strtolower(trim($email));
+        $rules = config('admin.sign_in');
+        $accountKey = 'admin-sign-in:'.sha1($email);
+        $ipKey = 'admin-sign-in-ip:'.$ip;
+        $lockSeconds = $rules['lock_minutes'] * 60;
+
+        Throttle::assertNotLocked([$accountKey => $rules['max_wrong_passwords'], $ipKey => $rules['ip_max_wrong_passwords']]);
+
+        $this->turnstile->handle($captchaToken, $ip);
+
+        $admin = $this->admins->findByEmail($email);
+
+        if (! $admin || ! Hash::check($password, $admin->password)) {
+            RateLimiter::hit($accountKey, $lockSeconds);
+            RateLimiter::hit($ipKey, $lockSeconds);
+            $this->audit->log('admin.sign_in_failed', $admin, new: ['email' => $email], reason: 'wrong_password', actor: $admin);
+
+            throw new ApiException(ErrorCode::InvalidCredentials);
+        }
+
+        if (! $admin->isActive()) {
+            throw new ApiException(ErrorCode::AccountDeactivated);
+        }
+
+        RateLimiter::clear($accountKey);
+
+        $challengeId = Str::random(48);
+        $code = $this->codes->issue($admin, $email, VerificationPurpose::AdminSignIn, $challengeId);
+
+        try {
+            Mail::to($admin->email)->send(new VerificationCodeMail($code, 'ar'));
+        } catch (Throwable $e) {
+            // The code step is never skipped: the Admin can still use a backup code.
+            Log::error('Admin sign-in code email failed', ['admin_id' => $admin->id, 'error' => $e->getMessage()]);
+        }
+
+        return $challengeId;
+    }
+
+    /**
+     * @return array{0: Admin, 1: TokenPair}
+     */
+    public function complete(string $challengeId, ?string $code, ?string $backupCode = null): array
+    {
+        $challenge = $this->codes->findByChallenge($challengeId, VerificationPurpose::AdminSignIn);
+        $admin = $challenge ? $this->admins->find($challenge->authenticatable_id) : null;
+
+        if (! $challenge || ! $admin) {
+            throw new ApiException(ErrorCode::ChallengeInvalid);
+        }
+
+        try {
+            if ($backupCode !== null && $backupCode !== '') {
+                $this->codes->verifyUsing(
+                    $admin,
+                    VerificationPurpose::AdminSignIn,
+                    $challengeId,
+                    fn (): bool => $this->backupCodes->consume($admin, $backupCode),
+                    ErrorCode::BackupCodeInvalid,
+                );
+                $this->audit->log('admin.backup_code_used', $admin, actor: $admin);
+            } else {
+                $this->codes->verify($admin, VerificationPurpose::AdminSignIn, (string) $code, $challengeId);
+            }
+        } catch (ApiException $e) {
+            $this->audit->log('admin.sign_in_failed', $admin, reason: $e->errorCode->value, actor: $admin);
+
+            throw $e;
+        }
+
+        if (! $admin->isActive()) {
+            throw new ApiException(ErrorCode::AccountDeactivated);
+        }
+
+        $pair = $this->tokens->handle('admin', $admin);
+        $this->audit->log('admin.sign_in', $admin, actor: $admin);
+
+        return [$admin, $pair];
+    }
+}

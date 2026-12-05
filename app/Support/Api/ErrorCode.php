@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Support\Api;
+
+/**
+ * Stable API error codes. Values never change; the frontend depends on them.
+ */
+enum ErrorCode: string
+{
+    case ValidationFailed = 'validation.failed';
+    case ArabicRequired = 'validation.arabic_required';
+    case Unauthenticated = 'auth.unauthenticated';
+    case Forbidden = 'auth.forbidden';
+    case InvalidCredentials = 'auth.invalid_credentials';
+    case CurrentPasswordWrong = 'auth.current_password_wrong';
+    case GoogleOnlyAccount = 'auth.google_only_account';
+    case GoogleDisabled = 'auth.google_disabled';
+    case GoogleTokenInvalid = 'auth.google_token_invalid';
+    case GoogleEmailUnverified = 'auth.google_email_unverified';
+    case AccountSuspended = 'auth.account_suspended';
+    case AccountDeactivated = 'auth.account_deactivated';
+    case PasswordChangeRequired = 'auth.password_change_required';
+    case TooManyAttempts = 'auth.too_many_attempts';
+    case CodeInvalid = 'auth.code_invalid';
+    case CodeExpired = 'auth.code_expired';
+    case CodeBurned = 'auth.code_burned';
+    case BackupCodeInvalid = 'auth.backup_code_invalid';
+    case ChallengeInvalid = 'auth.challenge_invalid';
+    case TokenExpired = 'auth.token_expired';
+    case RefreshReused = 'auth.refresh_reused';
+    case CaptchaFailed = 'auth.captcha_failed';
+    case RegistrationsDisabled = 'auth.registrations_disabled';
+    case EmailTaken = 'identity.email_taken';
+    case MobileTaken = 'identity.mobile_taken';
+    case ArabicDigitsNotAllowed = 'identity.arabic_digits_not_allowed';
+    case UserStateInvalid = 'identity.user_state_invalid';
+    case WrongGuard = 'auth.wrong_guard';
+    case NotFound = 'http.not_found';
+    case MethodNotAllowed = 'http.method_not_allowed';
+    case TooManyRequests = 'http.too_many_requests';
+    case SettingsUnknownKey = 'settings.unknown_key';
+    case SettingsOutOfLimits = 'settings.out_of_limits';
+    case SettingsInvalidImage = 'settings.invalid_image';
+    case LegalVersionLocked = 'legal.version_locked';
+    case CannotEditOwnRoles = 'authz.cannot_edit_own_roles';
+    case CannotGrantUnheldPermission = 'authz.cannot_grant_unheld_permission';
+    case LastSuperAdmin = 'authz.last_super_admin';
+    case RoleLocked = 'authz.role_locked';
+    case ServerError = 'server.error';
+
+    public function status(): int
+    {
+        return match ($this) {
+            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
+            self::SettingsOutOfLimits, self::SettingsInvalidImage,
+            self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid => 409,
+            self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
+            self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
+            self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,
+            self::Forbidden => 403,
+            self::NotFound => 404,
+            self::MethodNotAllowed => 405,
+            self::TooManyRequests, self::TooManyAttempts => 429,
+            self::ServerError => 500,
+        };
+    }
+
+    public function message(): string
+    {
+        return __('errors.'.$this->value);
+    }
+}

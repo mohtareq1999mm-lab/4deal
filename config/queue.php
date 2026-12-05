@@ -13,7 +13,10 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    'default' => env('QUEUE_CONNECTION', 'failover'),
+
+    /** Recipient of failed-job alerts (App\Support\Queue\FailedJobAlerter). */
+    'failed_alert_email' => env('ALERT_EMAIL'),
 
     /*
     |--------------------------------------------------------------------------
@@ -84,8 +87,8 @@ return [
         'failover' => [
             'driver' => 'failover',
             'connections' => [
+                'redis',
                 'database',
-                'deferred',
             ],
         ],
 
