@@ -5,12 +5,12 @@ namespace Modules\Identity;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
+use Modules\Identity\Repositories\EloquentOneTimePasswordRepository;
 use Modules\Identity\Repositories\EloquentRefreshTokenRepository;
 use Modules\Identity\Repositories\EloquentUserRepository;
-use Modules\Identity\Repositories\EloquentVerificationCodeRepository;
+use Modules\Identity\Repositories\OneTimePasswordRepository;
 use Modules\Identity\Repositories\RefreshTokenRepository;
 use Modules\Identity\Repositories\UserRepository;
-use Modules\Identity\Repositories\VerificationCodeRepository;
 
 class IdentityServiceProvider extends ServiceProvider
 {
@@ -18,10 +18,11 @@ class IdentityServiceProvider extends ServiceProvider
     {
         config(['jwt' => array_merge(config('jwt', []), require __DIR__.'/config/jwt.php')]);
         config(['identity' => require __DIR__.'/config/identity.php']);
+        config(['one-time-passwords' => array_merge(config('one-time-passwords', []), require __DIR__.'/config/one-time-passwords.php')]);
 
         $this->app->bind(UserRepository::class, EloquentUserRepository::class);
         $this->app->bind(RefreshTokenRepository::class, EloquentRefreshTokenRepository::class);
-        $this->app->bind(VerificationCodeRepository::class, EloquentVerificationCodeRepository::class);
+        $this->app->bind(OneTimePasswordRepository::class, EloquentOneTimePasswordRepository::class);
     }
 
     public function boot(): void

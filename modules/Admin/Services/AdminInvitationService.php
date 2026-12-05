@@ -16,9 +16,8 @@ use Modules\Admin\Repositories\AdminRepository;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Authorization\Actions\EnsureActorHoldsPermissions;
 use Modules\Authorization\Repositories\RoleRepository;
-use Modules\Identity\Actions\IssueVerificationCode;
-use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\VerificationPurpose;
+use Modules\Identity\Services\OneTimeCodeService;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -31,8 +30,7 @@ class AdminInvitationService
         private AdminRepository $admins,
         private RoleRepository $roles,
         private AdminBackupCodeService $backupCodes,
-        private IssueVerificationCode $codes,
-        private VerifyVerificationCode $verify,
+        private OneTimeCodeService $codes,
         private EnsureActorHoldsPermissions $ensureHolds,
         private AuditLogger $audit,
     ) {}
@@ -79,7 +77,7 @@ class AdminInvitationService
     public function accept(string $invitation, string $code, string $password): array
     {
         $admin = $this->resolve($invitation);
-        $this->verify->handle($admin->email, VerificationPurpose::AdminInvitation, $code);
+        $this->codes->verify($admin, VerificationPurpose::AdminInvitation, $code);
 
         return DB::transaction(function () use ($admin, $password): array {
             $this->admins->update($admin, ['password' => $password, 'status' => AdminStatus::Active, 'must_change_password' => false]);
@@ -91,7 +89,7 @@ class AdminInvitationService
 
     private function sendCode(Admin $admin): void
     {
-        $code = $this->codes->handle($admin->email, VerificationPurpose::AdminInvitation);
+        $code = $this->codes->issue($admin, $admin->email, VerificationPurpose::AdminInvitation);
 
         Mail::to($admin->email)->send(new AdminInvitationMail(Crypt::encryptString((string) $admin->id), $code));
     }

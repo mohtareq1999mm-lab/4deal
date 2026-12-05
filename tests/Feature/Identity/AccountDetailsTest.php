@@ -11,8 +11,8 @@ use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Models\User;
-use Modules\Identity\Models\VerificationCode;
 use Tests\TestCase;
 
 class AccountDetailsTest extends TestCase
@@ -118,7 +118,7 @@ class AccountDetailsTest extends TestCase
         $this->asUser('POST', '/api/v1/me/email/confirm', $access, ['code' => $this->emailedCode()])
             ->assertOk()->assertJsonPath('data.email', 'new@example.com');
         $this->assertSame('new@example.com', $user->refresh()->email);
-        $this->assertNotNull(VerificationCode::where('purpose', VerificationPurpose::EmailChange)->whereNotNull('consumed_at')->first());
+        $this->assertNull(OneTimePassword::where('purpose', VerificationPurpose::EmailChange)->first());
     }
 
     public function test_t_c_e1_10_04_wrong_and_expired_email_change_codes(): void

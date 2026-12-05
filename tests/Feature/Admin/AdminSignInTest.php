@@ -10,9 +10,9 @@ use Illuminate\Testing\TestResponse;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Models\RefreshToken;
 use Modules\Identity\Models\User;
-use Modules\Identity\Models\VerificationCode;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\TestCase;
 
@@ -197,7 +197,7 @@ class AdminSignInTest extends TestCase
         $challenge = $this->login($admin)->json('data.challenge_id');
         $code = $this->emailedCode();
 
-        $stored = VerificationCode::firstOrFail()->code_hmac;
+        $stored = OneTimePassword::firstOrFail()->password;
         $this->assertNotSame($code, $stored);
         $this->assertSame(hash_hmac('sha256', $code, config('app.key')), $stored);
 
