@@ -39,3 +39,15 @@ Treat these as four separate states. Never call a package operational because Co
 | Acceptance | `tests/Acceptance` | What a user or the business expects, as a user flow. |
 
 CI runs all five, one after the other, and stops at the first failure. Every new feature gets tests in the suites that fit it.
+
+## Test database (MySQL)
+
+All suites run on MySQL 8 (`phpunit.xml`: `DB_CONNECTION=mysql`, `DB_DATABASE=4deal_testing`). Host, port and credentials come from your `.env`.
+
+Create the database once:
+
+```sql
+CREATE DATABASE `4deal_testing` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+CI uses a `mysql:8` service with the same database name.

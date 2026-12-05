@@ -15,7 +15,8 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 ## Rules for every stage
 
 - **PHP:** use `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Composer: `%USERPROFILE%\.laramonster\bin\composer.phar`. In CI, use plain `php`.
-- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `app/Modules/<Module>/<Folder>/` and fix the namespace. Migrations, factories and seeders stay in `database/`.
+- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `modules/<Module>/<Folder>/` (namespace `Modules\<Module>`) and fix the namespace. Module-specific config goes in `modules/<Module>/config/`; only env-bound keys stay in `config/` (env() is allowed only there). Migrations, factories and seeders go in `modules/<Module>/Database/{Migrations,Factories,Seeders}` (namespace `Modules\<Module>\Database\...`); the module provider calls `loadMigrationsFrom`. Models, services (Actions), policies and jobs also stay inside the module. Nothing module-specific goes in `app/` or `database/`.
+- **Layering (ADR 0001, ticket #22):** Controller (thin: FormRequest, one Service call, Resource or `ApiResponse`) -> `Services/` (rules, transactions, audit, mail; a Service may open `DB::transaction` but runs no query) -> `Repositories/` (interface plus Eloquent class, bound in the module provider; the only code that queries) -> Model. No `Model::where`, `->save()` or `DB::` in a controller; no `Model::where` or `->save()` in a Service (`DB::transaction` is allowed there). `Actions/` stay only for single-purpose operations and also use Repositories. `tests/System/ControllerLayeringTest.php` enforces it for controllers and Services.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
   - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. No body: HTTP 204.
@@ -74,7 +75,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 - The user confirms `PLAN.md`. The success envelope, the request id and one stage per approval were confirmed on 2026-12-03.
 - Done when: the PLAN.md status says "confirmed".
 
-### [ ] S1 Domain docs and story specs
+### [x] S1 Domain docs and story specs
 - Write `GLOSSARY.md` at the repo root. It holds the terms from PLAN.md and nothing about implementation.
 - Write the ADRs in `docs/adr/`:
   - `0001-modules-per-domain.md`
@@ -96,7 +97,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 - Link each spec from `tasks.md`.
 - Done when: 13 specs exist and every criterion has at least one test case id.
 
-### [ ] S2 Dependencies
+### [x] S2 Dependencies
 ```
 composer remove spatie/laravel-data
 composer require php-open-source-saver/jwt-auth firebase/php-jwt spatie/laravel-translatable resend/resend-php
@@ -108,7 +109,7 @@ php artisan jwt:secret --no-interaction
 - Publish the permission and activitylog configs if they are missing.
 - Done when: `composer install` is clean, all suites are green, and `composer audit` is clean.
 
-### [ ] S3 Tests on MySQL
+### [x] S3 Tests on MySQL
 - `phpunit.xml`: `DB_CONNECTION=mysql`, `DB_DATABASE=4deal_testing`. Remove the SQLite `:memory:` lines.
 - `.github/workflows/ci.yml`:
   - Add a `mysql:8` service with a health check.
@@ -159,8 +160,8 @@ php artisan jwt:secret --no-interaction
     - The cache still works when the redis store throws.
 - Done when: the checks pass and a manual `curl /api/v1/nope` shows the envelope.
 
-### [ ] S5 Module skeletons
-- Make `app/Modules/{Identity,Admin,Authorization,Audit,Settings,Notification}/`. Each gets a `<Module>ServiceProvider.php` and a `routes.php`.
+### [x] S5 Module skeletons
+- Make `modules/{Identity,Admin,Authorization,Audit,Settings,Notification}/`. Each gets a `<Module>ServiceProvider.php` and a `routes.php`.
 - Register the providers in `bootstrap/providers.php`. Each provider loads its routes with the `api/v1` prefix and the `api` middleware.
 - Make only the folders the module needs now. Add the others later as needed.
 - Done when: `php artisan route:list --path=api` works and all suites are green.
@@ -203,7 +204,7 @@ php artisan jwt:secret --no-interaction
   - Manual: delivery to Gmail, Outlook and Yahoo (including Spam), and a check of the daily limits of both providers.
 - Done when: the checks pass. The manual cases are listed in the log.
 
-### [ ] S7 E1-04 Roles and permissions (module Authorization)
+### [x] S7 E1-04 Roles and permissions (module Authorization)
 - Each module has a `Enums/Permission.php` with values in `resource.action` form. Display names are in Arabic translation files.
 - `Authorization/PermissionRegistry.php` collects every module's enum.
 - A `permissions:sync` command creates any missing permissions on the `admin` guard and gives all of them to the `super-admin` role. Add it to the deploy steps in `docs/agent/`.
@@ -224,13 +225,13 @@ php artisan jwt:secret --no-interaction
 - Done when: the checks pass.
 
 ### [ ] S8 E1-12 First Admin and Admin accounts, plus Admin sign-in (modules Admin and Identity)
-- **Tables:** `admins` (status active or deactivated, must_change_password, tokens_valid_after), `admin_backup_codes` (hashed), `verification_codes`, `refresh_tokens`.
-- **Shared code service (D17):** `Identity/Actions/IssueVerificationCode` and `VerifyVerificationCode` handle every code purpose.
+- **Tables:** `admins` (status active or deactivated, must_change_password, tokens_valid_after), `admin_backup_codes` (hashed), `one_time_passwords`, `refresh_tokens`.
+- **Shared code service (D17):** `Identity/Services/OneTimeCodeService` (uses `OneTimePasswordRepository` and spatie/laravel-one-time-passwords, ADR 0009) handles every code purpose.
   - Codes are stored as an HMAC keyed with the application key.
   - A code has 6 digits, expires after 10 minutes and allows 3 tries.
   - A new code cancels the old one.
   - Sends are limited to 60 seconds apart and 3 per hour per email. When refused, the response has `meta.retry_after`.
-- **Refresh tokens (D12):** `Identity/Actions/IssueTokens`, `RotateRefreshToken` and `RevokeTokens`.
+- **Refresh tokens (D12):** `Identity/Actions/IssueTokens` and `RevokeTokens`, and `Identity/Services/SessionService::refresh` (rotation), all through `RefreshTokenRepository`.
   - Refresh tokens are hashed and rotated.
   - The previous token still works for 20 seconds after it is replaced. Reuse after that revokes the whole family.
   - The cookie is `httpOnly`, `Secure`, `SameSite=Lax`, with its path limited to the refresh endpoints.
@@ -262,7 +263,7 @@ php artisan jwt:secret --no-interaction
   - Step 2 with a wrong or expired `challenge_id` is refused.
 - Done when: the checks pass.
 
-### [ ] S9 E1-01 Register and verify (module Identity)
+### [x] S9 E1-01 Register and verify (module Identity)
 - **Users table:** `status` (pending, active or suspended), `mobile` (+20, unique, nullable), `email` (unique), `locale`, `activated_at`, `tokens_valid_after`.
 - **Registration:**
   - Refuse new registrations when the `registrations_enabled` switch is off.
@@ -364,7 +365,7 @@ php artisan jwt:secret --no-interaction
   - Adding a number after a release.
 - Done when: the checks pass.
 
-### [ ] S15 E1-11 Suspend, reactivate, release mobile, users list (modules Identity and Admin)
+### [x] S15 E1-11 Suspend, reactivate, release mobile, users list (modules Identity and Admin)
 - **Users list (D26):** `GET /api/v1/admin/users` (permission `users.view`). Search by email or mobile, filter by status, and a details endpoint.
 - **Suspend and reactivate:** `POST /api/v1/admin/users/{user}/suspend` (`users.suspend`, reason required) and `.../reactivate` (`users.activate`).
   - Suspend revokes the user's refresh tokens, sets `tokens_valid_after` and clears the status cache.
@@ -382,7 +383,36 @@ php artisan jwt:secret --no-interaction
 - All 5 suites are green on MySQL locally and in CI.
 - `php artisan route:list --path=api` shows every endpoint from the specs.
 - A manual curl confirms the AR/EN envelope.
-- Configure Scramble (`dedoc/scramble`, already installed) for API docs and check `/docs/api`, after the backend owner confirms (PLAN.md open item 5).
+- Scramble (`dedoc/scramble`) is configured (ticket #23): `/docs/api` and `/docs/api.json` document every `api/v1` route, grouped by module, with the envelope, the `ErrorCode` enum, bearer JWT, the refresh cookie and `Accept-Language`. Open outside production; in production only an Admin with `docs.view` (send the bearer token). Each new controller method needs a PHPDoc summary (a System test fails without it) and may list error codes with `@errors code1 code2`. Still to do here: look at `/docs/api` once with the backend owner (PLAN.md open item 5).
 - Record the manual test cases with their evidence in ClickUp. A peer tester who is not the author runs them.
 - Tick every story in `tasks.md`. Update "Current state" in `PROJECT_LOG.md`.
 - Done when: the user accepts the epic.
+
+## Tickets (GitHub)
+
+Every ticket is built from this file. Each ticket covers the stages below; tick the stage here when the ticket is done. Spec: issue #1.
+
+| Ticket | Title | Stages |
+|---|---|---|
+| #2 | Domain docs and Epic 1 story specs | S1 |
+| #3 | Prefactor: dependency swap, MySQL tests, module skeletons | S2, S3, S5 |
+| #4 | Response envelope and request id | S4 (envelope, request id, language) |
+| #5 | Business time | S4 (time) |
+| #6 | Failover and alerts | S4 (queue, cache, mail, alert, scheduler) |
+| #7 | Audit core | S5a |
+| #8 | Settings core | S5b |
+| #9, #10 | Admin sign-in, backup codes | S8 |
+| #11 | Roles | S7 |
+| #12 | Invitations | S8 |
+| #13 | Register | S9 |
+| #14, #15 | User sign-in, recovery | S10 |
+| #16 | Audit endpoint | S11 |
+| #17 | Settings endpoints | S12 |
+| #18 | Google | S13 |
+| #19 | Account details | S14 |
+| #20 | Suspend | S15 |
+| #21 | Release mobile | S15 |
+
+Added on 2026-12-05 (user request): #22 Services and repositories in every module (after #15 to #21), #23 API documentation with Scramble (after #22). New code from #15 on already follows the layering in #22.
+
+Check each ticket's body on GitHub for its exact scope.

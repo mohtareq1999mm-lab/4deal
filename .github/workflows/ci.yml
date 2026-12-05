@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 concurrency:
@@ -16,6 +15,25 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: 4deal_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: 4deal_testing
+      DB_USERNAME: root
+      DB_PASSWORD: password
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,11 +74,27 @@ jobs:
             vendor/bin/pint --test
           fi
 
-      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-      - name: Tests (unit, integration, feature, system, acceptance)
-        run: |
-          for suite in Unit Integration Feature System Acceptance; do
-            php artisan test --compact --testsuite=$suite || exit 1
-          done
-      - run: npm run build
-      - run: composer audit
+      - name: PHPStan
+        if: ${{ !cancelled() }}
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - name: Tests (Unit)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Unit
+      - name: Tests (Integration)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Integration
+      - name: Tests (Feature)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Feature
+      - name: Tests (System)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=System
+      - name: Tests (Acceptance)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Acceptance
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Composer audit
+        if: ${{ !cancelled() }}
+        run: composer audit

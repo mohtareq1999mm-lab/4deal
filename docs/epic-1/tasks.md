@@ -31,6 +31,8 @@ Each story (E1-nn) is assigned to Karim Naser, Eyad Osama, Mohamed Tareq and Esr
 
 ## [E1-01 Register and verify an account](https://app.clickup.com/t/123nktk1177)
 
+Spec: [E1-01-register-and-verify.md](E1-01-register-and-verify.md)
+
 Priority: high. Sprint: 1. Build stages: S9, S15.
 Updated 2026-12-03, see ClickUp: Arabic-digit rule and mobile release behaviour clarified.
 
@@ -43,6 +45,8 @@ Updated 2026-12-03, see ClickUp: Arabic-digit rule and mobile release behaviour 
 
 ## [E1-02 Sign in with Google](https://app.clickup.com/t/123nktk1178)
 
+Spec: [E1-02-sign-in-with-google.md](E1-02-sign-in-with-google.md)
+
 Priority: normal. Sprint: 2.
 
 | Sub-task | Priority | Sprint |
@@ -53,6 +57,8 @@ Priority: normal. Sprint: 2.
 | [E1-02-TEST New Google user; existing verified email; existing pending account; cancelled sign-in ...](https://app.clickup.com/t/123nktk119w) | normal | 2 |
 
 ## [E1-03 Sign in, sign out and recover a password](https://app.clickup.com/t/123nktk1179)
+
+Spec: [E1-03-sign-in-sign-out-recovery.md](E1-03-sign-in-sign-out-recovery.md)
 
 Priority: high. Sprint: 1. Build stages: S8 (Admin), S10 (User).
 Updated 2026-12-03, see ClickUp: refresh token grace window (20 seconds) added.
@@ -66,6 +72,8 @@ Updated 2026-12-03, see ClickUp: refresh token grace window (20 seconds) added.
 
 ## [E1-04 Roles and permissions](https://app.clickup.com/t/123nktk117a)
 
+Spec: [E1-04-roles-and-permissions.md](E1-04-roles-and-permissions.md)
+
 Priority: high. Sprint: 1.
 
 | Sub-task | Priority | Sprint |
@@ -76,6 +84,8 @@ Priority: high. Sprint: 1.
 | [E1-04-TEST A user without permission is refused by the API, not only hidden (second BE); CI ...](https://app.clickup.com/t/123nktk11a4) | high | 1 |
 
 ## [E1-05 Audit log](https://app.clickup.com/t/123nktk117b)
+
+Spec: [E1-05-audit-log.md](E1-05-audit-log.md)
 
 Priority: high. Sprint: 2. Build stages: S5a, S11.
 Updated 2026-12-03, see ClickUp: database enforcement replaced by application-only protection.
@@ -89,6 +99,8 @@ Updated 2026-12-03, see ClickUp: database enforcement replaced by application-on
 
 ## [E1-06 Admin settings](https://app.clickup.com/t/123nktk117c)
 
+Spec: [E1-06-admin-settings.md](E1-06-admin-settings.md)
+
 Priority: high. Sprint: 2.
 
 | Sub-task | Priority | Sprint |
@@ -99,6 +111,8 @@ Priority: high. Sprint: 2.
 | [E1-06-TEST A changed value changes behavior without a new release (web, queue and jobs); values ...](https://app.clickup.com/t/123nktk11ac) | high | 2 |
 
 ## [E1-07 Arabic and English with RTL and LTR](https://app.clickup.com/t/123nktk117d)
+
+Spec: [E1-07-arabic-and-english.md](E1-07-arabic-and-english.md)
 
 Priority: high. Sprint: 1.
 
@@ -111,6 +125,8 @@ Priority: high. Sprint: 1.
 
 ## [E1-08 Time handling](https://app.clickup.com/t/123nktk117e)
 
+Spec: [E1-08-time-handling.md](E1-08-time-handling.md)
+
 Priority: high. Sprint: 1.
 
 | Sub-task | Priority | Sprint |
@@ -120,6 +136,8 @@ Priority: high. Sprint: 1.
 | [E1-08-TEST Expiry near midnight; item hidden when a job is late; monthly cycle on the 31st; one ...](https://app.clickup.com/t/123nktk11ak) | high | 2 |
 
 ## [E1-09 Email sending setup](https://app.clickup.com/t/123nktk12qh)
+
+Spec: [E1-09-email-sending.md](E1-09-email-sending.md)
 
 Priority: high. Sprint: 1.
 
@@ -131,6 +149,8 @@ Priority: high. Sprint: 1.
 
 ## [E1-10 User account details](https://app.clickup.com/t/123nktk12qj)
 
+Spec: [E1-10-user-account-details.md](E1-10-user-account-details.md)
+
 Priority: normal. Sprint: 2.
 
 | Sub-task | Priority | Sprint |
@@ -141,6 +161,8 @@ Priority: normal. Sprint: 2.
 | [E1-10-TEST Change email with wrong and expired codes; new email already taken; password change ...](https://app.clickup.com/t/123nktk12qw) | normal | 2 |
 
 ## [E1-11 Suspend and reactivate an account](https://app.clickup.com/t/123nktk12qk)
+
+Spec: [E1-11-suspend-and-reactivate.md](E1-11-suspend-and-reactivate.md)
 
 Priority: high. Sprint: 2. Build stage: S15.
 Updated 2026-12-03, see ClickUp: simple users list added.
@@ -154,6 +176,8 @@ Updated 2026-12-03, see ClickUp: simple users list added.
 
 ## [E1-12 First Admin and Admin accounts](https://app.clickup.com/t/123nktk12qm)
 
+Spec: [E1-12-first-admin-and-admin-accounts.md](E1-12-first-admin-and-admin-accounts.md)
+
 Priority: high. Sprint: 1. Build stage: S8.
 Updated 2026-12-03, see ClickUp: invitation code validity and Admin list clarified.
 
@@ -165,6 +189,8 @@ Updated 2026-12-03, see ClickUp: invitation code validity and Admin list clarifi
 | [E1-12-TEST First sign-in forces a new password; invitation code rules; last Super Admin protected ...](https://app.clickup.com/t/123nktk12r4) | high | 1 |
 
 ## [E1-13 Scheduler and queue foundation](https://app.clickup.com/t/123nktk12qn)
+
+Spec: [E1-13-scheduler-and-queue.md](E1-13-scheduler-and-queue.md)
 
 Priority: high. Sprint: 1. Build stage: S4.
 Updated 2026-12-03, see ClickUp: two always-running workers and failed-job alert rules added.
