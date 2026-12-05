@@ -9,10 +9,14 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Modules\Admin\Actions\ChangeAdminPassword;
 use Modules\Admin\Actions\CompleteAdminSignIn;
+use Modules\Admin\Actions\GenerateBackupCodes;
 use Modules\Admin\Actions\StartAdminSignIn;
 use Modules\Admin\Http\Requests\AdminSignInRequest;
 use Modules\Admin\Http\Requests\AdminVerifyRequest;
+use Modules\Admin\Http\Requests\ChangePasswordRequest;
+use Modules\Audit\Actions\AuditLogger;
 use Modules\Identity\Actions\RevokeTokens;
 use Modules\Identity\Actions\RotateRefreshToken;
 use Modules\Identity\Http\Resources\TokenResource;
@@ -35,7 +39,7 @@ class AdminAuthController extends Controller
 
     public function verify(AdminVerifyRequest $request, CompleteAdminSignIn $signIn): JsonResponse
     {
-        [$admin, $pair] = $signIn->handle($request->validated('challenge_id'), $request->validated('code'));
+        [$admin, $pair] = $signIn->handle($request->validated('challenge_id'), $request->validated('code'), $request->validated('backup_code'));
 
         return $this->tokenResponse($pair, ['must_change_password' => $admin->must_change_password]);
     }
@@ -66,6 +70,20 @@ class AdminAuthController extends Controller
         Auth::guard('admin')->logout();
 
         return ApiResponse::noContent()->withCookie($this->refreshCookie('', 0));
+    }
+
+    public function changePassword(ChangePasswordRequest $request, ChangeAdminPassword $change): JsonResponse
+    {
+        return ApiResponse::success(['backup_codes' => $change->handle($request->user('admin'), $request->validated('password'))]);
+    }
+
+    public function regenerateBackupCodes(Request $request, GenerateBackupCodes $generate, AuditLogger $audit): JsonResponse
+    {
+        $admin = $request->user('admin');
+        $codes = $generate->handle($admin);
+        $audit->log('admin.backup_codes_regenerated', $admin, actor: $admin);
+
+        return ApiResponse::success(['backup_codes' => $codes]);
     }
 
     /**

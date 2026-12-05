@@ -18,6 +18,7 @@ enum ErrorCode: string
     case CodeInvalid = 'auth.code_invalid';
     case CodeExpired = 'auth.code_expired';
     case CodeBurned = 'auth.code_burned';
+    case BackupCodeInvalid = 'auth.backup_code_invalid';
     case ChallengeInvalid = 'auth.challenge_invalid';
     case TokenExpired = 'auth.token_expired';
     case RefreshReused = 'auth.refresh_reused';
@@ -32,14 +33,19 @@ enum ErrorCode: string
     case TooManyRequests = 'http.too_many_requests';
     case SettingsUnknownKey = 'settings.unknown_key';
     case LegalVersionLocked = 'legal.version_locked';
+    case CannotEditOwnRoles = 'authz.cannot_edit_own_roles';
+    case CannotGrantUnheldPermission = 'authz.cannot_grant_unheld_permission';
+    case LastSuperAdmin = 'authz.last_super_admin';
+    case RoleLocked = 'authz.role_locked';
     case ServerError = 'server.error';
 
     public function status(): int
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
-            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::ChallengeInvalid, self::CaptchaFailed => 422,
-            self::LegalVersionLocked => 409,
+            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
+            self::LegalVersionLocked, self::LastSuperAdmin => 409,
+            self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled => 403,
             self::Forbidden => 403,

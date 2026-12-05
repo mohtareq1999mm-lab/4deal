@@ -36,6 +36,10 @@ VERIFIED (checked directly), TESTED (a test ran and passed), INFERRED (reasoned,
 - Diff contains no unrelated changes.
 - Report lists what was verified and what was not.
 
+## Deploy steps
+
+On every deploy, after `php artisan migrate --force`, run `php artisan permissions:sync`. It saves each module's `Enums/Permission.php` cases and gives all of them to the `super-admin` role. Without it a new permission does not exist and its routes return 403 for everyone.
+
 ## Agent compatibility
 
 Plugin commands (`/caveman`, `/ponytail`, Matt skills) exist only in agents that load those plugins. If a command is missing, follow the written rule instead of the command. Do not assume other agents share Claude Code's syntax.

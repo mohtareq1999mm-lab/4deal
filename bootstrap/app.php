@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof ApiException => ApiResponse::error($e->errorCode, $e->errors, $e->meta),
                 $e instanceof ValidationException => ApiResponse::error(ErrorCode::ValidationFailed, $e->errors()),
                 $e instanceof AuthenticationException => ApiResponse::error(ErrorCode::Unauthenticated),
-                $e instanceof AccessDeniedHttpException => ApiResponse::error(ErrorCode::Forbidden),
+                $e instanceof AccessDeniedHttpException, $e instanceof UnauthorizedException => ApiResponse::error(ErrorCode::Forbidden),
                 $e instanceof NotFoundHttpException => ApiResponse::error(ErrorCode::NotFound),
                 $e instanceof MethodNotAllowedHttpException => ApiResponse::error(ErrorCode::MethodNotAllowed),
                 $e instanceof TooManyRequestsHttpException => ApiResponse::error(

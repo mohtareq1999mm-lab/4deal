@@ -13,7 +13,8 @@ class AdminVerifyRequest extends FormRequest
     {
         return [
             'challenge_id' => ['required', 'string', 'max:64'],
-            'code' => ['required', 'string', 'digits:6'],
+            'code' => ['required_without:backup_code', 'nullable', 'string', 'digits:6'],
+            'backup_code' => ['required_without:code', 'nullable', 'string', 'max:32'],
         ];
     }
 }
