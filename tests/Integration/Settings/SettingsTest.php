@@ -58,6 +58,12 @@ class SettingsTest extends TestCase
 
     public function test_write_clears_the_cached_copy_in_every_failover_store(): void
     {
+        try {
+            Cache::store('redis')->get('ping');
+        } catch (\Throwable) {
+            $this->markTestSkipped('Redis is not reachable here (CI has none).');
+        }
+
         foreach (['redis', 'database'] as $store) {
             Cache::store($store)->put(Settings::CACHE_KEY, ['max_image_size_mb' => 1], 600);
         }
