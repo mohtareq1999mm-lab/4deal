@@ -7,7 +7,7 @@ use Modules\Admin\Http\AdminController;
 Route::prefix('admin/auth')->group(function (): void {
     Route::post('login', [AdminAuthController::class, 'login']);
     Route::post('verify', [AdminAuthController::class, 'verify']);
-    Route::post('refresh', [AdminAuthController::class, 'refresh']);
+    Route::post('refresh', [AdminAuthController::class, 'refresh'])->middleware('throttle:admin-refresh');
     Route::middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
         Route::post('change-password', [AdminAuthController::class, 'changePassword']);
         Route::post('backup-codes/regenerate', [AdminAuthController::class, 'regenerateBackupCodes'])->middleware('admin.password_changed');
@@ -15,7 +15,7 @@ Route::prefix('admin/auth')->group(function (): void {
     Route::post('logout', [AdminAuthController::class, 'logout'])->middleware('auth.signout:admin');
 });
 
-Route::prefix('admin/invitations')->group(function (): void {
+Route::prefix('admin/invitations')->middleware('throttle:admin-invitation')->group(function (): void {
     Route::post('code', [AdminController::class, 'newInvitationCode']);
     Route::post('accept', [AdminController::class, 'acceptInvitation']);
 });

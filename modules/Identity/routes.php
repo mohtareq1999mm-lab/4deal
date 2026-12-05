@@ -8,14 +8,14 @@ use Modules\Identity\Http\PasswordRecoveryController;
 
 Route::prefix('auth')->group(function (): void {
     Route::post('login', [AuthController::class, 'login']);
-    Route::post('google', [AuthController::class, 'google']);
-    Route::post('refresh', [AuthController::class, 'refresh']);
+    Route::post('google', [AuthController::class, 'google'])->middleware('throttle:auth-google');
+    Route::post('refresh', [AuthController::class, 'refresh'])->middleware('throttle:auth-refresh');
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth.signout:api');
     Route::post('register', [AuthController::class, 'register']);
     Route::post('verify-email', [AuthController::class, 'verifyEmail']);
     Route::post('resend-code', [AuthController::class, 'resendCode']);
     Route::post('password/forgot', [PasswordRecoveryController::class, 'forgot']);
-    Route::post('password/reset', [PasswordRecoveryController::class, 'reset']);
+    Route::post('password/reset', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:password-reset');
 });
 
 Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {

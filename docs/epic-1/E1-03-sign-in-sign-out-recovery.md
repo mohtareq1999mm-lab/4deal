@@ -23,8 +23,8 @@ User story: As a user, I want to sign in, sign out and recover my password, so t
 | `POST /api/v1/auth/login` | `login` (mobile or email), `password` | 200 tokens; cookie |
 | `POST /api/v1/auth/refresh` | cookie | 200 new access token, new cookie |
 | `POST /api/v1/auth/logout` | `all_devices?` | 204 |
-| `POST /api/v1/auth/forgot-password` | `email`, `captcha_token` | 204 (same answer always) |
-| `POST /api/v1/auth/reset-password` | `email`, `code`, `password` | 204 |
+| `POST /api/v1/auth/password/forgot` | `email`, `captcha_token` | 204 (same answer always) |
+| `POST /api/v1/auth/password/reset` | `email`, `code`, `password` | 204 |
 | `POST /api/v1/admin/auth/login` | `email`, `password`, `captcha_token` | 200 `{challenge_id}` (never a token) |
 | `POST /api/v1/admin/auth/verify` | `challenge_id`, `code` or `backup_code` | 200 tokens; cookie |
 | `POST /api/v1/admin/auth/refresh`, `.../logout` | as above, path-limited cookie | |

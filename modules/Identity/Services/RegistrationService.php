@@ -4,6 +4,7 @@ namespace Modules\Identity\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Http\Throttle;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -157,9 +158,7 @@ class RegistrationService
     {
         $key = 'registration-code-ip:'.$ip;
 
-        if (RateLimiter::tooManyAttempts($key, config('identity.registration.ip_max_per_hour'))) {
-            throw new ApiException(ErrorCode::TooManyAttempts, meta: ['retry_after' => RateLimiter::availableIn($key)]);
-        }
+        Throttle::assertNotLocked([$key => config('identity.registration.ip_max_per_hour')]);
 
         $code = $this->oneTimeCodes->issue($user, $user->email, VerificationPurpose::Registration);
         RateLimiter::hit($key, 3600);

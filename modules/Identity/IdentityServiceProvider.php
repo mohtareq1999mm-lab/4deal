@@ -2,6 +2,9 @@
 
 namespace Modules\Identity;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Http\Middleware\AuthenticateForSignOut;
@@ -30,6 +33,10 @@ class IdentityServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadViewsFrom(__DIR__.'/Views', 'identity');
+
+        foreach (['auth-refresh' => 30, 'auth-google' => 20, 'password-reset' => 10] as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)->by($request->ip()));
+        }
 
         Route::aliasMiddleware('account.active', EnsureAccountActive::class);
         Route::aliasMiddleware('auth.signout', AuthenticateForSignOut::class);

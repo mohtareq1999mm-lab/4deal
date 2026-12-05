@@ -4,6 +4,7 @@ namespace Modules\Identity\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Http\Throttle;
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
@@ -38,11 +39,7 @@ class OneTimeCodeService
         $key = "code-send:{$purpose->value}:".sha1($email);
         $rules = config('identity.codes');
 
-        foreach ([["$key:min", 1], ["$key:hour", $rules['max_per_hour']]] as [$limit, $max]) {
-            if (RateLimiter::tooManyAttempts($limit, $max)) {
-                throw new ApiException(ErrorCode::TooManyAttempts, meta: ['retry_after' => RateLimiter::availableIn($limit)]);
-            }
-        }
+        Throttle::assertNotLocked(["$key:min" => 1, "$key:hour" => $rules['max_per_hour']]);
 
         RateLimiter::hit("$key:min", $rules['resend_seconds']);
         RateLimiter::hit("$key:hour", 3600);

@@ -2,6 +2,9 @@
 
 namespace Modules\Admin;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Admin\Console\CreateFirstAdminCommand;
@@ -26,6 +29,10 @@ class AdminServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadTranslationsFrom(__DIR__.'/lang', 'admin');
         $this->commands([CreateFirstAdminCommand::class]);
+
+        foreach (['admin-refresh' => 30, 'admin-invitation' => 10] as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)->by($request->ip()));
+        }
 
         Route::aliasMiddleware('admin.password_changed', EnsurePasswordChanged::class);
 

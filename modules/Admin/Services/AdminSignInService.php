@@ -4,6 +4,7 @@ namespace Modules\Admin\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Http\Throttle;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -43,11 +44,7 @@ class AdminSignInService
         $ipKey = 'admin-sign-in-ip:'.$ip;
         $lockSeconds = $rules['lock_minutes'] * 60;
 
-        foreach ([[$accountKey, $rules['max_wrong_passwords']], [$ipKey, $rules['ip_max_wrong_passwords']]] as [$key, $max]) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                throw new ApiException(ErrorCode::TooManyAttempts, meta: ['retry_after' => RateLimiter::availableIn($key)]);
-            }
-        }
+        Throttle::assertNotLocked([$accountKey => $rules['max_wrong_passwords'], $ipKey => $rules['ip_max_wrong_passwords']]);
 
         $this->turnstile->handle($captchaToken, $ip);
 

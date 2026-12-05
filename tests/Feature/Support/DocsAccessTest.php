@@ -38,17 +38,17 @@ class DocsAccessTest extends TestCase
         return Admin::factory()->create()->assignRole($role);
     }
 
-    public function test_t_c_e1_22_07_docs_are_open_outside_production(): void
+    public function test_docs_are_open_outside_production(): void
     {
         $this->getJson('/docs/api.json')->assertOk();
     }
 
-    public function test_t_c_e1_22_08_production_refuses_a_guest(): void
+    public function test_production_refuses_a_guest(): void
     {
         $this->inProduction()->getJson('/docs/api.json')->assertUnauthorized()->assertJsonPath('code', 'auth.unauthenticated');
     }
 
-    public function test_t_c_e1_22_09_production_refuses_an_admin_without_docs_view(): void
+    public function test_production_refuses_an_admin_without_docs_view(): void
     {
         $this->artisan('permissions:sync')->assertSuccessful();
 
@@ -56,7 +56,7 @@ class DocsAccessTest extends TestCase
             ->getJson('/docs/api.json')->assertForbidden()->assertJsonPath('code', 'auth.forbidden');
     }
 
-    public function test_t_c_e1_22_10_production_opens_for_an_admin_with_docs_view(): void
+    public function test_production_opens_for_an_admin_with_docs_view(): void
     {
         $this->artisan('permissions:sync')->assertSuccessful();
 
@@ -64,7 +64,7 @@ class DocsAccessTest extends TestCase
             ->getJson('/docs/api.json')->assertOk()->assertJsonStructure(['openapi', 'paths']);
     }
 
-    public function test_t_c_e1_22_11_docs_view_is_a_registered_permission(): void
+    public function test_docs_view_is_a_registered_permission(): void
     {
         $this->artisan('permissions:sync')->assertSuccessful();
 

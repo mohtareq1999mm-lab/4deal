@@ -15,6 +15,7 @@ use Dedoc\Scramble\Support\Generator\Types\BooleanType;
 use Dedoc\Scramble\Support\Generator\Types\ObjectType;
 use Dedoc\Scramble\Support\Generator\Types\StringType;
 use Dedoc\Scramble\Support\RouteInfo;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -125,7 +126,7 @@ class DocsServiceProvider extends ServiceProvider
         $this->hasMiddleware($route, 'admin.password_changed') && $add(ErrorCode::PasswordChangeRequired);
         $route->parameterNames() !== [] && $add(ErrorCode::NotFound);
         $hasInput && $add(ErrorCode::ValidationFailed);
-        $this->hasMiddleware($route, 'throttle') && $add(ErrorCode::TooManyRequests);
+        $this->isThrottled($route) && $add(ErrorCode::TooManyRequests);
 
         $operation->responses = array_values(array_filter(
             $operation->responses ?? [],
@@ -139,6 +140,16 @@ class DocsServiceProvider extends ServiceProvider
                     ->setContent('application/json', $errorEnvelope),
             );
         }
+    }
+
+    /**
+     * Group middleware (the `api` group throttles every route) only shows after the router resolves it.
+     */
+    private function isThrottled(Route $route): bool
+    {
+        $resolved = app('router')->resolveMiddleware($route->gatherMiddleware(), $route->excludedMiddleware());
+
+        return collect($resolved)->contains(fn ($middleware) => is_string($middleware) && Str::startsWith($middleware, ThrottleRequests::class));
     }
 
     private function hasMiddleware(Route $route, string $prefix): bool

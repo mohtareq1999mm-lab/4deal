@@ -21,6 +21,7 @@ return [
         'code_invalid' => 'The code is incorrect.',
         'code_expired' => 'The code has expired.',
         'code_burned' => 'The code is no longer valid. Request a new one.',
+        'backup_code_invalid' => 'The backup code is wrong or already used.',
         'challenge_invalid' => 'The sign-in step is invalid. Start again.',
         'token_expired' => 'The session has expired. Sign in again.',
         'refresh_reused' => 'This session was revoked. Sign in again.',
