@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\AdminAuthController;
+use Modules\Admin\Http\AdminController;
 
 Route::prefix('admin/auth')->group(function (): void {
     Route::post('login', [AdminAuthController::class, 'login']);
@@ -12,4 +13,15 @@ Route::prefix('admin/auth')->group(function (): void {
         Route::post('backup-codes/regenerate', [AdminAuthController::class, 'regenerateBackupCodes']);
     });
     Route::post('logout', [AdminAuthController::class, 'logout'])->middleware(['auth:admin', 'account.active:admin']);
+});
+
+Route::prefix('admin/invitations')->group(function (): void {
+    Route::post('code', [AdminController::class, 'newInvitationCode']);
+    Route::post('accept', [AdminController::class, 'acceptInvitation']);
+});
+
+Route::prefix('admin/admins')->middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
+    Route::get('/', [AdminController::class, 'index'])->middleware('permission:admins.view');
+    Route::post('invitations', [AdminController::class, 'invite'])->middleware('permission:admins.invite');
+    Route::post('{admin}/deactivate', [AdminController::class, 'deactivate'])->middleware('permission:admins.deactivate');
 });
