@@ -3,7 +3,7 @@
 namespace Modules\Identity\Actions;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Identity\Models\RefreshToken;
+use Modules\Identity\Repositories\RefreshTokenRepository;
 use Modules\Identity\Support\AccountState;
 
 /**
@@ -12,21 +12,16 @@ use Modules\Identity\Support\AccountState;
  */
 class RevokeTokens
 {
+    public function __construct(private RefreshTokenRepository $refreshTokens) {}
+
     public function forAccount(Model $account): void
     {
-        RefreshToken::where('subject_type', $account->getMorphClass())->where('subject_id', $account->getKey())
-            ->whereNull('revoked_at')->update(['revoked_at' => now()]);
-
-        $account->forceFill(['tokens_valid_after' => now()])->save();
+        $this->refreshTokens->revokeAllFor($account);
         AccountState::forget($account);
     }
 
     public function forToken(string $plainToken): void
     {
-        $family = RefreshToken::where('token_hash', IssueTokens::hash($plainToken))->value('family_id');
-
-        if ($family) {
-            RefreshToken::where('family_id', $family)->whereNull('revoked_at')->update(['revoked_at' => now()]);
-        }
+        $this->refreshTokens->revokeFamilyOfToken($plainToken);
     }
 }

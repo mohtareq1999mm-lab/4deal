@@ -6,7 +6,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Support\Facades\RateLimiter;
 use Modules\Identity\Enums\VerificationPurpose;
-use Modules\Identity\Models\VerificationCode;
+use Modules\Identity\Repositories\VerificationCodeRepository;
 
 /**
  * Creates a one-time code for any purpose and returns the plain code to send.
@@ -14,6 +14,8 @@ use Modules\Identity\Models\VerificationCode;
  */
 class IssueVerificationCode
 {
+    public function __construct(private VerificationCodeRepository $codes) {}
+
     public static function hash(string $code): string
     {
         return hash_hmac('sha256', $code, (string) config('app.key'));
@@ -34,13 +36,11 @@ class IssueVerificationCode
         RateLimiter::hit("$key:min", $rules['resend_seconds']);
         RateLimiter::hit("$key:hour", 3600);
 
-        VerificationCode::where('email', $email)->where('purpose', $purpose)
-            ->whereNull('consumed_at')->whereNull('cancelled_at')
-            ->update(['cancelled_at' => now()]);
+        $this->codes->cancelOpen($email, $purpose);
 
         $code = str_pad((string) random_int(0, 10 ** $rules['length'] - 1), $rules['length'], '0', STR_PAD_LEFT);
 
-        VerificationCode::create([
+        $this->codes->create([
             'email' => $email,
             'purpose' => $purpose,
             'challenge_id' => $challengeId,

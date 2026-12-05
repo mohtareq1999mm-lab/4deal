@@ -3,18 +3,10 @@
 namespace Modules\Identity\Http;
 
 use App\Http\Controllers\Controller;
-use App\Support\Api\ApiException;
 use App\Support\Api\ApiResponse;
-use App\Support\Api\ErrorCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Modules\Identity\Actions\RegisterUser;
-use Modules\Identity\Actions\ResendRegistrationCode;
-use Modules\Identity\Actions\RevokeTokens;
-use Modules\Identity\Actions\RotateRefreshToken;
-use Modules\Identity\Actions\SignInUser;
-use Modules\Identity\Actions\VerifyRegistration;
 use Modules\Identity\Http\Requests\GoogleSignInRequest;
 use Modules\Identity\Http\Requests\RegisterRequest;
 use Modules\Identity\Http\Requests\ResendCodeRequest;
@@ -22,14 +14,18 @@ use Modules\Identity\Http\Requests\UserSignInRequest;
 use Modules\Identity\Http\Requests\VerifyEmailRequest;
 use Modules\Identity\Http\Resources\TokenResource;
 use Modules\Identity\Services\GoogleSignInService;
+use Modules\Identity\Services\RegistrationService;
+use Modules\Identity\Services\SessionService;
 use Modules\Identity\Support\TokenPair;
 use Symfony\Component\HttpFoundation\Cookie;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request, RegisterUser $register): JsonResponse
+    public function __construct(private RegistrationService $registration, private SessionService $sessions) {}
+
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $user = $register->handle(
+        $user = $this->registration->register(
             $request->validated('email'),
             $request->validated('mobile'),
             $request->validated('password'),
@@ -41,21 +37,21 @@ class AuthController extends Controller
         return ApiResponse::success(['status' => 'pending', 'email' => $user->email], status: 201);
     }
 
-    public function verifyEmail(VerifyEmailRequest $request, VerifyRegistration $verify): JsonResponse
+    public function verifyEmail(VerifyEmailRequest $request): JsonResponse
     {
-        return $this->tokenResponse($verify->handle($request->validated('email'), $request->validated('code')));
+        return $this->tokenResponse($this->registration->verifyEmail($request->validated('email'), $request->validated('code')));
     }
 
-    public function resendCode(ResendCodeRequest $request, ResendRegistrationCode $resend): JsonResponse
+    public function resendCode(ResendCodeRequest $request): JsonResponse
     {
-        $resend->handle($request->validated('email'), $request->ip());
+        $this->registration->resendCode($request->validated('email'), $request->ip());
 
         return ApiResponse::noContent();
     }
 
-    public function login(UserSignInRequest $request, SignInUser $signIn): JsonResponse
+    public function login(UserSignInRequest $request): JsonResponse
     {
-        return $this->tokenResponse($signIn->handle($request->validated('login'), $request->validated('password'), $request->ip()));
+        return $this->tokenResponse($this->sessions->signIn($request->validated('login'), $request->validated('password'), $request->ip()));
     }
 
     /**
@@ -74,28 +70,18 @@ class AuthController extends Controller
         ));
     }
 
-    public function refresh(Request $request, RotateRefreshToken $rotate): JsonResponse
+    public function refresh(Request $request): JsonResponse
     {
         $token = $request->cookie(config('identity.sessions.api.cookie'));
 
-        if (! is_string($token) || $token === '') {
-            throw new ApiException(ErrorCode::Unauthenticated);
-        }
-
-        return $this->tokenResponse($rotate->handle('api', $token));
+        return $this->tokenResponse($this->sessions->refresh('api', is_string($token) ? $token : null));
     }
 
-    public function logout(Request $request, RevokeTokens $revoke): JsonResponse
+    public function logout(Request $request): JsonResponse
     {
         $token = $request->cookie(config('identity.sessions.api.cookie'));
 
-        if (is_string($token) && $token !== '') {
-            $revoke->forToken($token);
-        }
-
-        if ($request->boolean('all_devices')) {
-            $revoke->forAccount($request->user('api'));
-        }
+        $this->sessions->signOut(is_string($token) ? $token : null, $request->boolean('all_devices'), $request->user('api'));
 
         Auth::guard('api')->logout();
 
