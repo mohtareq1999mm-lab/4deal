@@ -4,8 +4,11 @@ namespace Tests\Feature\Identity;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Modules\Admin\Models\Admin;
+use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\RefreshToken;
 use Modules\Identity\Models\User;
 use Modules\Settings\Database\Seeders\LegalDocumentSeeder;
@@ -99,6 +102,21 @@ class GoogleSignInTest extends TestCase
 
         $this->postJson('/api/v1/auth/login', ['login' => 'sara@example.com', 'password' => 'kT7#vq91zLm'])
             ->assertUnauthorized()->assertJsonPath('code', 'auth.google_only_account');
+    }
+
+    public function test_t_c_e1_02_08_forgot_password_works_for_google_only_account(): void
+    {
+        Mail::fake();
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response(''), '*' => Http::response(['success' => true])]);
+        $this->google()->assertOk();
+        $password = 'Zx4$wn82pQr';
+
+        $this->postJson('/api/v1/auth/password/forgot', ['email' => 'sara@example.com', 'captcha_token' => 'ok'])->assertNoContent();
+        $code = Mail::queued(VerificationCodeMail::class)->last()->code;
+        $this->postJson('/api/v1/auth/password/reset', ['email' => 'sara@example.com', 'code' => $code, 'password' => $password])->assertNoContent();
+
+        $this->postJson('/api/v1/auth/login', ['login' => 'sara@example.com', 'password' => $password])->assertOk();
+        $this->assertSame('1100000000000000001', User::firstOrFail()->google_sub);
     }
 
     public function test_t_c_e1_02_10_admin_cannot_sign_in_with_google(): void

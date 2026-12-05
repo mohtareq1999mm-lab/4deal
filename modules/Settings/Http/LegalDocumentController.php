@@ -44,7 +44,9 @@ class LegalDocumentController extends Controller
     /**
      * Save a legal draft
      *
-     * Saves the draft with both Arabic and English text. Audited. Needs `legal.edit`.
+     * Saves the draft. Arabic text is required, English is optional (the Arabic text shows when it is missing). Audited. Needs `legal.edit`.
+     *
+     * @errors validation.arabic_required
      */
     public function saveDraft(SaveLegalDraftRequest $request, string $type): JsonResponse
     {

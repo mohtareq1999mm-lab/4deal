@@ -3,9 +3,7 @@
 namespace Modules\Identity\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Identity\Actions\IssueTokens;
 use Modules\Identity\Models\RefreshToken;
-use Modules\Identity\Models\User;
 
 class EloquentRefreshTokenRepository implements RefreshTokenRepository
 {

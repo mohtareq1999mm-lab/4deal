@@ -12,8 +12,8 @@ use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Authorization\Services\RoleService;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
-use Modules\Settings\Settings;
 use Modules\Settings\SettingDefinition;
+use Modules\Settings\Settings;
 use Modules\Settings\SettingsRegistry;
 
 /**

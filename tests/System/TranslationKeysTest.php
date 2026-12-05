@@ -4,6 +4,7 @@ namespace Tests\System;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Tests\TestCase;
 
 class TranslationKeysTest extends TestCase
@@ -39,7 +40,7 @@ class TranslationKeysTest extends TestCase
 
     public function test_t_c_e1_07_06_validation_messages_follow_the_language(): void
     {
-        $rules = ['email' => ['required'], 'password' => [\Illuminate\Validation\Rules\Password::min(12)]];
+        $rules = ['email' => ['required'], 'password' => [Password::min(12)]];
 
         app()->setLocale('ar');
         $arabic = Validator::make(['password' => 'abc'], $rules)->errors();

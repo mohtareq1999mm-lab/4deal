@@ -152,7 +152,7 @@ class PasswordRecoveryTest extends TestCase
         $this->postJson('/api/v1/auth/login', ['login' => $user->email, 'password' => self::NEW_PASSWORD])->assertOk();
     }
 
-    public function test_t_c_e1_03_15_google_only_account_creates_first_password(): void
+    public function test_recovery_gives_a_google_only_account_its_first_password(): void
     {
         $user = $this->user(['password' => null]);
         $this->postJson('/api/v1/auth/login', ['login' => $user->email, 'password' => 'whatever'])->assertJsonPath('code', 'auth.google_only_account');

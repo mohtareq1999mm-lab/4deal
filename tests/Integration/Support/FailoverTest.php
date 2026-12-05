@@ -4,16 +4,26 @@ namespace Tests\Integration\Support;
 
 use App\Support\Mail\FailedJobAlertMail;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Queue\Job as QueueJob;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\SendQueuedMailable;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Mockery;
+use Modules\Admin\Mail\AdminInvitationMail;
+use Modules\Identity\Mail\PasswordChangedMail;
+use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Settings\Mail\PaymentMethodsChangedMail;
+use RuntimeException;
 use Tests\TestCase;
 
 class FailoverTest extends TestCase
@@ -81,7 +91,28 @@ class FailoverTest extends TestCase
         Mail::assertNothingQueued();
     }
 
-    public function test_t_c_e1_13_13_mail_falls_back_to_the_second_mailer(): void
+    public function test_t_c_e1_09_04_mail_is_queued_with_retries_and_failure_alerts(): void
+    {
+        Mail::fake();
+        Mail::to('a@example.test')->send(new VerificationCodeMail('123456'));
+        Mail::assertQueued(VerificationCodeMail::class, 1);
+
+        foreach ([new VerificationCodeMail('123456'), new AdminInvitationMail('inv', '123456'), new PasswordChangedMail, new PaymentMethodsChangedMail('Admin')] as $mail) {
+            $this->assertInstanceOf(ShouldQueue::class, $mail);
+            $this->assertSame(3, $mail->tries);
+            $this->assertSame([30, 120], $mail->backoff);
+        }
+
+        // A mail job that fails for good raises the failed-job alert.
+        config(['queue.failed_alert_email' => 'ops@example.test']);
+        $job = Mockery::mock(QueueJob::class);
+        $job->shouldReceive('resolveName')->andReturn(SendQueuedMailable::class);
+        Event::dispatch(new JobFailed('redis', $job, new RuntimeException('smtp down')));
+
+        Mail::assertSent(FailedJobAlertMail::class, fn ($mail) => $mail->hasTo('ops@example.test'));
+    }
+
+    public function test_t_c_e1_09_01_failover_sends_through_second_mailer_when_first_fails(): void
     {
         $this->assertSame(['resend', 'smtp'], config('mail.mailers.failover.mailers'));
         config([
@@ -115,6 +146,6 @@ class FailingProbeJob implements ShouldQueue
 
     public function handle(): void
     {
-        throw new \RuntimeException('boom');
+        throw new RuntimeException('boom');
     }
 }
