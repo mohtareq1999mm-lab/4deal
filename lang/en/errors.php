@@ -20,6 +20,13 @@ return [
         'refresh_reused' => 'This session was revoked. Sign in again.',
         'captcha_failed' => 'The CAPTCHA check failed.',
         'wrong_guard' => 'This token cannot be used here.',
+        'registrations_disabled' => 'New registrations are closed right now.',
+    ],
+    'identity' => [
+        'email_taken' => 'This email is already registered.',
+        'mobile_taken' => 'This mobile number is already registered. Contact support if it is yours.',
+        'common_password' => 'This password is too common or equals your mobile number.',
+        'arabic_digits_not_allowed' => 'Use English digits (0-9) for the mobile number.',
     ],
     'http' => [
         'not_found' => 'The resource was not found.',

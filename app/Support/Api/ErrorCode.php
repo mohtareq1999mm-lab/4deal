@@ -22,6 +22,10 @@ enum ErrorCode: string
     case TokenExpired = 'auth.token_expired';
     case RefreshReused = 'auth.refresh_reused';
     case CaptchaFailed = 'auth.captcha_failed';
+    case RegistrationsDisabled = 'auth.registrations_disabled';
+    case EmailTaken = 'identity.email_taken';
+    case MobileTaken = 'identity.mobile_taken';
+    case ArabicDigitsNotAllowed = 'identity.arabic_digits_not_allowed';
     case WrongGuard = 'auth.wrong_guard';
     case NotFound = 'http.not_found';
     case MethodNotAllowed = 'http.method_not_allowed';
@@ -33,11 +37,11 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey,
+            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::ChallengeInvalid, self::CaptchaFailed => 422,
             self::LegalVersionLocked => 409,
             self::Unauthenticated, self::InvalidCredentials, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
-            self::AccountSuspended, self::AccountDeactivated => 403,
+            self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled => 403,
             self::Forbidden => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
