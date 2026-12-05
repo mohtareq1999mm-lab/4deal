@@ -412,4 +412,6 @@ Every ticket is built from this file. Each ticket covers the stages below; tick 
 | #20 | Suspend | S15 |
 | #21 | Release mobile | S15 |
 
+Added on 2026-12-05 (user request): #22 Services and repositories in every module (after #15 to #21), #23 API documentation with Scramble (after #22). New code from #15 on already follows the layering in #22.
+
 Check each ticket's body on GitHub for its exact scope.
