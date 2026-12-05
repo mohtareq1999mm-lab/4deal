@@ -2,30 +2,24 @@
 
 namespace Modules\Identity\Http\Requests;
 
-use App\Support\Api\ApiException;
-use App\Support\Api\ErrorCode;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
+use Modules\Identity\Http\Requests\Concerns\CleansMobile;
 use Modules\Identity\Support\CommonPasswords;
 use Modules\Identity\Support\MobileNumber;
 
 class RegisterRequest extends FormRequest
 {
+    use CleansMobile;
+
     protected function prepareForValidation(): void
     {
-        $mobile = $this->input('mobile');
-
-        if (is_string($mobile) && MobileNumber::hasArabicDigits($mobile)) {
-            throw new ApiException(ErrorCode::ArabicDigitsNotAllowed, ['mobile' => [ErrorCode::ArabicDigitsNotAllowed->message()]]);
-        }
+        $this->cleanMobile();
 
         $email = $this->input('email');
 
-        $this->merge([
-            'email' => is_string($email) ? mb_strtolower(trim($email)) : $email,
-            'mobile' => is_string($mobile) ? (MobileNumber::normalize($mobile) ?? $mobile) : $mobile,
-        ]);
+        $this->merge(['email' => is_string($email) ? mb_strtolower(trim($email)) : $email]);
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Identity\Http\AccountController;
 use Modules\Identity\Http\AdminUserController;
 use Modules\Identity\Http\AuthController;
 use Modules\Identity\Http\PasswordRecoveryController;
@@ -22,4 +23,12 @@ Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin'])
     Route::get('{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view')->whereNumber('user');
     Route::post('{user}/suspend', [AdminUserController::class, 'suspend'])->middleware('permission:users.suspend')->whereNumber('user');
     Route::post('{user}/reactivate', [AdminUserController::class, 'reactivate'])->middleware('permission:users.activate')->whereNumber('user');
+});
+
+Route::prefix('me')->middleware(['auth:api', 'account.active:api'])->group(function (): void {
+    Route::put('password', [AccountController::class, 'changePassword']);
+    Route::post('email/request', [AccountController::class, 'requestEmailChange']);
+    Route::post('email/confirm', [AccountController::class, 'confirmEmailChange']);
+    Route::put('mobile', [AccountController::class, 'changeMobile']);
+    Route::patch('language', [AccountController::class, 'changeLanguage']);
 });

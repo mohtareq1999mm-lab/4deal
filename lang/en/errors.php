@@ -9,6 +9,7 @@ return [
         'unauthenticated' => 'You must sign in first.',
         'forbidden' => 'You are not allowed to do this.',
         'invalid_credentials' => 'The credentials are incorrect.',
+        'current_password_wrong' => 'The current password is incorrect.',
         'google_only_account' => 'Your account uses Google. Sign in with Google, or use Forgot password to create a password.',
         'google_disabled' => 'Sign in with Google is not available right now.',
         'google_token_invalid' => 'The Google sign-in could not be verified. Try again.',

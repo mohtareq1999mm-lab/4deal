@@ -34,6 +34,10 @@ interface UserRepository
 
     public function adminExistsWithEmail(string $email): bool;
 
+    public function emailTaken(string $email): bool;
+
+    public function mobileTaken(string $mobile, int $exceptUserId): bool;
+
     /**
      * @param  array<string, mixed>  $attributes
      */
