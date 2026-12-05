@@ -14,6 +14,12 @@ return [
         'pending_hours' => 48,
     ],
 
+    'sign_in' => [
+        'max_wrong_passwords' => 5,
+        'lock_minutes' => 15,
+        'ip_max_wrong_passwords' => 20,
+    ],
+
     'refresh' => [
         'grace_seconds' => 20,
         'status_cache_seconds' => 60,
