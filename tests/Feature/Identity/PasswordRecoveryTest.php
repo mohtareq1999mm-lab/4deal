@@ -10,9 +10,9 @@ use Illuminate\Testing\TestResponse;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Models\RefreshToken;
 use Modules\Identity\Models\User;
-use Modules\Identity\Models\VerificationCode;
 use Tests\TestCase;
 
 class PasswordRecoveryTest extends TestCase
@@ -118,7 +118,7 @@ class PasswordRecoveryTest extends TestCase
         $this->forgot($user->email)->assertStatus(422)->assertJsonPath('code', 'auth.captcha_failed');
         $this->forgot($user->email, null)->assertStatus(422);
         Mail::assertNothingQueued();
-        $this->assertSame(0, VerificationCode::count());
+        $this->assertSame(0, OneTimePassword::count());
 
         $this->captchaPasses = true;
         $this->forgot($user->email)->assertNoContent();

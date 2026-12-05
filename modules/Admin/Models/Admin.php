@@ -12,6 +12,7 @@ use Modules\Admin\Database\Factories\AdminFactory;
 use Modules\Admin\Enums\AdminStatus;
 use Modules\Identity\Contracts\SessionAccount;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use Spatie\OneTimePasswords\Models\Concerns\HasOneTimePasswords;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -24,7 +25,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden(['password'])]
 class Admin extends Authenticatable implements JWTSubject, SessionAccount
 {
-    use HasFactory, HasRoles;
+    use HasFactory, HasOneTimePasswords, HasRoles;
 
     protected function casts(): array
     {

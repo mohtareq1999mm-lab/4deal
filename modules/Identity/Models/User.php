@@ -13,6 +13,7 @@ use Modules\Identity\Contracts\SessionAccount;
 use Modules\Identity\Database\Factories\UserFactory;
 use Modules\Identity\Enums\UserStatus;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use Spatie\OneTimePasswords\Models\Concerns\HasOneTimePasswords;
 
 /**
  * @property UserStatus $status
@@ -29,7 +30,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements JWTSubject, SessionAccount
 {
-    use HasFactory, Notifiable;
+    use HasFactory, HasOneTimePasswords, Notifiable;
 
     protected function casts(): array
     {

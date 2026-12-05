@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Models\User;
-use Modules\Identity\Models\VerificationCode;
 use Modules\Settings\Database\Seeders\LegalDocumentSeeder;
 use Modules\Settings\Models\LegalAcceptance;
 use Modules\Settings\Settings;
@@ -267,6 +267,6 @@ class RegistrationTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['email' => 'sara@example.com']);
         $this->assertSame('+201012345678', User::where('email', 'new@example.com')->value('mobile'));
-        $this->assertSame(1, VerificationCode::where('email', 'new@example.com')->count());
+        $this->assertSame(1, OneTimePassword::where('email', 'new@example.com')->count());
     }
 }

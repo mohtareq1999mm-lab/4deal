@@ -13,13 +13,11 @@ use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Identity\Actions\IssueTokens;
-use Modules\Identity\Actions\IssueVerificationCode;
 use Modules\Identity\Actions\VerifyTurnstile;
-use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\VerificationCodeMail;
-use Modules\Identity\Models\VerificationCode;
-use Modules\Identity\Repositories\VerificationCodeRepository;
+use Modules\Identity\Models\OneTimePassword;
+use Modules\Identity\Services\OneTimeCodeService;
 use Modules\Identity\Support\TokenPair;
 use Throwable;
 
@@ -31,11 +29,9 @@ class AdminSignInService
 {
     public function __construct(
         private AdminRepository $admins,
-        private VerificationCodeRepository $challenges,
         private AdminBackupCodeService $backupCodes,
         private VerifyTurnstile $turnstile,
-        private IssueVerificationCode $codes,
-        private VerifyVerificationCode $verify,
+        private OneTimeCodeService $codes,
         private IssueTokens $tokens,
         private AuditLogger $audit,
     ) {}
@@ -73,7 +69,7 @@ class AdminSignInService
         RateLimiter::clear($accountKey);
 
         $challengeId = Str::random(48);
-        $code = $this->codes->handle($email, VerificationPurpose::AdminSignIn, $challengeId);
+        $code = $this->codes->issue($admin, $email, VerificationPurpose::AdminSignIn, $challengeId);
 
         try {
             Mail::to($admin->email)->send(new VerificationCodeMail($code, 'ar'));
@@ -90,10 +86,10 @@ class AdminSignInService
      */
     public function complete(string $challengeId, ?string $code, ?string $backupCode = null): array
     {
-        $challenge = $this->challenges->findByChallenge($challengeId, VerificationPurpose::AdminSignIn);
-        $admin = $challenge ? $this->admins->findByEmail($challenge->email) : null;
+        $challenge = $this->codes->findByChallenge($challengeId, VerificationPurpose::AdminSignIn);
+        $admin = $challenge ? $this->admins->find($challenge->authenticatable_id) : null;
 
-        if (! $admin || $challenge->cancelled_at || $challenge->consumed_at) {
+        if (! $challenge || ! $admin) {
             throw new ApiException(ErrorCode::ChallengeInvalid);
         }
 
@@ -101,7 +97,7 @@ class AdminSignInService
             if ($backupCode !== null && $backupCode !== '') {
                 $this->useBackupCode($admin, $challenge, $backupCode);
             } else {
-                $this->verify->handle($admin->email, VerificationPurpose::AdminSignIn, (string) $code, $challengeId);
+                $this->codes->verify($admin, VerificationPurpose::AdminSignIn, (string) $code, $challengeId);
             }
         } catch (ApiException $e) {
             $this->audit->log('admin.sign_in_failed', $admin, reason: $e->errorCode->value, actor: $admin);
@@ -119,13 +115,13 @@ class AdminSignInService
         return [$admin, $pair];
     }
 
-    private function useBackupCode(Admin $admin, VerificationCode $challenge, string $backupCode): void
+    private function useBackupCode(Admin $admin, OneTimePassword $challenge, string $backupCode): void
     {
         if (! $this->backupCodes->consume($admin, $backupCode)) {
             throw new ApiException(ErrorCode::BackupCodeInvalid);
         }
 
-        $this->challenges->consume($challenge);
+        $this->codes->consume($challenge);
         $this->audit->log('admin.backup_code_used', $admin, actor: $admin);
     }
 }

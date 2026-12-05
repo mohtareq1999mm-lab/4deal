@@ -13,7 +13,7 @@ Every module uses one flow: Controller -> FormRequest -> Service -> Repository -
 - **Controller** (`Http/`): validates through a FormRequest, calls one Service, returns a Resource or `ApiResponse`. No query, no business rule, no `DB::`. Route-bound models may be type-hinted and passed on.
 - **Service** (`Services/`): business rules, transactions (`DB::transaction`), audit, mail, events. Gets data only through Repository interfaces.
 - **Repository** (`Repositories/`): an interface plus an `Eloquent...Repository`, bound in the module provider (`register()`). The only place that runs queries, `->save()`, locks or `DB::table`. A repository may be called from another module's Service through its interface.
-- **Actions** (`Actions/`): kept only for single-purpose operations used by several Services (for example `IssueTokens`, `AuditLogger`, `VerifyVerificationCode`). They hold no query: they also go through a Repository.
+- **Actions** (`Actions/`): kept only for single-purpose operations used by several Services (for example `IssueTokens`, `AuditLogger`, `VerifyTurnstile`). They hold no query: they also go through a Repository.
 - A System test (`tests/System/ControllerLayeringTest.php`) fails when a class in `modules/*/Http` calls a Model statically or uses `DB::`. Its allow-list is empty.
 
 ## Consequences

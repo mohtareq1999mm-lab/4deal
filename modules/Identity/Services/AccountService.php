@@ -7,9 +7,6 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-use Modules\Identity\Actions\IssueVerificationCode;
-use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Mail\PasswordChangedMail;
@@ -17,7 +14,6 @@ use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\RefreshTokenRepository;
 use Modules\Identity\Repositories\UserRepository;
-use Modules\Identity\Repositories\VerificationCodeRepository;
 
 /**
  * A signed-in user changes password, email, mobile number and language.
@@ -27,9 +23,7 @@ class AccountService
     public function __construct(
         private UserRepository $users,
         private RefreshTokenRepository $refreshTokens,
-        private VerificationCodeRepository $codes,
-        private IssueVerificationCode $issueCode,
-        private VerifyVerificationCode $verifyCode,
+        private OneTimeCodeService $oneTimeCodes,
     ) {}
 
     /**
@@ -55,7 +49,7 @@ class AccountService
     {
         $this->assertEmailFree($newEmail);
 
-        $code = $this->issueCode->handle($newEmail, VerificationPurpose::EmailChange, $this->challengePrefix($user).Str::uuid());
+        $code = $this->oneTimeCodes->issue($user, $newEmail, VerificationPurpose::EmailChange);
 
         Mail::to($newEmail)->send(new VerificationCodeMail($code, $user->locale));
     }
@@ -65,11 +59,11 @@ class AccountService
      */
     public function confirmEmailChange(User $user, string $code): User
     {
-        $open = $this->codes->latestOpen(VerificationPurpose::EmailChange, $this->challengePrefix($user))
+        $open = $this->oneTimeCodes->latest($user, VerificationPurpose::EmailChange)
             ?? throw new ApiException(ErrorCode::CodeInvalid);
-        $newEmail = $open->email;
+        $newEmail = (string) $open->email;
 
-        $this->verifyCode->handle($newEmail, VerificationPurpose::EmailChange, $code, $open->challenge_id);
+        $this->oneTimeCodes->verify($user, VerificationPurpose::EmailChange, $code);
         $this->assertEmailFree($newEmail);
 
         $oldEmail = $user->email;
@@ -104,12 +98,6 @@ class AccountService
     public function changeLanguage(User $user, string $locale): User
     {
         return $this->users->update($user, ['locale' => $locale]);
-    }
-
-    /** The challenge id column is unique per code, so it holds the user id plus a random part. */
-    private function challengePrefix(User $user): string
-    {
-        return 'user-'.$user->getKey().':';
     }
 
     private function assertEmailFree(string $email): void
