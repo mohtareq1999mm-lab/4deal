@@ -18,6 +18,7 @@ enum ErrorCode: string
     case CodeInvalid = 'auth.code_invalid';
     case CodeExpired = 'auth.code_expired';
     case CodeBurned = 'auth.code_burned';
+    case BackupCodeInvalid = 'auth.backup_code_invalid';
     case ChallengeInvalid = 'auth.challenge_invalid';
     case TokenExpired = 'auth.token_expired';
     case RefreshReused = 'auth.refresh_reused';
@@ -34,7 +35,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey,
-            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::ChallengeInvalid, self::CaptchaFailed => 422,
+            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
             self::LegalVersionLocked => 409,
             self::Unauthenticated, self::InvalidCredentials, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated => 403,
