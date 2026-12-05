@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Identity\Http\AdminUserController;
 use Modules\Identity\Http\AuthController;
 use Modules\Identity\Http\PasswordRecoveryController;
 
@@ -13,4 +14,11 @@ Route::prefix('auth')->group(function (): void {
     Route::post('resend-code', [AuthController::class, 'resendCode']);
     Route::post('password/forgot', [PasswordRecoveryController::class, 'forgot']);
     Route::post('password/reset', [PasswordRecoveryController::class, 'reset']);
+});
+
+Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
+    Route::get('/', [AdminUserController::class, 'index'])->middleware('permission:users.view');
+    Route::get('{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view')->whereNumber('user');
+    Route::post('{user}/suspend', [AdminUserController::class, 'suspend'])->middleware('permission:users.suspend')->whereNumber('user');
+    Route::post('{user}/reactivate', [AdminUserController::class, 'reactivate'])->middleware('permission:users.activate')->whereNumber('user');
 });

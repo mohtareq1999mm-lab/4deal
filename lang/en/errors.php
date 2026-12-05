@@ -28,6 +28,7 @@ return [
         'mobile_taken' => 'This mobile number is already registered. Contact support if it is yours.',
         'common_password' => 'This password is too common or equals your mobile number.',
         'arabic_digits_not_allowed' => 'Use English digits (0-9) for the mobile number.',
+        'user_state_invalid' => 'This action cannot be done on an account in its current status.',
     ],
     'http' => [
         'not_found' => 'The resource was not found.',

@@ -6,4 +6,5 @@ enum Permission: string
 {
     case UsersView = 'users.view';
     case UsersSuspend = 'users.suspend';
+    case UsersActivate = 'users.activate';
 }

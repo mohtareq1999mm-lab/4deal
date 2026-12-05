@@ -13,8 +13,9 @@ class IdentityServiceProvider extends ServiceProvider
     public function register(): void
     {
         config(['jwt' => array_merge(config('jwt', []), require __DIR__.'/config/jwt.php')]);
-        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
         config(['identity' => require __DIR__.'/config/identity.php']);
+
+        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
     }
 
     public function boot(): void
