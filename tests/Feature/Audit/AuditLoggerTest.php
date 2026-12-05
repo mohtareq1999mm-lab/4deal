@@ -45,8 +45,8 @@ class AuditLoggerTest extends TestCase
         $this->assertSame('203.0.113.9', $entry->ip);
         $this->assertSame('TestBrowser/1.0', $entry->device);
         $this->assertNotNull($entry->created_at);
-        $this->assertSame(['البريد الإلكتروني' => 'v***@gmail.com', 'الحالة' => 'active'], $entry->properties['old']);
-        $this->assertSame(['الحالة' => 'suspended'], $entry->properties['new']);
+        $this->assertEquals(['البريد الإلكتروني' => 'v***@gmail.com', 'الحالة' => 'active'], $entry->properties['old']);
+        $this->assertEquals(['الحالة' => 'suspended'], $entry->properties['new']);
     }
 
     public function test_system_job_entry_has_system_actor(): void

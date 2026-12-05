@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Identity\Contracts\SessionAccount;
 use Modules\Identity\Support\AccountState;
-use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+use PHPOpenSourceSaver\JWTAuth\JWTAuth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -33,7 +33,7 @@ class EnsureAccountActive
             throw new ApiException($guard === 'admin' ? ErrorCode::AccountDeactivated : ErrorCode::AccountSuspended);
         }
 
-        if ((int) JWTAuth::setToken((string) $request->bearerToken())->getPayload()->get('iat') < $state['valid_after']) {
+        if ((int) app(JWTAuth::class)->setToken((string) $request->bearerToken())->getPayload()->get('iat') < $state['valid_after']) {
             throw new ApiException(ErrorCode::Unauthenticated);
         }
 

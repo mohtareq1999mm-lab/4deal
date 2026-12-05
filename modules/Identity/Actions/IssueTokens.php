@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Modules\Identity\Models\RefreshToken;
 use Modules\Identity\Support\TokenPair;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
-use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+use PHPOpenSourceSaver\JWTAuth\JWTAuth;
 
 /**
  * Issues a short-lived JWT plus an opaque refresh token. Only the hash of the
@@ -23,7 +23,7 @@ class IssueTokens
 
     public function handle(string $guard, Model&JWTSubject $account, ?string $familyId = null, ?CarbonInterface $expiresAt = null): TokenPair
     {
-        $accessToken = JWTAuth::fromUser($account);
+        $accessToken = app(JWTAuth::class)->fromUser($account);
         $refreshToken = Str::random(64);
         $expiresAt ??= now()->addDays(config("identity.sessions.$guard.days"));
 
@@ -37,6 +37,6 @@ class IssueTokens
             'device' => mb_substr((string) request()->userAgent(), 0, 255) ?: null,
         ]);
 
-        return new TokenPair($accessToken, JWTAuth::factory()->getTTL() * 60, $refreshToken, $expiresAt);
+        return new TokenPair($accessToken, app(JWTAuth::class)->factory()->getTTL() * 60, $refreshToken, $expiresAt);
     }
 }
