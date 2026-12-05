@@ -4,6 +4,7 @@ namespace Modules\Identity\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -67,9 +68,21 @@ class OneTimeCodeService
      */
     public function verify(Model $owner, VerificationPurpose $purpose, string $input, ?string $challengeId = null): void
     {
+        $this->verifyUsing($owner, $purpose, $challengeId, fn (OneTimePassword $code): bool => hash_equals($code->password, OneTimePassword::hash($input)));
+    }
+
+    /**
+     * Same expiry, burn and 3-guess rules as verify(), but the guess is judged by $matches (a Admin backup code,
+     * for example) and a wrong one raises $wrong.
+     *
+     * @param  Model&Authenticatable  $owner
+     * @param  Closure(OneTimePassword): bool  $matches
+     */
+    public function verifyUsing(Model $owner, VerificationPurpose $purpose, ?string $challengeId, Closure $matches, ErrorCode $wrong = ErrorCode::CodeInvalid): void
+    {
         $failure = null;
 
-        DB::transaction(function () use ($owner, $purpose, $input, $challengeId, &$failure): void {
+        DB::transaction(function () use ($owner, $purpose, $challengeId, $matches, $wrong, &$failure): void {
             $code = $this->codes->lockLatest($owner, $purpose, $challengeId);
 
             $max = config('identity.codes.max_attempts');
@@ -80,11 +93,11 @@ class OneTimeCodeService
                 $failure = ErrorCode::CodeExpired;
             } elseif ($code->attempts >= $max) {
                 $failure = ErrorCode::CodeBurned;
-            } elseif (hash_equals($code->password, OneTimePassword::hash($input))) {
+            } elseif ($matches($code)) {
                 $this->codes->delete($code);
             } else {
                 $this->codes->incrementAttempts($code);
-                $failure = $code->attempts >= $max ? ErrorCode::CodeBurned : ErrorCode::CodeInvalid;
+                $failure = $code->attempts >= $max ? ErrorCode::CodeBurned : $wrong;
             }
         });
 
@@ -106,10 +119,5 @@ class OneTimeCodeService
     public function findByChallenge(string $challengeId, VerificationPurpose $purpose): ?OneTimePassword
     {
         return $this->codes->findByChallenge($challengeId, $purpose);
-    }
-
-    public function consume(OneTimePassword $code): void
-    {
-        $this->codes->delete($code);
     }
 }

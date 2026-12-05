@@ -44,7 +44,8 @@ class ApiEnvelopeTest extends TestCase
 
     public function test_unknown_url_returns_error_envelope_in_arabic_by_default(): void
     {
-        $response = $this->getJson('/api/v1/nope')->assertNotFound()
+        // The test client sends 'en-us' by default; an empty header is the real "no preference" case.
+        $response = $this->getJson('/api/v1/nope', ['Accept-Language' => ''])->assertNotFound()
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 'http.not_found')
             ->assertJsonPath('message', 'المورد غير موجود.');
@@ -65,6 +66,16 @@ class ApiEnvelopeTest extends TestCase
     {
         $this->getJson('/api/v1/nope', ['Accept-Language' => 'fr'])
             ->assertJsonPath('message', 'المورد غير موجود.');
+    }
+
+    public function test_accept_language_is_parsed_by_quality_and_primary_subtag(): void
+    {
+        $english = 'The resource was not found.';
+        $arabic = 'المورد غير موجود.';
+
+        foreach (['en-US,en;q=0.9' => $english, 'EN-gb' => $english, 'fr,en;q=0.5' => $english, 'ar-EG,en;q=0.5' => $arabic, 'en;q=0.4,ar;q=0.9' => $arabic, 'fr' => $arabic] as $header => $message) {
+            $this->getJson('/api/v1/nope', ['Accept-Language' => $header])->assertJsonPath('message', $message);
+        }
     }
 
     public function test_incoming_request_id_is_ignored(): void

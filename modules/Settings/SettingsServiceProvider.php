@@ -8,6 +8,7 @@ use Modules\Settings\Repositories\EloquentLegalDocumentRepository;
 use Modules\Settings\Repositories\EloquentSettingRepository;
 use Modules\Settings\Repositories\LegalDocumentRepository;
 use Modules\Settings\Repositories\SettingRepository;
+use Spatie\Translatable\Translatable;
 
 class SettingsServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,9 @@ class SettingsServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadViewsFrom(__DIR__.'/Views', 'settings');
+
+        // Translatable content shows the Arabic text when the English one is missing (E1-07 criterion 4).
+        app(Translatable::class)->fallback('ar');
 
         Route::prefix('api/v1')
             ->middleware('api')

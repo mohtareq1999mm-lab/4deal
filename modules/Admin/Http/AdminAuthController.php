@@ -83,7 +83,9 @@ class AdminAuthController extends Controller
 
         $this->sessions->signOut(is_string($token) ? $token : null, $request->boolean('all_devices'), $request->user('admin'));
 
-        Auth::guard('admin')->logout();
+        if ($request->user('admin')) {
+            Auth::guard('admin')->logout();
+        }
 
         return ApiResponse::noContent()->withCookie($this->refreshCookie('', 0));
     }

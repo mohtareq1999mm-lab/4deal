@@ -68,6 +68,21 @@ class LegalEditingTest extends TestCase
             ->assertOk()->assertJsonPath('data.number', 2)->assertJsonPath('data.content.en', 'Text v2');
     }
 
+    public function test_t_c_e1_07_03_arabic_required_english_optional(): void
+    {
+        $editor = $this->adminWith(['legal.edit']);
+        $url = '/api/v1/admin/legal-documents/terms/draft';
+
+        foreach ([['en' => 'Only English'], ['ar' => '', 'en' => 'Only English'], ['ar' => 'English letters only']] as $content) {
+            $this->actingAsAdmin($editor)->putJson($url, ['content' => $content])
+                ->assertUnprocessable()->assertJsonPath('code', 'validation.arabic_required');
+        }
+
+        $this->actingAsAdmin($editor)->putJson($url, ['content' => ['ar' => 'نص عربي فقط']])->assertOk()
+            ->assertJsonPath('data.content.ar', 'نص عربي فقط');
+        $this->actingAsAdmin($editor)->putJson($url, ['content' => ['ar' => 'نص عربي', 'en' => null]])->assertOk();
+    }
+
     public function test_t_c_e1_06_13_published_version_cannot_be_edited(): void
     {
         $editor = $this->adminWith(['legal.edit']);
@@ -98,12 +113,12 @@ class LegalEditingTest extends TestCase
         $this->assertTrue(AuditEntry::where('event', 'legal.draft_saved')->where('actor_id', $editor->id)->exists());
     }
 
-    public function test_draft_needs_arabic_and_english_and_admin_can_read_document(): void
+    public function test_draft_needs_arabic_and_admin_can_read_document(): void
     {
         $viewer = $this->adminWith(['settings.view', 'legal.edit']);
 
         $this->actingAsAdmin($viewer)->putJson('/api/v1/admin/legal-documents/terms/draft', ['content' => ['en' => 'only']])
-            ->assertStatus(422)->assertJsonPath('code', 'validation.failed');
+            ->assertStatus(422)->assertJsonPath('code', 'validation.arabic_required');
         $this->actingAsAdmin($viewer)->putJson('/api/v1/admin/legal-documents/nope/draft', $this->text('x'))->assertNotFound();
 
         $this->actingAsAdmin($viewer)->putJson('/api/v1/admin/legal-documents/terms/draft', $this->text('d'))->assertOk();

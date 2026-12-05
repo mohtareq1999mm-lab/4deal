@@ -4,6 +4,7 @@ namespace Modules\Identity;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Identity\Http\Middleware\AuthenticateForSignOut;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
 use Modules\Identity\Repositories\EloquentOneTimePasswordRepository;
 use Modules\Identity\Repositories\EloquentRefreshTokenRepository;
@@ -31,6 +32,7 @@ class IdentityServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/Views', 'identity');
 
         Route::aliasMiddleware('account.active', EnsureAccountActive::class);
+        Route::aliasMiddleware('auth.signout', AuthenticateForSignOut::class);
 
         Route::prefix('api/v1')
             ->middleware('api')

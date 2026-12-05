@@ -12,7 +12,7 @@ Route::prefix('admin/auth')->group(function (): void {
         Route::post('change-password', [AdminAuthController::class, 'changePassword']);
         Route::post('backup-codes/regenerate', [AdminAuthController::class, 'regenerateBackupCodes']);
     });
-    Route::post('logout', [AdminAuthController::class, 'logout'])->middleware(['auth:admin', 'account.active:admin']);
+    Route::post('logout', [AdminAuthController::class, 'logout'])->middleware('auth.signout:admin');
 });
 
 Route::prefix('admin/invitations')->group(function (): void {

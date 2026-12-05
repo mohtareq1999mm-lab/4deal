@@ -37,10 +37,12 @@ class LegalDocumentService
     }
 
     /**
-     * @param  array<string, string>  $content  Language code to text.
+     * @param  array<string, string|null>  $content  Language code to text. A missing English text is not stored.
      */
     public function saveDraft(Admin $actor, string $type, array $content): LegalDocumentVersion
     {
+        $content = array_filter($content, fn (?string $text): bool => $text !== null && $text !== '');
+
         return DB::transaction(function () use ($actor, $type, $content): LegalDocumentVersion {
             $document = $this->documents->lockByTypeOrFail($type);
             $draft = $this->documents->draft($document) ?? $this->documents->newDraft($document);

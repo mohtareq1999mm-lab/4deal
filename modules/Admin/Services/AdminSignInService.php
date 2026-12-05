@@ -16,7 +16,6 @@ use Modules\Identity\Actions\IssueTokens;
 use Modules\Identity\Actions\VerifyTurnstile;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\VerificationCodeMail;
-use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Services\OneTimeCodeService;
 use Modules\Identity\Support\TokenPair;
 use Throwable;
@@ -95,7 +94,14 @@ class AdminSignInService
 
         try {
             if ($backupCode !== null && $backupCode !== '') {
-                $this->useBackupCode($admin, $challenge, $backupCode);
+                $this->codes->verifyUsing(
+                    $admin,
+                    VerificationPurpose::AdminSignIn,
+                    $challengeId,
+                    fn (): bool => $this->backupCodes->consume($admin, $backupCode),
+                    ErrorCode::BackupCodeInvalid,
+                );
+                $this->audit->log('admin.backup_code_used', $admin, actor: $admin);
             } else {
                 $this->codes->verify($admin, VerificationPurpose::AdminSignIn, (string) $code, $challengeId);
             }
@@ -113,15 +119,5 @@ class AdminSignInService
         $this->audit->log('admin.sign_in', $admin, actor: $admin);
 
         return [$admin, $pair];
-    }
-
-    private function useBackupCode(Admin $admin, OneTimePassword $challenge, string $backupCode): void
-    {
-        if (! $this->backupCodes->consume($admin, $backupCode)) {
-            throw new ApiException(ErrorCode::BackupCodeInvalid);
-        }
-
-        $this->codes->consume($challenge);
-        $this->audit->log('admin.backup_code_used', $admin, actor: $admin);
     }
 }
