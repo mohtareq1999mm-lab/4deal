@@ -12,5 +12,6 @@ return [
         'permissions' => 'الصلاحيات',
         'language' => 'اللغة',
         'value' => 'القيمة',
+        'key' => 'المفتاح',
     ],
 ];

@@ -4,7 +4,11 @@ namespace Modules\Settings;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Modules\Audit\Actions\AuditLogger;
 use Modules\Settings\Models\Setting;
 
 /**
@@ -14,6 +18,8 @@ class Settings
 {
     public const CACHE_KEY = 'settings.changed';
 
+    public function __construct(private AuditLogger $audit) {}
+
     public function get(string $key): mixed
     {
         $definition = $this->definition($key);
@@ -22,11 +28,22 @@ class Settings
         return array_key_exists($key, $changed) ? $changed[$key] : $definition->default;
     }
 
-    public function set(string $key, mixed $value, ?int $updatedBy = null): void
+    /**
+     * Saves the value and its audit entry in one transaction. No actor means a system job.
+     */
+    public function set(string $key, mixed $value, (Authenticatable&Model)|null $actor = null): void
     {
-        $this->definition($key);
+        $definition = $this->definition($key);
 
-        Setting::updateOrCreate(['key' => $key], ['value' => $value, 'updated_by' => $updatedBy]);
+        DB::transaction(function () use ($key, $value, $actor, $definition): void {
+            // Read the stored value, not the cache: the cache may be stale in this process.
+            $setting = Setting::firstOrNew(['key' => $key]);
+            $old = $setting->exists ? $setting->value : $definition->default;
+            $setting->fill(['value' => $value, 'updated_by' => $actor?->getAuthIdentifier()])->save();
+
+            $this->audit->log('setting.changed', $setting, ['key' => $key, 'value' => $old], ['key' => $key, 'value' => $value], actor: $actor);
+        });
+
         Cache::store('failover')->forget(self::CACHE_KEY);
     }
 
