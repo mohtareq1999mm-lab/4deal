@@ -22,6 +22,12 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'jwks_url' => 'https://www.googleapis.com/oauth2/v3/certs',
+        'jwks_cache_seconds' => 3600,
+    ],
+
     'turnstile' => [
         'secret' => env('TURNSTILE_SECRET'),
         'url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',

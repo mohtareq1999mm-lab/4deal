@@ -15,11 +15,13 @@ use Modules\Identity\Actions\RevokeTokens;
 use Modules\Identity\Actions\RotateRefreshToken;
 use Modules\Identity\Actions\SignInUser;
 use Modules\Identity\Actions\VerifyRegistration;
+use Modules\Identity\Http\Requests\GoogleSignInRequest;
 use Modules\Identity\Http\Requests\RegisterRequest;
 use Modules\Identity\Http\Requests\ResendCodeRequest;
 use Modules\Identity\Http\Requests\UserSignInRequest;
 use Modules\Identity\Http\Requests\VerifyEmailRequest;
 use Modules\Identity\Http\Resources\TokenResource;
+use Modules\Identity\Services\GoogleSignInService;
 use Modules\Identity\Support\TokenPair;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -54,6 +56,22 @@ class AuthController extends Controller
     public function login(UserSignInRequest $request, SignInUser $signIn): JsonResponse
     {
         return $this->tokenResponse($signIn->handle($request->validated('login'), $request->validated('password'), $request->ip()));
+    }
+
+    /**
+     * Sign up or sign in with Google
+     *
+     * Checks the Google ID token on the server and signs the person in. A new person must send
+     * `accepted_terms`. A verified email that matches an account links to it, and a pending account is
+     * activated with its password discarded. Admins cannot use Google. Returns the access token and sets the refresh cookie.
+     */
+    public function google(GoogleSignInRequest $request, GoogleSignInService $google): JsonResponse
+    {
+        return $this->tokenResponse($google->handle(
+            $request->validated('id_token'),
+            (bool) $request->validated('accepted_terms'),
+            $request->validated('locale') ?? app()->getLocale(),
+        ));
     }
 
     public function refresh(Request $request, RotateRefreshToken $rotate): JsonResponse
