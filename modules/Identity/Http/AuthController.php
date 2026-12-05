@@ -23,6 +23,13 @@ class AuthController extends Controller
 {
     public function __construct(private RegistrationService $registration, private SessionService $sessions) {}
 
+    /**
+     * Register a user
+     *
+     * Creates a pending account (email, English-digit mobile, password, accepted terms, captcha) and emails a 6-digit code. The account works only after `verify-email`.
+     *
+     * @errors auth.registrations_disabled auth.captcha_failed identity.email_taken identity.mobile_taken identity.arabic_digits_not_allowed auth.too_many_attempts
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = $this->registration->register(
@@ -37,11 +44,25 @@ class AuthController extends Controller
         return ApiResponse::success(['status' => 'pending', 'email' => $user->email], status: 201);
     }
 
+    /**
+     * Verify the registration email
+     *
+     * Checks the emailed code, activates the account, records the legal acceptance and signs the user in. Returns the access token and sets the `refresh` cookie.
+     *
+     * @errors auth.code_invalid auth.code_expired auth.code_burned auth.too_many_attempts
+     */
     public function verifyEmail(VerifyEmailRequest $request): JsonResponse
     {
         return $this->tokenResponse($this->registration->verifyEmail($request->validated('email'), $request->validated('code')));
     }
 
+    /**
+     * Resend the registration code
+     *
+     * Emails a new code to a pending account (at most one per 60 seconds and 3 per hour). Answers 204 whether or not the email is pending.
+     *
+     * @errors auth.too_many_attempts
+     */
     public function resendCode(ResendCodeRequest $request): JsonResponse
     {
         $this->registration->resendCode($request->validated('email'), $request->ip());
@@ -49,6 +70,13 @@ class AuthController extends Controller
         return ApiResponse::noContent();
     }
 
+    /**
+     * Sign in
+     *
+     * `login` is an email or a mobile number. Returns the access token and sets the `refresh` cookie. Five wrong passwords lock the account for 15 minutes.
+     *
+     * @errors auth.invalid_credentials auth.google_only_account auth.account_suspended auth.too_many_attempts
+     */
     public function login(UserSignInRequest $request): JsonResponse
     {
         return $this->tokenResponse($this->sessions->signIn($request->validated('login'), $request->validated('password'), $request->ip()));
@@ -70,6 +98,13 @@ class AuthController extends Controller
         ));
     }
 
+    /**
+     * Refresh the session
+     *
+     * Uses the `refresh` cookie (no body) to issue a new access token and rotate the cookie (30 days, sliding). Reusing an old cookie ends the whole session family.
+     *
+     * @errors auth.token_expired auth.refresh_reused auth.account_suspended
+     */
     public function refresh(Request $request): JsonResponse
     {
         $token = $request->cookie(config('identity.sessions.api.cookie'));
@@ -77,6 +112,11 @@ class AuthController extends Controller
         return $this->tokenResponse($this->sessions->refresh('api', is_string($token) ? $token : null));
     }
 
+    /**
+     * Sign out
+     *
+     * Revokes this session's refresh token and clears the cookie. Send `all_devices: true` to end every session.
+     */
     public function logout(Request $request): JsonResponse
     {
         $token = $request->cookie(config('identity.sessions.api.cookie'));
@@ -90,7 +130,7 @@ class AuthController extends Controller
 
     private function tokenResponse(TokenPair $pair): JsonResponse
     {
-        return ApiResponse::success((new TokenResource($pair))->resolve())
+        return ApiResponse::success(new TokenResource($pair))
             ->withCookie($this->refreshCookie($pair->refreshToken, $pair->refreshExpiresAt));
     }
 
