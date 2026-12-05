@@ -9,8 +9,6 @@ use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\TokenPair;
-use Modules\Settings\Models\LegalAcceptance;
-use Modules\Settings\Models\LegalDocument;
 
 /**
  * The correct code activates the account, records both acceptances and signs the user in.
@@ -20,6 +18,7 @@ class VerifyRegistration
     public function __construct(
         private VerifyVerificationCode $verify,
         private IssueTokens $tokens,
+        private RecordLegalAcceptances $acceptances,
     ) {}
 
     public function handle(string $email, string $code): TokenPair
@@ -43,16 +42,7 @@ class VerifyRegistration
                 'pending_expires_at' => null,
             ])->save();
 
-            foreach (LegalDocument::all() as $document) {
-                $version = $document->versions()->where('status', 'published')->orderByDesc('number')->first();
-
-                if ($version) {
-                    LegalAcceptance::firstOrCreate(
-                        ['user_id' => $user->id, 'legal_document_version_id' => $version->id],
-                        ['legal_document_id' => $document->id, 'accepted_at' => now(), 'language' => $user->locale],
-                    );
-                }
-            }
+            $this->acceptances->handle($user);
         });
 
         return $this->tokens->handle('api', $user);

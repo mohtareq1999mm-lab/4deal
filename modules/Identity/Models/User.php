@@ -18,6 +18,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
  * @property UserStatus $status
  * @property string $email
  * @property string|null $mobile
+ * @property string|null $google_sub
  * @property string $locale
  * @property Carbon|null $activated_at
  * @property Carbon|null $pending_expires_at
@@ -40,6 +41,14 @@ class User extends Authenticatable implements JWTSubject, SessionAccount
             'pending_expires_at' => 'datetime',
             'tokens_valid_after' => 'datetime',
         ];
+    }
+
+    /**
+     * A Google sign-up has no mobile number yet; ads need one (D24).
+     */
+    public function hasMobile(): bool
+    {
+        return $this->mobile !== null && $this->mobile !== '';
     }
 
     public function isActive(): bool

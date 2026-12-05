@@ -13,6 +13,9 @@ enum ErrorCode: string
     case Forbidden = 'auth.forbidden';
     case InvalidCredentials = 'auth.invalid_credentials';
     case GoogleOnlyAccount = 'auth.google_only_account';
+    case GoogleDisabled = 'auth.google_disabled';
+    case GoogleTokenInvalid = 'auth.google_token_invalid';
+    case GoogleEmailUnverified = 'auth.google_email_unverified';
     case AccountSuspended = 'auth.account_suspended';
     case AccountDeactivated = 'auth.account_deactivated';
     case TooManyAttempts = 'auth.too_many_attempts';
@@ -47,11 +50,11 @@ enum ErrorCode: string
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::SettingsOutOfLimits, self::SettingsInvalidImage,
-            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
+            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
             self::LegalVersionLocked, self::LastSuperAdmin => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
-            self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
-            self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled => 403,
+            self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
+            self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled, self::GoogleDisabled => 403,
             self::Forbidden => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
