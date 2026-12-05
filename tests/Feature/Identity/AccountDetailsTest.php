@@ -9,6 +9,7 @@ use Illuminate\Testing\TestResponse;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\AccountNoticeMail;
+use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\VerificationCode;
@@ -101,7 +102,7 @@ class AccountDetailsTest extends TestCase
 
         $this->asUser('PUT', '/api/v1/me/password', $access, ['current_password' => self::PASSWORD, 'password' => self::NEW_PASSWORD], $refresh)->assertNoContent();
 
-        Mail::assertQueued(AccountNoticeMail::class, fn ($mail) => $mail->hasTo('sara@example.com') && $mail->notice === 'password_changed');
+        Mail::assertQueued(PasswordChangedMail::class, fn ($mail) => $mail->hasTo('sara@example.com'));
     }
 
     public function test_t_c_e1_10_03_email_change_applies_only_after_valid_code(): void

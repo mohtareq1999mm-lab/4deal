@@ -11,7 +11,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * Security notice after an account change. $notice is a key under mail.account_notice
- * (password_changed, email_changed). Carries no secrets. Goes on the high queue.
+ * (email_changed). Carries no secrets. Goes on the high queue.
  */
 class AccountNoticeMail extends Mailable implements ShouldQueue
 {

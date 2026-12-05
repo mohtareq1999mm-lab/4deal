@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Identity\Http\AccountController;
 use Modules\Identity\Http\AuthController;
+use Modules\Identity\Http\PasswordRecoveryController;
 
 Route::prefix('auth')->group(function (): void {
     Route::post('login', [AuthController::class, 'login']);
@@ -11,6 +12,8 @@ Route::prefix('auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('verify-email', [AuthController::class, 'verifyEmail']);
     Route::post('resend-code', [AuthController::class, 'resendCode']);
+    Route::post('password/forgot', [PasswordRecoveryController::class, 'forgot']);
+    Route::post('password/reset', [PasswordRecoveryController::class, 'reset']);
 });
 
 Route::prefix('me')->middleware(['auth:api', 'account.active:api'])->group(function (): void {

@@ -12,6 +12,7 @@ use Modules\Identity\Actions\IssueVerificationCode;
 use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\AccountNoticeMail;
+use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\RefreshTokenRepository;
@@ -41,10 +42,10 @@ class AccountService
             throw new ApiException(ErrorCode::CurrentPasswordWrong, ['current_password' => [ErrorCode::CurrentPasswordWrong->message()]]);
         }
 
-        $this->users->update($user, ['password' => $newPassword]);
+        $this->users->updatePassword($user, $newPassword);
         $this->refreshTokens->revokeOtherSessions($user, $currentRefreshToken);
 
-        Mail::to($user->email)->send(new AccountNoticeMail('password_changed', $user->locale));
+        Mail::to($user->email)->send(new PasswordChangedMail($user->locale));
     }
 
     /**
