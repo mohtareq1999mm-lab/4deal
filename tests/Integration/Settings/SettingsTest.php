@@ -7,11 +7,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Admin\Models\Admin;
+use Modules\Audit\Models\AuditEntry;
 use Modules\Identity\Models\User;
 use Modules\Settings\Database\Seeders\LegalDocumentSeeder;
 use Modules\Settings\Models\LegalAcceptance;
 use Modules\Settings\Models\LegalDocument;
 use Modules\Settings\Models\LegalDocumentVersion;
+use Modules\Settings\Models\Setting;
 use Modules\Settings\Settings;
 use Modules\Settings\SettingsRegistry;
 use Tests\TestCase;
@@ -49,6 +52,21 @@ class SettingsTest extends TestCase
 
         $this->assertSame(8, $settings->get('max_image_size_mb'));
         $this->assertSame(8, Cache::store('failover')->get(Settings::CACHE_KEY)['max_image_size_mb']);
+    }
+
+    public function test_changing_a_setting_writes_one_audit_entry_with_old_and_new_value(): void
+    {
+        $admin = Admin::factory()->create(['name' => 'Boss']);
+
+        app(Settings::class)->set('max_image_size_mb', 8, $admin);
+
+        $entry = AuditEntry::sole();
+        $this->assertSame('setting.changed', $entry->event);
+        $this->assertSame($admin->id, $entry->actor_id);
+        $this->assertSame(5, $entry->properties['old']['القيمة']);
+        $this->assertSame(8, $entry->properties['new']['القيمة']);
+        $this->assertSame('max_image_size_mb', $entry->properties['new']['المفتاح']);
+        $this->assertSame($admin->id, Setting::sole()->updated_by);
     }
 
     public function test_unknown_key_is_refused(): void
