@@ -5,6 +5,8 @@ namespace Modules\Identity;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
+use Modules\Identity\Repositories\EloquentUserRepository;
+use Modules\Identity\Repositories\UserRepository;
 
 class IdentityServiceProvider extends ServiceProvider
 {
@@ -12,6 +14,8 @@ class IdentityServiceProvider extends ServiceProvider
     {
         config(['jwt' => array_merge(config('jwt', []), require __DIR__.'/config/jwt.php')]);
         config(['identity' => require __DIR__.'/config/identity.php']);
+
+        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
     }
 
     public function boot(): void

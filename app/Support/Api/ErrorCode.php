@@ -28,6 +28,7 @@ enum ErrorCode: string
     case EmailTaken = 'identity.email_taken';
     case MobileTaken = 'identity.mobile_taken';
     case ArabicDigitsNotAllowed = 'identity.arabic_digits_not_allowed';
+    case UserStateInvalid = 'identity.user_state_invalid';
     case WrongGuard = 'auth.wrong_guard';
     case NotFound = 'http.not_found';
     case MethodNotAllowed = 'http.method_not_allowed';
@@ -48,7 +49,7 @@ enum ErrorCode: string
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::SettingsOutOfLimits, self::SettingsInvalidImage,
             self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
-            self::LegalVersionLocked, self::LastSuperAdmin => 409,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled => 403,

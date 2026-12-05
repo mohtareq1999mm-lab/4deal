@@ -1,0 +1,40 @@
+<?php
+
+namespace Modules\Identity\Repositories;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Models\User;
+
+class EloquentUserRepository implements UserRepository
+{
+    public function paginate(?string $search, ?UserStatus $status, int $perPage): LengthAwarePaginator
+    {
+        $term = $search === null ? null : addcslashes($search, '\\%_');
+
+        return User::query()
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($term !== null && $term !== '', fn ($query) => $query->where(
+                fn ($inner) => $inner->where('email', 'like', "%{$term}%")->orWhere('mobile', 'like', "%{$term}%"),
+            ))
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
+    public function findForUpdate(int $id): User
+    {
+        return User::query()->lockForUpdate()->findOrFail($id);
+    }
+
+    public function find(int $id): User
+    {
+        return User::query()->findOrFail($id);
+    }
+
+    public function setStatus(User $user, UserStatus $status): User
+    {
+        $user->forceFill(['status' => $status])->save();
+
+        return $user;
+    }
+}

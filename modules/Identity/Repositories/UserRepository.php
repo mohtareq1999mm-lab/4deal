@@ -1,0 +1,26 @@
+<?php
+
+namespace Modules\Identity\Repositories;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Models\User;
+
+interface UserRepository
+{
+    /**
+     * Newest first; search matches part of the email or mobile number.
+     *
+     * @return LengthAwarePaginator<int, User>
+     */
+    public function paginate(?string $search, ?UserStatus $status, int $perPage): LengthAwarePaginator;
+
+    /**
+     * Locks the row for the rest of the transaction.
+     */
+    public function findForUpdate(int $id): User;
+
+    public function find(int $id): User;
+
+    public function setStatus(User $user, UserStatus $status): User;
+}
