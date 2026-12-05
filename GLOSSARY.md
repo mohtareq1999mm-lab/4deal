@@ -1,0 +1,63 @@
+# Glossary
+
+Shared language for 4Deal. Terms only; no implementation detail.
+
+**User**
+A public account. Its status is pending, active or suspended.
+
+**Admin**
+A dashboard account. Its status is active or deactivated. An Admin is never called a "user".
+
+**Super Admin**
+A role held by an Admin, not a separate type of account.
+
+**Role**
+A named set of permissions. An Admin can hold several roles; their permissions are the sum.
+
+**Permission**
+The right to do one action, named `resource.action` (for example `users.suspend`).
+
+**Pending account**
+A User who registered but has not yet entered the verification code. It expires after 48 hours.
+
+**Suspend**
+Stop a User from using the platform. Applies to Users only.
+
+**Deactivate**
+Stop an Admin from using the dashboard. Applies to Admins only.
+
+**Verification code**
+A 6-digit one-time code sent by email, for one purpose only.
+
+**Backup code**
+A one-time emergency sign-in code for an Admin when the email code does not arrive.
+
+**Release (a mobile number)**
+An Admin action that removes a mobile number from a User's account. The Admin never types a number.
+
+**Number missing**
+The state of a User who has no mobile number, after a release or after a Google sign-up.
+
+**Cairo day**
+A calendar day in the Africa/Cairo time zone. Every expiry ends at 23:59:59 on its Cairo day.
+
+**Monthly cycle**
+A calendar month counted from the day the account was activated. When that day does not exist in a month, the last day of the month is used.
+
+**Legal document**
+The Terms of Use or the Privacy Policy. Each has locked, published versions.
+
+**Acceptance**
+The record that a User accepted a version of a legal document, with the time and the language shown.
+
+**Audit entry**
+An unchangeable record of a sensitive action: who, what, target, time, old and new values, reason, IP and device.
+
+**Request id**
+A unique id made by the server for every request, returned to the caller and used to trace it.
+
+**Setting**
+A platform value an Admin can change inside defined limits, with a default that works when nothing is saved.
+
+**Kill switch**
+A setting that turns a feature on or off (Google sign-in, new registrations).

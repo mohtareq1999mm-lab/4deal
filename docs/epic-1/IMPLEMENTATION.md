@@ -74,7 +74,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 - The user confirms `PLAN.md`. The success envelope, the request id and one stage per approval were confirmed on 2026-12-03.
 - Done when: the PLAN.md status says "confirmed".
 
-### [ ] S1 Domain docs and story specs
+### [x] S1 Domain docs and story specs
 - Write `GLOSSARY.md` at the repo root. It holds the terms from PLAN.md and nothing about implementation.
 - Write the ADRs in `docs/adr/`:
   - `0001-modules-per-domain.md`
