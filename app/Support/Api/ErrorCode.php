@@ -19,6 +19,7 @@ enum ErrorCode: string
     case GoogleEmailUnverified = 'auth.google_email_unverified';
     case AccountSuspended = 'auth.account_suspended';
     case AccountDeactivated = 'auth.account_deactivated';
+    case PasswordChangeRequired = 'auth.password_change_required';
     case TooManyAttempts = 'auth.too_many_attempts';
     case CodeInvalid = 'auth.code_invalid';
     case CodeExpired = 'auth.code_expired';
@@ -56,7 +57,7 @@ enum ErrorCode: string
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
-            self::AccountSuspended, self::AccountDeactivated, self::RegistrationsDisabled, self::GoogleDisabled => 403,
+            self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,
             self::Forbidden => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,

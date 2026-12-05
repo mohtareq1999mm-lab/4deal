@@ -18,11 +18,11 @@ class SettingsController extends Controller
     /**
      * List settings
      *
-     * Every setting with its current value. Needs `settings.view`.
+     * Every setting with its current value. Needs `settings.view`. The value of `payment_methods` is `null` unless the caller also has `settings.update_payment_methods`.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return ApiResponse::success($this->settings->all());
+        return ApiResponse::success($this->settings->all($this->admin($request)));
     }
 
     /**

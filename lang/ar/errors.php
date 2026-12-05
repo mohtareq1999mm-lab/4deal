@@ -16,6 +16,7 @@ return [
         'google_email_unverified' => 'بريدك الإلكتروني في جوجل غير مؤكد.',
         'account_suspended' => 'حسابك موقوف. تواصل مع الدعم.',
         'account_deactivated' => 'هذا الحساب معطّل.',
+        'password_change_required' => 'يجب تغيير كلمة المرور أولاً قبل المتابعة.',
         'too_many_attempts' => 'محاولات كثيرة. حاول مرة أخرى لاحقاً.',
         'code_invalid' => 'الرمز غير صحيح.',
         'code_expired' => 'انتهت صلاحية الرمز.',

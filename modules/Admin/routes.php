@@ -10,7 +10,7 @@ Route::prefix('admin/auth')->group(function (): void {
     Route::post('refresh', [AdminAuthController::class, 'refresh']);
     Route::middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
         Route::post('change-password', [AdminAuthController::class, 'changePassword']);
-        Route::post('backup-codes/regenerate', [AdminAuthController::class, 'regenerateBackupCodes']);
+        Route::post('backup-codes/regenerate', [AdminAuthController::class, 'regenerateBackupCodes'])->middleware('admin.password_changed');
     });
     Route::post('logout', [AdminAuthController::class, 'logout'])->middleware('auth.signout:admin');
 });
@@ -20,7 +20,7 @@ Route::prefix('admin/invitations')->group(function (): void {
     Route::post('accept', [AdminController::class, 'acceptInvitation']);
 });
 
-Route::prefix('admin/admins')->middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
+Route::prefix('admin/admins')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {
     Route::get('/', [AdminController::class, 'index'])->middleware('permission:admins.view');
     Route::post('invitations', [AdminController::class, 'invite'])->middleware('permission:admins.invite');
     Route::post('{admin}/deactivate', [AdminController::class, 'deactivate'])->middleware('permission:admins.deactivate');

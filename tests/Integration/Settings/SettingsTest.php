@@ -3,6 +3,7 @@
 namespace Tests\Integration\Settings;
 
 use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -15,6 +16,7 @@ use Modules\Settings\Models\LegalAcceptance;
 use Modules\Settings\Models\LegalDocument;
 use Modules\Settings\Models\LegalDocumentVersion;
 use Modules\Settings\Models\Setting;
+use Modules\Settings\Services\SettingsService;
 use Modules\Settings\Settings;
 use Modules\Settings\SettingsRegistry;
 use Tests\TestCase;
@@ -52,6 +54,37 @@ class SettingsTest extends TestCase
 
         $this->assertSame(8, $settings->get('max_image_size_mb'));
         $this->assertSame(8, Cache::store('failover')->get(Settings::CACHE_KEY)['max_image_size_mb']);
+    }
+
+    public function test_write_clears_the_cached_copy_in_every_failover_store(): void
+    {
+        foreach (['redis', 'database'] as $store) {
+            Cache::store($store)->put(Settings::CACHE_KEY, ['max_image_size_mb' => 1], 600);
+        }
+
+        app(Settings::class)->set('max_image_size_mb', 8);
+
+        foreach (['redis', 'database'] as $store) {
+            $this->assertNull(Cache::store($store)->get(Settings::CACHE_KEY), "$store kept a stale copy");
+        }
+    }
+
+    public function test_setting_value_must_have_the_type_of_its_definition(): void
+    {
+        $admin = Admin::factory()->create();
+        $service = app(SettingsService::class);
+
+        foreach ([['max_image_size_mb', '8'], ['google_sign_in_enabled', 'yes'], ['support_email', ['a']], ['support_whatsapp', str_repeat('1', 21)], ['payment_methods', 'x'], ['invoice_signature', 5]] as [$key, $value]) {
+            try {
+                $service->update($admin, $key, $value);
+                $this->fail("$key accepted a value of the wrong type");
+            } catch (ApiException $e) {
+                $this->assertSame(ErrorCode::ValidationFailed, $e->errorCode, $key);
+            }
+        }
+
+        $service->update($admin, 'google_sign_in_enabled', false);
+        $this->assertFalse(app(Settings::class)->get('google_sign_in_enabled'));
     }
 
     public function test_changing_a_setting_writes_one_audit_entry_with_old_and_new_value(): void

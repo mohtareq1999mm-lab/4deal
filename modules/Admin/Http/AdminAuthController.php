@@ -93,11 +93,13 @@ class AdminAuthController extends Controller
     /**
      * Change the Admin password
      *
-     * Sets a new password (minimum 12 characters). The forced first change also returns the 8 one-time backup codes, shown once.
+     * Sets a new password (minimum 12 characters), signs out the Admin's other sessions and emails a notice. The forced first change also returns the 8 one-time backup codes, shown once.
      */
     public function changePassword(ChangePasswordRequest $request): JsonResponse
     {
-        return ApiResponse::success(['backup_codes' => $this->admins->changePassword($request->user('admin'), $request->validated('password'))]);
+        $token = $request->cookie(config('identity.sessions.admin.cookie'));
+
+        return ApiResponse::success(['backup_codes' => $this->admins->changePassword($request->user('admin'), $request->validated('password'), is_string($token) ? $token : null)]);
     }
 
     /**

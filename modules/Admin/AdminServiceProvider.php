@@ -5,6 +5,7 @@ namespace Modules\Admin;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Admin\Console\CreateFirstAdminCommand;
+use Modules\Admin\Http\Middleware\EnsurePasswordChanged;
 use Modules\Admin\Repositories\AdminBackupCodeRepository;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Admin\Repositories\EloquentAdminBackupCodeRepository;
@@ -25,6 +26,8 @@ class AdminServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadTranslationsFrom(__DIR__.'/lang', 'admin');
         $this->commands([CreateFirstAdminCommand::class]);
+
+        Route::aliasMiddleware('admin.password_changed', EnsurePasswordChanged::class);
 
         Route::prefix('api/v1')
             ->middleware('api')

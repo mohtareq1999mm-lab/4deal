@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Settings\Repositories\SettingRepository;
+use Throwable;
 
 /**
  * Reads defaults from the registry and changed values from the database through the failover cache.
@@ -17,6 +18,8 @@ use Modules\Settings\Repositories\SettingRepository;
 class Settings
 {
     public const CACHE_KEY = 'settings.changed';
+
+    private const CACHE_SECONDS = 600;
 
     public function __construct(private AuditLogger $audit, private SettingRepository $settings) {}
 
@@ -44,7 +47,23 @@ class Settings
             $this->audit->log('setting.changed', $setting, ['key' => $key, 'value' => $old], ['key' => $key, 'value' => $value], actor: $actor);
         });
 
-        Cache::store('failover')->forget(self::CACHE_KEY);
+        $this->forgetCached();
+    }
+
+    /**
+     * Clears every store behind the failover store, not only the first one that answers: a stale copy in the
+     * database store would come back the next time Redis fails. A store that is down is reported and skipped; the
+     * time limit on the cached copy bounds how long a Redis copy that could not be cleared can stay stale.
+     */
+    private function forgetCached(): void
+    {
+        foreach (config('cache.stores.failover.stores') as $store) {
+            try {
+                Cache::store($store)->forget(self::CACHE_KEY);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /**
@@ -68,8 +87,9 @@ class Settings
      */
     private function changed(): array
     {
-        return Cache::store('failover')->rememberForever(
+        return Cache::store('failover')->remember(
             self::CACHE_KEY,
+            self::CACHE_SECONDS,
             fn () => $this->settings->valuesByKey()
         );
     }

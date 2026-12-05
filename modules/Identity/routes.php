@@ -18,7 +18,7 @@ Route::prefix('auth')->group(function (): void {
     Route::post('password/reset', [PasswordRecoveryController::class, 'reset']);
 });
 
-Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
+Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {
     Route::get('/', [AdminUserController::class, 'index'])->middleware('permission:users.view');
     Route::get('{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view')->whereNumber('user');
     Route::post('{user}/suspend', [AdminUserController::class, 'suspend'])->middleware('permission:users.suspend')->whereNumber('user');

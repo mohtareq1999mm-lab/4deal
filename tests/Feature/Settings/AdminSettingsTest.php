@@ -102,6 +102,21 @@ class AdminSettingsTest extends TestCase
         $this->assertContains(8, $properties['new']);
     }
 
+    public function test_t_c_e1_06_03_payment_method_details_are_shown_only_with_the_payment_permission(): void
+    {
+        $payments = [['name' => 'Vodafone Cash', 'details' => '01000000000', 'enabled' => true]];
+        $payer = $this->adminWith(['settings.view', 'settings.update_payment_methods']);
+        $viewer = $this->adminWith(['settings.view']);
+        $this->actingAsAdmin($payer)->putJson('/api/v1/admin/settings/payment_methods', ['value' => $payments])->assertOk();
+
+        $seenBy = fn (Admin $admin): array => collect($this->actingAsAdmin($admin)->getJson('/api/v1/admin/settings')->assertOk()->json('data'))
+            ->firstWhere('key', 'payment_methods');
+
+        $this->assertSame($payments, $seenBy($payer)['value']);
+        $this->assertNull($seenBy($viewer)['value']);
+        $this->assertStringNotContainsString('01000000000', $this->actingAsAdmin($viewer)->getJson('/api/v1/admin/settings')->getContent());
+    }
+
     public function test_t_c_e1_06_04_payment_change_alerts_all_super_admins(): void
     {
         Mail::fake();

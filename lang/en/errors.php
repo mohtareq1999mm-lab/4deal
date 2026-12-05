@@ -16,6 +16,7 @@ return [
         'google_email_unverified' => 'Your Google email is not verified.',
         'account_suspended' => 'Your account is suspended. Contact support.',
         'account_deactivated' => 'This account is deactivated.',
+        'password_change_required' => 'You must change your password before continuing.',
         'too_many_attempts' => 'Too many attempts. Try again later.',
         'code_invalid' => 'The code is incorrect.',
         'code_expired' => 'The code has expired.',

@@ -46,7 +46,7 @@ class DocsServiceProvider extends ServiceProvider
         $operation->setAttribute('route', $route);
         $operation->setAttribute('errorCodes', $this->declaredErrorCodes($routeInfo));
 
-        if (! $this->hasMiddleware($route, 'auth:')) {
+        if (! $this->hasMiddleware($route, 'auth')) {
             $operation->security = [];
         }
 
@@ -120,8 +120,9 @@ class DocsServiceProvider extends ServiceProvider
 
         $hasInput = $operation->requestBodyObject !== null || collect($operation->parameters)->contains(fn ($parameter) => $parameter instanceof Parameter && $parameter->in !== 'header');
 
-        $this->hasMiddleware($route, 'auth:') && $add(ErrorCode::Unauthenticated);
+        $this->hasMiddleware($route, 'auth') && $add(ErrorCode::Unauthenticated);
         $this->hasMiddleware($route, 'permission:') && $add(ErrorCode::Forbidden);
+        $this->hasMiddleware($route, 'admin.password_changed') && $add(ErrorCode::PasswordChangeRequired);
         $route->parameterNames() !== [] && $add(ErrorCode::NotFound);
         $hasInput && $add(ErrorCode::ValidationFailed);
         $this->hasMiddleware($route, 'throttle') && $add(ErrorCode::TooManyRequests);
