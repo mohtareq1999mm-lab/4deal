@@ -96,7 +96,7 @@ class AdminSettingsTest extends TestCase
 
         $this->actingAsAdmin($admin)->putJson('/api/v1/admin/settings/max_image_size_mb', ['value' => 8])->assertOk();
 
-        $entry = AuditEntry::where('event', 'setting.updated')->where('actor_id', $admin->id)->firstOrFail();
+        $entry = AuditEntry::where('event', 'setting.changed')->where('actor_id', $admin->id)->firstOrFail();
         $properties = $entry->properties->all();
         $this->assertContains(5, $properties['old']);
         $this->assertContains(8, $properties['new']);
@@ -118,7 +118,7 @@ class AdminSettingsTest extends TestCase
         }
         Mail::assertQueued(PaymentMethodsChangedMail::class, 2);
 
-        $this->assertTrue(AuditEntry::where('event', 'setting.updated')->exists());
+        $this->assertTrue(AuditEntry::where('event', 'setting.changed')->exists());
     }
 
     public function test_other_settings_do_not_send_payment_alert(): void
@@ -154,7 +154,7 @@ class AdminSettingsTest extends TestCase
         }
 
         Storage::disk('local')->assertExists(app(Settings::class)->get('invoice_signature'));
-        $this->assertSame(2, AuditEntry::where('event', 'setting.updated')->count());
+        $this->assertSame(2, AuditEntry::where('event', 'setting.changed')->count());
     }
 
     public function test_changed_value_changes_web_behavior_without_restart(): void
