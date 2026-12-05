@@ -68,6 +68,13 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Business time zone: "day", expiry and monthly cycles follow it.
+    | Storage stays in app.timezone (UTC). Use App\Support\Time\BusinessTime.
+    */
+
+    'business_timezone' => 'Africa/Cairo',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
