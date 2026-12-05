@@ -28,9 +28,12 @@ return [
     ],
     'settings' => [
         'unknown_key' => 'This setting does not exist.',
+        'out_of_limits' => 'The value is outside the allowed limits.',
+        'invalid_image' => 'The image must be a PNG or JPG file within the size limit.',
     ],
     'legal' => [
         'version_locked' => 'A published version cannot be edited.',
+        'no_draft' => 'There is no draft to publish.',
     ],
     'authz' => [
         'cannot_edit_own_roles' => 'You cannot edit your own roles.',
