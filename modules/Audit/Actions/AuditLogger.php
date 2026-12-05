@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Audit\Enums\ActorType;
 use Modules\Audit\Models\AuditEntry;
+use Modules\Audit\Repositories\AuditEntryRepository;
 use Modules\Audit\Support\AuditMasker;
 
 /**
@@ -14,7 +15,7 @@ use Modules\Audit\Support\AuditMasker;
  */
 class AuditLogger
 {
-    public function __construct(private AuditMasker $masker) {}
+    public function __construct(private AuditMasker $masker, private AuditEntryRepository $entries) {}
 
     /**
      * @param  array<string, mixed>  $old
@@ -44,9 +45,7 @@ class AuditLogger
             $entry->subject()->associate($target);
         }
 
-        $entry->save();
-
-        return $entry;
+        return $this->entries->save($entry);
     }
 
     /**
