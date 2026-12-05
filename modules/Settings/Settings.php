@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Audit\Actions\AuditLogger;
-use Modules\Settings\Models\Setting;
+use Modules\Settings\Repositories\SettingRepository;
 
 /**
  * Reads defaults from the registry and changed values from the database through the failover cache.
@@ -18,7 +18,7 @@ class Settings
 {
     public const CACHE_KEY = 'settings.changed';
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private SettingRepository $settings) {}
 
     public function get(string $key): mixed
     {
@@ -37,9 +37,9 @@ class Settings
 
         DB::transaction(function () use ($key, $value, $actor, $definition): void {
             // Read the stored value, not the cache: the cache may be stale in this process.
-            $setting = Setting::firstOrNew(['key' => $key]);
+            $setting = $this->settings->findOrNew($key);
             $old = $setting->exists ? $setting->value : $definition->default;
-            $setting->fill(['value' => $value, 'updated_by' => $actor?->getAuthIdentifier()])->save();
+            $this->settings->store($setting, $value, $actor?->getAuthIdentifier());
 
             $this->audit->log('setting.changed', $setting, ['key' => $key, 'value' => $old], ['key' => $key, 'value' => $value], actor: $actor);
         });
@@ -70,7 +70,7 @@ class Settings
     {
         return Cache::store('failover')->rememberForever(
             self::CACHE_KEY,
-            fn () => Setting::all()->mapWithKeys(fn (Setting $s) => [$s->key => $s->value])->all()
+            fn () => $this->settings->valuesByKey()
         );
     }
 

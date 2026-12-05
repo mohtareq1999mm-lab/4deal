@@ -7,41 +7,30 @@ use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
-use Modules\Settings\Actions\UpdateSetting;
-use Modules\Settings\Actions\UploadInvoiceSignature;
 use Modules\Settings\Http\Requests\UpdateSettingRequest;
-use Modules\Settings\Settings;
-use Modules\Settings\SettingsRegistry;
+use Modules\Settings\Http\Requests\UploadInvoiceSignatureRequest;
+use Modules\Settings\Services\SettingsService;
 
 class SettingsController extends Controller
 {
-    public function index(Settings $settings): JsonResponse
+    public function __construct(private SettingsService $settings) {}
+
+    public function index(): JsonResponse
     {
-        return ApiResponse::success(array_values(array_map(fn ($d) => [
-            'key' => $d->key,
-            'type' => $d->type,
-            'value' => $settings->get($d->key),
-            'default' => $d->default,
-            'min' => $d->min,
-            'max' => $d->max,
-            'permission' => $d->permission,
-            'applies_to' => $d->appliesTo,
-        ], SettingsRegistry::all())));
+        return ApiResponse::success($this->settings->all());
     }
 
-    public function update(UpdateSettingRequest $request, UpdateSetting $action, Settings $settings): JsonResponse
+    public function update(UpdateSettingRequest $request): JsonResponse
     {
         $key = (string) $request->route('key');
-        $action->handle($this->admin($request), $key, $request->settingValue());
+        $this->settings->update($this->admin($request), $key, $request->settingValue());
 
-        return ApiResponse::success(['key' => $key, 'value' => $settings->get($key)]);
+        return ApiResponse::success(['key' => $key, 'value' => $this->settings->value($key)]);
     }
 
-    public function uploadInvoiceSignature(Request $request, UploadInvoiceSignature $action): JsonResponse
+    public function uploadInvoiceSignature(UploadInvoiceSignatureRequest $request): JsonResponse
     {
-        $request->validate(['image' => ['required', 'file']]);
-
-        return ApiResponse::success(['key' => 'invoice_signature', 'value' => $action->handle($this->admin($request), $request->file('image'))]);
+        return ApiResponse::success(['key' => 'invoice_signature', 'value' => $this->settings->uploadInvoiceSignature($this->admin($request), $request->file('image'))]);
     }
 
     private function admin(Request $request): Admin

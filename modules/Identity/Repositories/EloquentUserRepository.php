@@ -77,9 +77,40 @@ class EloquentUserRepository implements UserRepository
         return User::where('email', $email)->exists();
     }
 
-    public function mobileTaken(string $mobile, int $exceptUserId): bool
+    public function mobileTaken(string $mobile, ?int $exceptUserId = null): bool
     {
-        return User::where('mobile', $mobile)->whereKeyNot($exceptUserId)->exists();
+        return User::where('mobile', $mobile)->when($exceptUserId !== null, fn ($query) => $query->whereKeyNot($exceptUserId))->exists();
+    }
+
+    public function findByMobile(string $mobile): ?User
+    {
+        return User::where('mobile', $mobile)->first();
+    }
+
+    public function findLivePendingByEmail(string $email): ?User
+    {
+        return User::where('email', $email)->where('status', UserStatus::Pending)
+            ->where('pending_expires_at', '>', now())->first();
+    }
+
+    public function deleteExpiredPendingUsing(string $email, string $mobile): void
+    {
+        // Delete by id: a range delete would take gap locks and make parallel registrations deadlock.
+        $expired = User::where('status', UserStatus::Pending)->where('pending_expires_at', '<', now())
+            ->where(fn ($query) => $query->where('email', $email)->orWhere('mobile', $mobile))
+            ->pluck('id');
+        User::whereKey($expired)->delete();
+    }
+
+    public function chunkExpiredPending(int $size, callable $callback): void
+    {
+        User::where('status', UserStatus::Pending)->where('pending_expires_at', '<', now())
+            ->chunkById($size, $callback);
+    }
+
+    public function deleteMany(array $ids): void
+    {
+        User::whereKey($ids)->delete();
     }
 
     public function update(User $user, array $attributes): User

@@ -16,6 +16,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 
 - **PHP:** use `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Composer: `%USERPROFILE%\.laramonster\bin\composer.phar`. In CI, use plain `php`.
 - **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `modules/<Module>/<Folder>/` (namespace `Modules\<Module>`) and fix the namespace. Module-specific config goes in `modules/<Module>/config/`; only env-bound keys stay in `config/` (env() is allowed only there). Migrations, factories and seeders go in `modules/<Module>/Database/{Migrations,Factories,Seeders}` (namespace `Modules\<Module>\Database\...`); the module provider calls `loadMigrationsFrom`. Models, services (Actions), policies and jobs also stay inside the module. Nothing module-specific goes in `app/` or `database/`.
+- **Layering (ADR 0001, ticket #22):** Controller (thin: FormRequest, one Service call, Resource or `ApiResponse`) -> `Services/` (rules, transactions, audit, mail) -> `Repositories/` (interface plus Eloquent class, bound in the module provider; the only code that queries) -> Model. No `Model::where`, `->save()` or `DB::` in a controller or a Service. `Actions/` stay only for single-purpose operations and also use Repositories. `tests/System/ControllerLayeringTest.php` enforces it for controllers.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
   - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. No body: HTTP 204.
@@ -225,12 +226,12 @@ php artisan jwt:secret --no-interaction
 
 ### [ ] S8 E1-12 First Admin and Admin accounts, plus Admin sign-in (modules Admin and Identity)
 - **Tables:** `admins` (status active or deactivated, must_change_password, tokens_valid_after), `admin_backup_codes` (hashed), `verification_codes`, `refresh_tokens`.
-- **Shared code service (D17):** `Identity/Actions/IssueVerificationCode` and `VerifyVerificationCode` handle every code purpose.
+- **Shared code service (D17):** `Identity/Actions/IssueVerificationCode` and `VerifyVerificationCode` (single-purpose Actions that use `VerificationCodeRepository`) handle every code purpose.
   - Codes are stored as an HMAC keyed with the application key.
   - A code has 6 digits, expires after 10 minutes and allows 3 tries.
   - A new code cancels the old one.
   - Sends are limited to 60 seconds apart and 3 per hour per email. When refused, the response has `meta.retry_after`.
-- **Refresh tokens (D12):** `Identity/Actions/IssueTokens`, `RotateRefreshToken` and `RevokeTokens`.
+- **Refresh tokens (D12):** `Identity/Actions/IssueTokens` and `RevokeTokens`, and `Identity/Services/SessionService::refresh` (rotation), all through `RefreshTokenRepository`.
   - Refresh tokens are hashed and rotated.
   - The previous token still works for 20 seconds after it is replaced. Reuse after that revokes the whole family.
   - The cookie is `httpOnly`, `Secure`, `SameSite=Lax`, with its path limited to the refresh endpoints.

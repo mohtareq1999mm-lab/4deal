@@ -7,56 +7,38 @@ use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
-use Modules\Settings\Actions\PublishLegalDocument;
-use Modules\Settings\Actions\SaveLegalDraft;
 use Modules\Settings\Http\Requests\SaveLegalDraftRequest;
-use Modules\Settings\Models\LegalDocument;
-use Modules\Settings\Models\LegalDocumentVersion;
+use Modules\Settings\Http\Resources\LegalDocumentVersionResource;
+use Modules\Settings\Services\LegalDocumentService;
 
 class LegalDocumentController extends Controller
 {
+    public function __construct(private LegalDocumentService $documents) {}
+
     public function showPublished(string $type): JsonResponse
     {
-        $version = LegalDocument::where('type', $type)->firstOrFail()
-            ->versions()->where('status', 'published')->orderByDesc('number')->firstOrFail();
-
-        return ApiResponse::success($this->present($version));
+        return ApiResponse::success(new LegalDocumentVersionResource($this->documents->published($type)));
     }
 
     public function show(string $type): JsonResponse
     {
-        $versions = LegalDocument::where('type', $type)->firstOrFail()->versions();
-        $published = (clone $versions)->where('status', 'published')->orderByDesc('number')->first();
-        $draft = $versions->where('status', 'draft')->first();
+        $overview = $this->documents->overview($type);
 
         return ApiResponse::success([
             'type' => $type,
-            'published' => $published ? $this->present($published) : null,
-            'draft' => $draft ? $this->present($draft) : null,
+            'published' => $overview['published'] ? (new LegalDocumentVersionResource($overview['published']))->resolve() : null,
+            'draft' => $overview['draft'] ? (new LegalDocumentVersionResource($overview['draft']))->resolve() : null,
         ]);
     }
 
-    public function saveDraft(SaveLegalDraftRequest $request, string $type, SaveLegalDraft $action): JsonResponse
+    public function saveDraft(SaveLegalDraftRequest $request, string $type): JsonResponse
     {
-        return ApiResponse::success($this->present($action->handle($this->admin($request), $type, $request->validated('content'))));
+        return ApiResponse::success(new LegalDocumentVersionResource($this->documents->saveDraft($this->admin($request), $type, $request->validated('content'))));
     }
 
-    public function publish(Request $request, string $type, PublishLegalDocument $action): JsonResponse
+    public function publish(Request $request, string $type): JsonResponse
     {
-        return ApiResponse::success($this->present($action->handle($this->admin($request), $type)));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function present(LegalDocumentVersion $version): array
-    {
-        return [
-            'number' => $version->number,
-            'status' => $version->status,
-            'content' => ['ar' => $version->getTranslation('content', 'ar'), 'en' => $version->getTranslation('content', 'en')],
-            'published_at' => $version->published_at,
-        ];
+        return ApiResponse::success(new LegalDocumentVersionResource($this->documents->publish($this->admin($request), $type)));
     }
 
     private function admin(Request $request): Admin
