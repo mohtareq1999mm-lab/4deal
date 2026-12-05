@@ -383,7 +383,7 @@ php artisan jwt:secret --no-interaction
 - All 5 suites are green on MySQL locally and in CI.
 - `php artisan route:list --path=api` shows every endpoint from the specs.
 - A manual curl confirms the AR/EN envelope.
-- Configure Scramble (`dedoc/scramble`, already installed) for API docs and check `/docs/api`, after the backend owner confirms (PLAN.md open item 5).
+- Scramble (`dedoc/scramble`) is configured (ticket #23): `/docs/api` and `/docs/api.json` document every `api/v1` route, grouped by module, with the envelope, the `ErrorCode` enum, bearer JWT, the refresh cookie and `Accept-Language`. Open outside production; in production only an Admin with `docs.view` (send the bearer token). Each new controller method needs a PHPDoc summary (a System test fails without it) and may list error codes with `@errors code1 code2`. Still to do here: look at `/docs/api` once with the backend owner (PLAN.md open item 5).
 - Record the manual test cases with their evidence in ClickUp. A peer tester who is not the author runs them.
 - Tick every story in `tasks.md`. Update "Current state" in `PROJECT_LOG.md`.
 - Done when: the user accepts the epic.

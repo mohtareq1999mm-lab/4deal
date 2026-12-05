@@ -15,11 +15,23 @@ class SettingsController extends Controller
 {
     public function __construct(private SettingsService $settings) {}
 
+    /**
+     * List settings
+     *
+     * Every setting with its current value. Needs `settings.view`.
+     */
     public function index(): JsonResponse
     {
         return ApiResponse::success($this->settings->all());
     }
 
+    /**
+     * Change a setting
+     *
+     * Saves one setting by key. The value must be inside the setting's limits. Needs `settings.update`, or `settings.update_payment_methods` for payment-method keys. Audited with old and new value.
+     *
+     * @errors settings.unknown_key settings.out_of_limits
+     */
     public function update(UpdateSettingRequest $request): JsonResponse
     {
         $key = (string) $request->route('key');
@@ -28,6 +40,13 @@ class SettingsController extends Controller
         return ApiResponse::success(['key' => $key, 'value' => $this->settings->value($key)]);
     }
 
+    /**
+     * Upload the invoice signature
+     *
+     * PNG or JPG, at most 2 MB, checked by file content. Old files are kept because issued invoices keep their signature. Needs `settings.update`.
+     *
+     * @errors settings.invalid_image
+     */
     public function uploadInvoiceSignature(UploadInvoiceSignatureRequest $request): JsonResponse
     {
         return ApiResponse::success(['key' => 'invoice_signature', 'value' => $this->settings->uploadInvoiceSignature($this->admin($request), $request->file('image'))]);
