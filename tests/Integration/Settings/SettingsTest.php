@@ -2,13 +2,13 @@
 
 namespace Tests\Integration\Settings;
 
-use App\Models\User;
 use App\Support\Api\ApiException;
-use Database\Seeders\LegalDocumentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Identity\Models\User;
+use Modules\Settings\Database\Seeders\LegalDocumentSeeder;
 use Modules\Settings\Models\LegalAcceptance;
 use Modules\Settings\Models\LegalDocument;
 use Modules\Settings\Models\LegalDocumentVersion;

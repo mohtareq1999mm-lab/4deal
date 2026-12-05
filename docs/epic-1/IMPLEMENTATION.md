@@ -15,7 +15,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 ## Rules for every stage
 
 - **PHP:** use `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Composer: `%USERPROFILE%\.laramonster\bin\composer.phar`. In CI, use plain `php`.
-- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `modules/<Module>/<Folder>/` (namespace `Modules\<Module>`) and fix the namespace. Module-specific config goes in `modules/<Module>/config/`; only env-bound keys stay in `config/` (env() is allowed only there). Migrations, factories and seeders stay in `database/`.
+- **New classes:** create them with `php artisan make:<type> --no-interaction`. Then move them into `modules/<Module>/<Folder>/` (namespace `Modules\<Module>`) and fix the namespace. Module-specific config goes in `modules/<Module>/config/`; only env-bound keys stay in `config/` (env() is allowed only there). Migrations, factories and seeders go in `modules/<Module>/Database/{Migrations,Factories,Seeders}` (namespace `Modules\<Module>\Database\...`); the module provider calls `loadMigrationsFrom`. Models, services (Actions), policies and jobs also stay inside the module. Nothing module-specific goes in `app/` or `database/`.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
   - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. No body: HTTP 204.

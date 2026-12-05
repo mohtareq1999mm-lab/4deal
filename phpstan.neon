@@ -6,3 +6,8 @@ parameters:
         - app
         - modules
     level: 5
+    databaseMigrationsPath:
+        - database/migrations
+        - modules/Identity/Database/Migrations
+        - modules/Settings/Database/Migrations
+        - modules/Authorization/Database/Migrations
