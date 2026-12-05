@@ -11,7 +11,7 @@ use Modules\Identity\Actions\RecordLegalAcceptances;
 use Modules\Identity\Actions\RevokeTokens;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Models\User;
-use Modules\Identity\Repositories\UserRepositoryInterface;
+use Modules\Identity\Repositories\UserRepository;
 use Modules\Identity\Support\TokenPair;
 use Modules\Settings\Settings;
 
@@ -24,7 +24,7 @@ class GoogleSignInService
     public function __construct(
         private Settings $settings,
         private GoogleTokenVerifier $verifier,
-        private UserRepositoryInterface $users,
+        private UserRepository $users,
         private RecordLegalAcceptances $acceptances,
         private RevokeTokens $revoke,
         private IssueTokens $tokens,
