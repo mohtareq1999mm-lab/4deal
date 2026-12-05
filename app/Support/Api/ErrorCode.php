@@ -11,6 +11,18 @@ enum ErrorCode: string
     case ArabicRequired = 'validation.arabic_required';
     case Unauthenticated = 'auth.unauthenticated';
     case Forbidden = 'auth.forbidden';
+    case InvalidCredentials = 'auth.invalid_credentials';
+    case AccountSuspended = 'auth.account_suspended';
+    case AccountDeactivated = 'auth.account_deactivated';
+    case TooManyAttempts = 'auth.too_many_attempts';
+    case CodeInvalid = 'auth.code_invalid';
+    case CodeExpired = 'auth.code_expired';
+    case CodeBurned = 'auth.code_burned';
+    case ChallengeInvalid = 'auth.challenge_invalid';
+    case TokenExpired = 'auth.token_expired';
+    case RefreshReused = 'auth.refresh_reused';
+    case CaptchaFailed = 'auth.captcha_failed';
+    case WrongGuard = 'auth.wrong_guard';
     case NotFound = 'http.not_found';
     case MethodNotAllowed = 'http.method_not_allowed';
     case TooManyRequests = 'http.too_many_requests';
@@ -21,13 +33,15 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey => 422,
+            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey,
+            self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::ChallengeInvalid, self::CaptchaFailed => 422,
             self::LegalVersionLocked => 409,
-            self::Unauthenticated => 401,
+            self::Unauthenticated, self::InvalidCredentials, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
+            self::AccountSuspended, self::AccountDeactivated => 403,
             self::Forbidden => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
-            self::TooManyRequests => 429,
+            self::TooManyRequests, self::TooManyAttempts => 429,
             self::ServerError => 500,
         };
     }
