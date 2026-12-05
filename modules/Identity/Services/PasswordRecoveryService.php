@@ -6,10 +6,8 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Modules\Identity\Actions\IssueVerificationCode;
 use Modules\Identity\Actions\RevokeTokens;
 use Modules\Identity\Actions\VerifyTurnstile;
-use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\VerificationPurpose;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
@@ -24,8 +22,7 @@ class PasswordRecoveryService
     public function __construct(
         private UserRepository $users,
         private VerifyTurnstile $turnstile,
-        private IssueVerificationCode $issueCode,
-        private VerifyVerificationCode $verifyCode,
+        private OneTimeCodeService $oneTimeCodes,
         private RevokeTokens $revoke,
     ) {}
 
@@ -34,9 +31,10 @@ class PasswordRecoveryService
         $this->turnstile->handle($captchaToken, $ip);
 
         $email = mb_strtolower(trim($email));
-        $code = $this->issueCode->handle($email, VerificationPurpose::PasswordRecovery);
+        $user = $this->users->findActiveByEmail($email);
+        $code = $this->oneTimeCodes->issue($user, $email, VerificationPurpose::PasswordRecovery);
 
-        if ($user = $this->users->findActiveByEmail($email)) {
+        if ($user) {
             Mail::to($user->email)->send(new VerificationCodeMail($code, $user->locale));
         }
     }
@@ -45,9 +43,9 @@ class PasswordRecoveryService
     {
         $email = mb_strtolower(trim($email));
 
-        $this->verifyCode->handle($email, VerificationPurpose::PasswordRecovery, $code);
-
         $user = $this->users->findActiveByEmail($email) ?? throw new ApiException(ErrorCode::CodeInvalid);
+
+        $this->oneTimeCodes->verify($user, VerificationPurpose::PasswordRecovery, $code);
 
         DB::transaction(function () use ($user, $password): void {
             $this->users->updatePassword($user, $password);

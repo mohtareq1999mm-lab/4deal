@@ -7,16 +7,17 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Modules\Identity\Actions\IssueTokens;
 use Modules\Identity\Actions\RecordLegalAcceptances;
-use Modules\Identity\Actions\RegistrationCodes;
 use Modules\Identity\Actions\VerifyTurnstile;
-use Modules\Identity\Actions\VerifyVerificationCode;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\VerificationPurpose;
+use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\User;
+use Modules\Identity\Repositories\OneTimePasswordRepository;
 use Modules\Identity\Repositories\UserRepository;
-use Modules\Identity\Repositories\VerificationCodeRepository;
 use Modules\Identity\Support\TokenPair;
 use Modules\Settings\Settings;
 
@@ -28,11 +29,10 @@ class RegistrationService
 {
     public function __construct(
         private UserRepository $users,
-        private VerificationCodeRepository $codes,
+        private OneTimePasswordRepository $codes,
         private Settings $settings,
         private VerifyTurnstile $turnstile,
-        private RegistrationCodes $registrationCodes,
-        private VerifyVerificationCode $verify,
+        private OneTimeCodeService $oneTimeCodes,
         private IssueTokens $tokens,
         private RecordLegalAcceptances $acceptances,
     ) {}
@@ -59,7 +59,7 @@ class RegistrationService
             }
         }
 
-        $this->registrationCodes->mail($user, $code);
+        $this->mailCode($user, $code);
 
         return $user;
     }
@@ -77,7 +77,7 @@ class RegistrationService
             throw new ApiException(ErrorCode::CodeInvalid);
         }
 
-        $this->verify->handle($email, VerificationPurpose::Registration, $code);
+        $this->oneTimeCodes->verify($user, VerificationPurpose::Registration, $code);
 
         DB::transaction(function () use ($user): void {
             $this->users->update($user, [
@@ -103,7 +103,7 @@ class RegistrationService
         $user = $this->users->findLivePendingByEmail($email);
 
         if ($user) {
-            $this->registrationCodes->mail($user, $this->registrationCodes->issue($email, $ip));
+            $this->mailCode($user, $this->issueCode($user, $ip));
         }
     }
 
@@ -114,7 +114,7 @@ class RegistrationService
     public function purgeExpiredPending(): void
     {
         $this->users->chunkExpiredPending(500, function (Collection $users): void {
-            $this->codes->deleteRegistrationCodesFor($users->pluck('email')->all());
+            $this->codes->deleteForOwners(User::class, $users->modelKeys());
             $this->users->deleteMany($users->modelKeys());
         });
     }
@@ -146,8 +146,30 @@ class RegistrationService
                     'pending_expires_at' => now()->addHours(config('identity.registration.pending_hours')),
                 ]);
 
-            return [$user, $this->registrationCodes->issue($email, $ip)];
+            return [$user, $this->issueCode($user, $ip)];
         });
+    }
+
+    /**
+     * Registration code emails: at most 10 per hour per IP, on top of the per-email limits.
+     */
+    private function issueCode(User $user, ?string $ip): string
+    {
+        $key = 'registration-code-ip:'.$ip;
+
+        if (RateLimiter::tooManyAttempts($key, config('identity.registration.ip_max_per_hour'))) {
+            throw new ApiException(ErrorCode::TooManyAttempts, meta: ['retry_after' => RateLimiter::availableIn($key)]);
+        }
+
+        $code = $this->oneTimeCodes->issue($user, $user->email, VerificationPurpose::Registration);
+        RateLimiter::hit($key, 3600);
+
+        return $code;
+    }
+
+    private function mailCode(User $user, string $code): void
+    {
+        Mail::to($user->email)->send(new VerificationCodeMail($code, $user->locale));
     }
 
     private function takenError(string $email): ApiException

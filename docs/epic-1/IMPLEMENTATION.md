@@ -225,8 +225,8 @@ php artisan jwt:secret --no-interaction
 - Done when: the checks pass.
 
 ### [ ] S8 E1-12 First Admin and Admin accounts, plus Admin sign-in (modules Admin and Identity)
-- **Tables:** `admins` (status active or deactivated, must_change_password, tokens_valid_after), `admin_backup_codes` (hashed), `verification_codes`, `refresh_tokens`.
-- **Shared code service (D17):** `Identity/Actions/IssueVerificationCode` and `VerifyVerificationCode` (single-purpose Actions that use `VerificationCodeRepository`) handle every code purpose.
+- **Tables:** `admins` (status active or deactivated, must_change_password, tokens_valid_after), `admin_backup_codes` (hashed), `one_time_passwords`, `refresh_tokens`.
+- **Shared code service (D17):** `Identity/Services/OneTimeCodeService` (uses `OneTimePasswordRepository` and spatie/laravel-one-time-passwords, ADR 0009) handles every code purpose.
   - Codes are stored as an HMAC keyed with the application key.
   - A code has 6 digits, expires after 10 minutes and allows 3 tries.
   - A new code cancels the old one.
