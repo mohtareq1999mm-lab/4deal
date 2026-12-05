@@ -1,0 +1,84 @@
+<?php
+
+namespace Tests\System;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * ADR 0001: controllers call a Service, the Service calls a Repository, only the Repository touches a Model.
+ */
+class ControllerLayeringTest extends TestCase
+{
+    /**
+     * Controllers that may touch a Model directly, as 'relative/path.php' => reason. Keep empty.
+     *
+     * @var array<string, string>
+     */
+    private const ALLOWED = [];
+
+    public function test_no_http_class_queries_a_model_directly(): void
+    {
+        $violations = [];
+
+        foreach (glob(base_path('modules/*/Http/{,*/}*.php'), GLOB_BRACE) as $file) {
+            $relative = str_replace('\\', '/', substr($file, strlen(base_path()) + 1));
+
+            if (str_contains($relative, '/Http/Requests/') || array_key_exists($relative, self::ALLOWED)) {
+                continue;
+            }
+
+            foreach ($this->directModelCalls((string) file_get_contents($file)) as $call) {
+                $violations[] = "$relative: $call";
+            }
+        }
+
+        $this->assertSame([], $violations, "Move these calls into a Repository:\n".implode("\n", $violations));
+    }
+
+    public function test_scanner_finds_model_queries_and_the_db_facade(): void
+    {
+        $source = <<<'PHP'
+        <?php
+        use Modules\Admin\Models\Admin;
+        use Illuminate\Support\Facades\DB;
+        class FakeController
+        {
+            public function index(Admin $admin) { return Admin::query()->get() + DB::table('x')->get() + $admin->name; }
+        }
+        PHP;
+
+        $this->assertSame(['Admin::query()', 'DB::'], $this->directModelCalls($source));
+        $this->assertSame([], $this->directModelCalls("<?php\nuse Modules\\Admin\\Models\\Admin;\nclass Ok { public function show(Admin \$a) { return \$a; } }"));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function directModelCalls(string $source): array
+    {
+        $found = [];
+
+        preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $source, $imports, PREG_SET_ORDER);
+
+        foreach ($imports as $import) {
+            $class = $import[1];
+            $alias = $import[2] ?? substr($class, (int) strrpos($class, '\\') + 1);
+
+            if ($class === DB::class) {
+                $isModel = true;
+            } else {
+                $isModel = class_exists($class) && is_subclass_of($class, Model::class);
+            }
+
+            if ($isModel && preg_match_all('/\b'.preg_quote($alias, '/').'::(\w*)/', $source, $calls, PREG_SET_ORDER)) {
+                foreach ($calls as $call) {
+                    $found[] = $class === DB::class ? 'DB::' : "$alias::{$call[1]}()";
+                }
+            }
+        }
+
+        return array_values(array_unique($found));
+    }
+}
