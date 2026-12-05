@@ -6,24 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Modules\Admin\Models\Admin;
-use Modules\Authorization\PermissionRegistry;
+use Modules\Authorization\Services\PermissionService;
 
 class PermissionController extends Controller
 {
-    public function index(PermissionRegistry $registry): JsonResponse
+    public function __construct(private PermissionService $permissions) {}
+
+    public function index(): JsonResponse
     {
-        return ApiResponse::success(array_map(
-            fn (string $name) => ['name' => $name, 'display_name' => trans("authorization::permissions.$name", [], 'ar')],
-            $registry->all(),
-        ));
+        return ApiResponse::success($this->permissions->catalogue());
     }
 
     public function mine(Request $request): JsonResponse
     {
-        /** @var Admin $admin */
-        $admin = $request->user('admin');
-
-        return ApiResponse::success(['permissions' => $admin->getAllPermissions()->pluck('name')->values()->all()]);
+        return ApiResponse::success(['permissions' => $this->permissions->heldBy($request->user('admin'))]);
     }
 }
