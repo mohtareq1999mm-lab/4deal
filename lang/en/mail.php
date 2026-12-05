@@ -10,6 +10,10 @@ return [
             'subject' => 'Your email was changed',
             'body' => 'The email of your account was changed to another address. If this was not you, contact support now.',
         ],
+        'mobile_released' => [
+            'subject' => 'Your mobile number was released',
+            'body' => 'The mobile number on your account was removed by our team so its owner can use it. Add a mobile number in your account details to keep posting ads.',
+        ],
     ],
     'password_changed' => [
         'subject' => 'Your password was changed',

@@ -262,7 +262,7 @@ php artisan jwt:secret --no-interaction
   - Step 2 with a wrong or expired `challenge_id` is refused.
 - Done when: the checks pass.
 
-### [ ] S9 E1-01 Register and verify (module Identity)
+### [x] S9 E1-01 Register and verify (module Identity)
 - **Users table:** `status` (pending, active or suspended), `mobile` (+20, unique, nullable), `email` (unique), `locale`, `activated_at`, `tokens_valid_after`.
 - **Registration:**
   - Refuse new registrations when the `registrations_enabled` switch is off.
@@ -364,7 +364,7 @@ php artisan jwt:secret --no-interaction
   - Adding a number after a release.
 - Done when: the checks pass.
 
-### [ ] S15 E1-11 Suspend, reactivate, release mobile, users list (modules Identity and Admin)
+### [x] S15 E1-11 Suspend, reactivate, release mobile, users list (modules Identity and Admin)
 - **Users list (D26):** `GET /api/v1/admin/users` (permission `users.view`). Search by email or mobile, filter by status, and a details endpoint.
 - **Suspend and reactivate:** `POST /api/v1/admin/users/{user}/suspend` (`users.suspend`, reason required) and `.../reactivate` (`users.activate`).
   - Suspend revokes the user's refresh tokens, sets `tokens_valid_after` and clears the status cache.

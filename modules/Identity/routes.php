@@ -23,6 +23,7 @@ Route::prefix('admin/users')->middleware(['auth:admin', 'account.active:admin'])
     Route::get('{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view')->whereNumber('user');
     Route::post('{user}/suspend', [AdminUserController::class, 'suspend'])->middleware('permission:users.suspend')->whereNumber('user');
     Route::post('{user}/reactivate', [AdminUserController::class, 'reactivate'])->middleware('permission:users.activate')->whereNumber('user');
+    Route::post('{user}/release-mobile', [AdminUserController::class, 'releaseMobile'])->middleware('permission:users.release_mobile')->whereNumber('user');
 });
 
 Route::prefix('me')->middleware(['auth:api', 'account.active:api'])->group(function (): void {
