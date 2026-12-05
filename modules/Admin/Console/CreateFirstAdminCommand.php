@@ -6,16 +6,15 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
-use Modules\Admin\Models\Admin;
-use Spatie\Permission\Models\Role;
+use Modules\Admin\Services\AdminService;
 
 #[Signature('admin:create-first')]
 #[Description('Create the first Super Admin from FIRST_ADMIN_* in .env. Does nothing if an Admin already exists.')]
 class CreateFirstAdminCommand extends Command
 {
-    public function handle(): int
+    public function handle(AdminService $admins): int
     {
-        if (Admin::query()->exists()) {
+        if ($admins->exists()) {
             $this->info('An Admin already exists. Nothing to do.');
 
             return self::SUCCESS;
@@ -34,8 +33,7 @@ class CreateFirstAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $admin = Admin::create($values + ['must_change_password' => true]);
-        $admin->assignRole(Role::findOrCreate('super-admin', 'admin'));
+        $admin = $admins->createFirstSuperAdmin($values);
 
         $this->info("First Super Admin created: {$admin->email}. Remove FIRST_ADMIN_PASSWORD from .env.");
 
