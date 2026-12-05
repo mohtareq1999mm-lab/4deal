@@ -3,15 +3,24 @@
 namespace Modules\Identity\Http;
 
 use App\Http\Controllers\Controller;
+use App\Support\Api\ApiException;
 use App\Support\Api\ApiResponse;
+use App\Support\Api\ErrorCode;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Modules\Identity\Actions\RegisterUser;
 use Modules\Identity\Actions\ResendRegistrationCode;
+use Modules\Identity\Actions\RevokeTokens;
+use Modules\Identity\Actions\RotateRefreshToken;
+use Modules\Identity\Actions\SignInUser;
 use Modules\Identity\Actions\VerifyRegistration;
 use Modules\Identity\Http\Requests\RegisterRequest;
 use Modules\Identity\Http\Requests\ResendCodeRequest;
+use Modules\Identity\Http\Requests\UserSignInRequest;
 use Modules\Identity\Http\Requests\VerifyEmailRequest;
 use Modules\Identity\Http\Resources\TokenResource;
+use Modules\Identity\Support\TokenPair;
 use Symfony\Component\HttpFoundation\Cookie;
 
 class AuthController extends Controller
@@ -32,13 +41,7 @@ class AuthController extends Controller
 
     public function verifyEmail(VerifyEmailRequest $request, VerifyRegistration $verify): JsonResponse
     {
-        $pair = $verify->handle($request->validated('email'), $request->validated('code'));
-
-        $session = config('identity.sessions.api');
-        $minutes = max(1, (int) ceil(now()->diffInSeconds($pair->refreshExpiresAt, false) / 60));
-        $cookie = new Cookie($session['cookie'], $pair->refreshToken, now()->addMinutes($minutes), $session['path'], null, true, true, false, 'lax');
-
-        return ApiResponse::success((new TokenResource($pair))->resolve())->withCookie($cookie);
+        return $this->tokenResponse($verify->handle($request->validated('email'), $request->validated('code')));
     }
 
     public function resendCode(ResendCodeRequest $request, ResendRegistrationCode $resend): JsonResponse
@@ -46,5 +49,51 @@ class AuthController extends Controller
         $resend->handle($request->validated('email'), $request->ip());
 
         return ApiResponse::noContent();
+    }
+
+    public function login(UserSignInRequest $request, SignInUser $signIn): JsonResponse
+    {
+        return $this->tokenResponse($signIn->handle($request->validated('login'), $request->validated('password'), $request->ip()));
+    }
+
+    public function refresh(Request $request, RotateRefreshToken $rotate): JsonResponse
+    {
+        $token = $request->cookie(config('identity.sessions.api.cookie'));
+
+        if (! is_string($token) || $token === '') {
+            throw new ApiException(ErrorCode::Unauthenticated);
+        }
+
+        return $this->tokenResponse($rotate->handle('api', $token));
+    }
+
+    public function logout(Request $request, RevokeTokens $revoke): JsonResponse
+    {
+        $token = $request->cookie(config('identity.sessions.api.cookie'));
+
+        if (is_string($token) && $token !== '') {
+            $revoke->forToken($token);
+        }
+
+        if ($request->boolean('all_devices')) {
+            $revoke->forAccount($request->user('api'));
+        }
+
+        Auth::guard('api')->logout();
+
+        return ApiResponse::noContent()->withCookie($this->refreshCookie('', 1));
+    }
+
+    private function tokenResponse(TokenPair $pair): JsonResponse
+    {
+        return ApiResponse::success((new TokenResource($pair))->resolve())
+            ->withCookie($this->refreshCookie($pair->refreshToken, $pair->refreshExpiresAt));
+    }
+
+    private function refreshCookie(string $value, \DateTimeInterface|int $expires): Cookie
+    {
+        $session = config('identity.sessions.api');
+
+        return new Cookie($session['cookie'], $value, $expires, $session['path'], null, true, true, false, 'lax');
     }
 }
