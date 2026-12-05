@@ -29,6 +29,10 @@ enum ErrorCode: string
     case TooManyRequests = 'http.too_many_requests';
     case SettingsUnknownKey = 'settings.unknown_key';
     case LegalVersionLocked = 'legal.version_locked';
+    case CannotEditOwnRoles = 'authz.cannot_edit_own_roles';
+    case CannotGrantUnheldPermission = 'authz.cannot_grant_unheld_permission';
+    case LastSuperAdmin = 'authz.last_super_admin';
+    case RoleLocked = 'authz.role_locked';
     case ServerError = 'server.error';
 
     public function status(): int
@@ -36,7 +40,8 @@ enum ErrorCode: string
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey,
             self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed => 422,
-            self::LegalVersionLocked => 409,
+            self::LegalVersionLocked, self::LastSuperAdmin => 409,
+            self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated => 403,
             self::Forbidden => 403,
