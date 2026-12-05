@@ -8,7 +8,7 @@ use Modules\Settings\Http\SettingsController;
 Route::get('settings/public', PublicSettingsController::class);
 Route::get('legal-documents/{type}', [LegalDocumentController::class, 'showPublished'])->whereIn('type', ['terms', 'privacy']);
 
-Route::prefix('admin')->middleware(['auth:admin', 'account.active:admin'])->group(function (): void {
+Route::prefix('admin')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {
     Route::get('settings', [SettingsController::class, 'index'])->middleware('permission:settings.view');
     Route::put('settings/{key}', [SettingsController::class, 'update'])->middleware('permission:settings.update|settings.update_payment_methods');
     Route::post('settings/invoice-signature', [SettingsController::class, 'uploadInvoiceSignature'])->middleware('permission:settings.update');

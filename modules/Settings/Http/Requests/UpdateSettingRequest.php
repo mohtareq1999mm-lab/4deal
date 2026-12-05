@@ -47,9 +47,12 @@ class UpdateSettingRequest extends FormRequest
     {
         $value = $this->validated('value');
 
-        return $this->definition()->type === 'array'
-            ? array_map(fn (array $item) => ['name' => $item['name'], 'details' => $item['details'], 'enabled' => (bool) $item['enabled']], $value)
-            : $value;
+        return match ($this->definition()->type) {
+            'int' => (int) $value,
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'array' => array_map(fn (array $item) => ['name' => $item['name'], 'details' => $item['details'], 'enabled' => (bool) $item['enabled']], $value),
+            default => $value,
+        };
     }
 
     /**

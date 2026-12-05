@@ -4,6 +4,7 @@ namespace Modules\Identity\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Actions\IssueTokens;
@@ -42,7 +43,12 @@ class GoogleSignInService
             throw new ApiException(ErrorCode::Forbidden);
         }
 
-        $user = DB::transaction(fn (): User => $this->resolve($google, $acceptedTerms, $locale));
+        try {
+            $user = DB::transaction(fn (): User => $this->resolve($google, $acceptedTerms, $locale));
+        } catch (UniqueConstraintViolationException) {
+            // A parallel first sign-in won the race; the retry finds its row.
+            $user = DB::transaction(fn (): User => $this->resolve($google, $acceptedTerms, $locale));
+        }
 
         if (! $user->isActive()) {
             throw new ApiException(ErrorCode::AccountSuspended);

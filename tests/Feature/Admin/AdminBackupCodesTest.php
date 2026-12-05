@@ -142,6 +142,24 @@ class AdminBackupCodesTest extends TestCase
             ->assertStatus(422)->assertJsonPath('code', 'auth.backup_code_invalid');
     }
 
+    public function test_t_c_e1_03_09_backup_code_path_respects_expiry_burn_and_attempt_cap(): void
+    {
+        $admin = Admin::factory()->create(['must_change_password' => true]);
+        $codes = $this->changePassword($admin);
+
+        $expired = $this->challenge($admin, self::NEW_PASSWORD);
+        $this->travel(11)->minutes();
+        $this->verifyWith($expired, ['backup_code' => $codes[0]])->assertStatus(422)->assertJsonPath('code', 'auth.code_expired');
+        $this->assertNull(AdminBackupCode::whereNotNull('used_at')->first());
+
+        $burned = $this->challenge($admin, self::NEW_PASSWORD);
+        $this->verifyWith($burned, ['backup_code' => 'WRONGWRONG'])->assertJsonPath('code', 'auth.backup_code_invalid');
+        $this->verifyWith($burned, ['backup_code' => 'WRONGWRONG'])->assertJsonPath('code', 'auth.backup_code_invalid');
+        $this->verifyWith($burned, ['backup_code' => 'WRONGWRONG'])->assertJsonPath('code', 'auth.code_burned');
+        $this->verifyWith($burned, ['backup_code' => $codes[0]])->assertStatus(422)->assertJsonPath('code', 'auth.code_burned');
+        $this->assertNull(AdminBackupCode::whereNotNull('used_at')->first());
+    }
+
     public function test_verify_needs_a_code_or_a_backup_code(): void
     {
         $this->postJson('/api/v1/admin/auth/verify', ['challenge_id' => 'x'])->assertStatus(422);

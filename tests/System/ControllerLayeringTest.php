@@ -37,6 +37,22 @@ class ControllerLayeringTest extends TestCase
         $this->assertSame([], $violations, "Move these calls into a Repository:\n".implode("\n", $violations));
     }
 
+    public function test_no_service_queries_a_model_directly(): void
+    {
+        $violations = [];
+
+        foreach (glob(base_path('modules/*/Services/*.php')) as $file) {
+            $relative = str_replace('\\', '/', substr($file, strlen(base_path()) + 1));
+
+            // A Service may open DB::transaction, so only Model calls count here.
+            foreach ($this->directModelCalls((string) file_get_contents($file), allowDb: true) as $call) {
+                $violations[] = "$relative: $call";
+            }
+        }
+
+        $this->assertSame([], $violations, "Move these calls into a Repository:\n".implode("\n", $violations));
+    }
+
     public function test_scanner_finds_model_queries_and_the_db_facade(): void
     {
         $source = <<<'PHP'
@@ -51,12 +67,14 @@ class ControllerLayeringTest extends TestCase
 
         $this->assertSame(['Admin::query()', 'DB::'], $this->directModelCalls($source));
         $this->assertSame([], $this->directModelCalls("<?php\nuse Modules\\Admin\\Models\\Admin;\nclass Ok { public function show(Admin \$a) { return \$a; } }"));
+        $this->assertSame(['Admin::query()'], $this->directModelCalls($source, allowDb: true), 'Services may use DB::transaction.');
+        $this->assertSame([], $this->directModelCalls("<?php\nuse Modules\\Admin\\Models\\Admin;\nclass Ok { public function morph() { return Admin::class; } }"));
     }
 
     /**
      * @return list<string>
      */
-    private function directModelCalls(string $source): array
+    private function directModelCalls(string $source, bool $allowDb = false): array
     {
         $found = [];
 
@@ -67,13 +85,18 @@ class ControllerLayeringTest extends TestCase
             $alias = $import[2] ?? substr($class, (int) strrpos($class, '\\') + 1);
 
             if ($class === DB::class) {
-                $isModel = true;
+                $isModel = ! $allowDb;
             } else {
                 $isModel = class_exists($class) && is_subclass_of($class, Model::class);
             }
 
             if ($isModel && preg_match_all('/\b'.preg_quote($alias, '/').'::(\w*)/', $source, $calls, PREG_SET_ORDER)) {
                 foreach ($calls as $call) {
+                    // ::class and the pure static hash() helpers of a model run no query.
+                    if (in_array($call[1], ['class', 'hash'], true)) {
+                        continue;
+                    }
+
                     $found[] = $class === DB::class ? 'DB::' : "$alias::{$call[1]}()";
                 }
             }

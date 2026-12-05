@@ -3,17 +3,15 @@
 namespace Modules\Identity\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Identity\Actions\IssueTokens;
 use Modules\Identity\Models\RefreshToken;
-use Modules\Identity\Models\User;
 
 class EloquentRefreshTokenRepository implements RefreshTokenRepository
 {
-    public function revokeOtherSessions(User $user, ?string $currentToken): void
+    public function revokeOtherSessions(Model $account, ?string $currentToken): void
     {
-        $family = $currentToken ? RefreshToken::where('token_hash', IssueTokens::hash($currentToken))->value('family_id') : null;
+        $family = $currentToken ? RefreshToken::where('token_hash', RefreshToken::hash($currentToken))->value('family_id') : null;
 
-        RefreshToken::where('subject_type', $user->getMorphClass())->where('subject_id', $user->getKey())
+        RefreshToken::where('subject_type', $account->getMorphClass())->where('subject_id', $account->getKey())
             ->whereNull('revoked_at')
             ->when($family, fn ($query) => $query->where('family_id', '!=', $family))
             ->update(['revoked_at' => now()]);
@@ -34,7 +32,7 @@ class EloquentRefreshTokenRepository implements RefreshTokenRepository
 
     public function revokeFamilyOfToken(string $plainToken): void
     {
-        $family = RefreshToken::where('token_hash', IssueTokens::hash($plainToken))->value('family_id');
+        $family = RefreshToken::where('token_hash', RefreshToken::hash($plainToken))->value('family_id');
 
         if ($family) {
             $this->revokeFamily($family);
@@ -48,7 +46,7 @@ class EloquentRefreshTokenRepository implements RefreshTokenRepository
 
     public function findForUpdate(string $plainToken): ?RefreshToken
     {
-        return RefreshToken::where('token_hash', IssueTokens::hash($plainToken))->lockForUpdate()->first();
+        return RefreshToken::where('token_hash', RefreshToken::hash($plainToken))->lockForUpdate()->first();
     }
 
     public function findAccount(string $accountModel, int|string $id): ?Model

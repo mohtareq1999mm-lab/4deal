@@ -198,6 +198,17 @@ class UserSignInTest extends TestCase
         $this->assertSame(0, RefreshToken::whereNull('revoked_at')->count());
     }
 
+    public function test_t_c_e1_03_01_sign_out_with_expired_access_token_still_ends_the_session(): void
+    {
+        [$access, $refresh] = $this->signIn($this->user());
+        $this->travel(2)->hours();
+
+        $this->logout($access, refresh: $refresh)->assertNoContent();
+
+        $this->refresh($refresh)->assertUnauthorized();
+        $this->assertSame(0, RefreshToken::whereNull('revoked_at')->count());
+    }
+
     public function test_t_c_e1_03_19_signout_all_then_signin_same_second(): void
     {
         $user = $this->user();

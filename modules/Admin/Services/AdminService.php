@@ -6,6 +6,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Modules\Admin\Enums\AdminStatus;
 use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
@@ -13,6 +14,8 @@ use Modules\Audit\Actions\AuditLogger;
 use Modules\Authorization\Repositories\RoleRepository;
 use Modules\Authorization\Services\RoleService;
 use Modules\Identity\Actions\RevokeTokens;
+use Modules\Identity\Mail\PasswordChangedMail;
+use Modules\Identity\Repositories\RefreshTokenRepository;
 
 /**
  * Admin accounts: the list, deactivation, the Admin's own password and backup codes, and the first Super Admin.
@@ -25,6 +28,7 @@ class AdminService
         private AdminBackupCodeService $backupCodes,
         private AuditLogger $audit,
         private RevokeTokens $revoke,
+        private RefreshTokenRepository $refreshTokens,
     ) {}
 
     /**
@@ -58,19 +62,25 @@ class AdminService
     }
 
     /**
-     * Sets a new password. On the forced first change it also creates the backup codes.
+     * Sets a new password, signs out the Admin's other sessions ($currentRefreshToken keeps this one) and emails a notice.
+     * On the forced first change it also creates the backup codes.
      *
      * @return list<string> backup codes, empty when this was not the forced first change
      */
-    public function changePassword(Admin $admin, string $password): array
+    public function changePassword(Admin $admin, string $password, ?string $currentRefreshToken): array
     {
-        return DB::transaction(function () use ($admin, $password): array {
+        $codes = DB::transaction(function () use ($admin, $password, $currentRefreshToken): array {
             $first = $admin->must_change_password;
             $this->admins->update($admin, ['password' => $password, 'must_change_password' => false]);
+            $this->refreshTokens->revokeOtherSessions($admin, $currentRefreshToken);
             $this->audit->log('admin.password_changed', $admin, actor: $admin);
 
             return $first ? $this->backupCodes->generate($admin) : [];
         });
+
+        Mail::to($admin->email)->send(new PasswordChangedMail);
+
+        return $codes;
     }
 
     /**

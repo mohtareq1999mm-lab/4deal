@@ -4,6 +4,7 @@ namespace Modules\Identity\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Http\Throttle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -43,11 +44,7 @@ class SessionService
         $ipKey = 'user-sign-in-ip:'.$ip;
         $lockSeconds = $rules['lock_minutes'] * 60;
 
-        foreach ([[$accountKey, $rules['max_wrong_passwords']], [$ipKey, $rules['ip_max_wrong_passwords']]] as [$key, $max]) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                throw new ApiException(ErrorCode::TooManyAttempts, meta: ['retry_after' => RateLimiter::availableIn($key)]);
-            }
-        }
+        Throttle::assertNotLocked([$accountKey => $rules['max_wrong_passwords'], $ipKey => $rules['ip_max_wrong_passwords']]);
 
         $user = $isEmail ? $this->users->findByEmail($identifier) : $this->users->findByMobile($identifier);
 

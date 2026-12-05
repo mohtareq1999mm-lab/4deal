@@ -123,7 +123,9 @@ class AuthController extends Controller
 
         $this->sessions->signOut(is_string($token) ? $token : null, $request->boolean('all_devices'), $request->user('api'));
 
-        Auth::guard('api')->logout();
+        if ($request->user('api')) {
+            Auth::guard('api')->logout();
+        }
 
         return ApiResponse::noContent()->withCookie($this->refreshCookie('', 1));
     }

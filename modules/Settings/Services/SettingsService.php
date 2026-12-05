@@ -12,6 +12,7 @@ use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Authorization\Services\RoleService;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
+use Modules\Settings\SettingDefinition;
 use Modules\Settings\Settings;
 use Modules\Settings\SettingsRegistry;
 
@@ -26,14 +27,16 @@ class SettingsService
     public function __construct(private Settings $settings, private AdminRepository $admins) {}
 
     /**
+     * Payment method details are shown only to an Admin who may change them (E1-06 criterion 3).
+     *
      * @return array<int, array<string, mixed>>
      */
-    public function all(): array
+    public function all(Admin $viewer): array
     {
         return array_values(array_map(fn ($d) => [
             'key' => $d->key,
             'type' => $d->type,
-            'value' => $this->settings->get($d->key),
+            'value' => $d->key === 'payment_methods' && ! $viewer->hasPermissionTo($d->permission) ? null : $this->settings->get($d->key),
             'default' => $d->default,
             'min' => $d->min,
             'max' => $d->max,
@@ -54,6 +57,10 @@ class SettingsService
     {
         $definition = SettingsRegistry::find($key) ?? throw new ApiException(ErrorCode::SettingsUnknownKey);
 
+        if (! $this->hasValidType($definition, $value)) {
+            throw new ApiException(ErrorCode::ValidationFailed, ['value' => [ErrorCode::ValidationFailed->message()]]);
+        }
+
         if ($definition->type === 'int' && ($value < ($definition->min ?? PHP_INT_MIN) || $value > ($definition->max ?? PHP_INT_MAX))) {
             throw new ApiException(ErrorCode::SettingsOutOfLimits, meta: ['min' => $definition->min, 'max' => $definition->max]);
         }
@@ -64,6 +71,21 @@ class SettingsService
             $this->admins->activeWithRole(RoleService::SUPER_ADMIN)
                 ->each(fn (Admin $superAdmin) => Mail::to($superAdmin)->queue(new PaymentMethodsChangedMail($actor->name)));
         }
+    }
+
+    /**
+     * The value must have the PHP type of its definition: int, bool, string (or null, within the length limit), array or image path.
+     */
+    private function hasValidType(SettingDefinition $definition, mixed $value): bool
+    {
+        return match ($definition->type) {
+            'int' => is_int($value),
+            'bool' => is_bool($value),
+            'string' => $value === null || (is_string($value) && ($definition->max === null || mb_strlen($value) <= $definition->max)),
+            'array' => is_array($value),
+            'image' => is_string($value),
+            default => false,
+        };
     }
 
     /**

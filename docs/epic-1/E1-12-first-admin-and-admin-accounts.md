@@ -32,7 +32,7 @@ User story: As the owner, I want a safe way to create the first Admin and add mo
 
 ## Error codes
 
-`auth.code_invalid`, `auth.code_expired`, `auth.code_burned`, `authz.last_super_admin`, `authz.forbidden`, `auth.account_deactivated`.
+`auth.code_invalid`, `auth.code_expired`, `auth.code_burned`, `authz.last_super_admin`, `authz.forbidden`, `auth.account_deactivated`, `auth.password_change_required`.
 
 ## Test cases
 

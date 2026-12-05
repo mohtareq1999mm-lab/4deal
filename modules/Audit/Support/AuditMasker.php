@@ -9,7 +9,7 @@ class AuditMasker
 {
     private const SECRET_PATTERN = '/password|token|secret|otp|backup_code|verification_code|^code$/i';
 
-    private const CONTACT_PATTERN = '/email|mobile|phone/i';
+    private const CONTACT_PATTERN = '/email|mobile|phone|whatsapp/i';
 
     /**
      * @param  array<string, mixed>  $values
@@ -28,7 +28,7 @@ class AuditMasker
 
             if (is_array($value)) {
                 $masked[$key] = $this->mask($value);
-            } elseif (is_string($value) && preg_match(self::CONTACT_PATTERN, $key)) {
+            } elseif (is_string($value) && (preg_match(self::CONTACT_PATTERN, $key) || $this->isContactSettingValue($key, $values))) {
                 $masked[$key] = str_contains($value, '@') ? $this->maskEmail($value) : $this->maskMobile($value);
             } else {
                 $masked[$key] = $value;
@@ -36,6 +36,16 @@ class AuditMasker
         }
 
         return $masked;
+    }
+
+    /**
+     * A setting entry is ['key' => 'support_email', 'value' => ...]: the value is masked by the setting key.
+     *
+     * @param  array<string, mixed>  $siblings
+     */
+    private function isContactSettingValue(string $key, array $siblings): bool
+    {
+        return $key === 'value' && is_string($siblings['key'] ?? null) && preg_match(self::CONTACT_PATTERN, $siblings['key']) === 1;
     }
 
     private function maskEmail(string $email): string
