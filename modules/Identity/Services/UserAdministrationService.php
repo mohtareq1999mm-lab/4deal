@@ -6,10 +6,13 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Identity\Actions\RevokeTokens;
 use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Events\MobileReleased;
+use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Identity\Support\AccountState;
@@ -69,5 +72,30 @@ class UserAdministrationService
 
             return $user;
         });
+    }
+
+    /**
+     * Pending and active accounts only. The released number is free for another registration at once.
+     */
+    public function releaseMobile(Admin $actor, int $id): User
+    {
+        [$user, $mobile] = DB::transaction(function () use ($actor, $id): array {
+            $user = $this->users->findForUpdate($id);
+
+            if ($user->status === UserStatus::Suspended || ! $user->hasMobile()) {
+                throw new ApiException(ErrorCode::UserStateInvalid);
+            }
+
+            $mobile = $user->mobile;
+            $this->users->update($user, ['mobile' => null]);
+            $this->audit->log('user.mobile_released', $user, ['mobile' => $mobile], ['mobile' => null], actor: $actor);
+
+            return [$user, $mobile];
+        });
+
+        Mail::to($user->email)->send(new AccountNoticeMail('mobile_released', $user->locale));
+        MobileReleased::dispatch($user, $mobile);
+
+        return $user;
     }
 }

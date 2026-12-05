@@ -65,6 +65,18 @@ class AdminUserController extends Controller
         return ApiResponse::success(new UserResource($this->users->reactivate($this->admin($request), $user)));
     }
 
+    /**
+     * Release a mobile number
+     *
+     * Clears the mobile number of a pending or active account so its rightful owner can register it. The Admin never
+     * types a number. The user is emailed, MobileReleased is raised and the action is audited. The account stays in
+     * the "number missing" state until the user adds a number. Needs users.release_mobile.
+     */
+    public function releaseMobile(Request $request, int $user): JsonResponse
+    {
+        return ApiResponse::success(new UserResource($this->users->releaseMobile($this->admin($request), $user)));
+    }
+
     private function admin(Request $request): Admin
     {
         /** @var Admin */
