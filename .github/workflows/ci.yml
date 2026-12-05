@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 concurrency:
@@ -75,11 +74,27 @@ jobs:
             vendor/bin/pint --test
           fi
 
-      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-      - name: Tests (unit, integration, feature, system, acceptance)
-        run: |
-          for suite in Unit Integration Feature System Acceptance; do
-            php artisan test --compact --testsuite=$suite || exit 1
-          done
-      - run: npm run build
-      - run: composer audit
+      - name: PHPStan
+        if: ${{ !cancelled() }}
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - name: Tests (Unit)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Unit
+      - name: Tests (Integration)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Integration
+      - name: Tests (Feature)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Feature
+      - name: Tests (System)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=System
+      - name: Tests (Acceptance)
+        if: ${{ !cancelled() }}
+        run: php artisan test --compact --testsuite=Acceptance
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Composer audit
+        if: ${{ !cancelled() }}
+        run: composer audit
