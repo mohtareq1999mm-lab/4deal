@@ -61,3 +61,21 @@ A platform value an Admin can change inside defined limits, with a default that 
 
 **Kill switch**
 A setting that turns a feature on or off (Google sign-in, new registrations).
+
+**Session**
+One signed-in device of a User or Admin. It ends on sign-out, on password change, or when the account is suspended or deactivated.
+
+**Access token**
+A short-lived proof of sign-in (15 minutes) sent with each request.
+
+**Refresh token**
+A longer-lived secret, kept in a cookie, that gets a new access token. Each is used once; using an old one ends the whole Session family.
+
+**Invitation**
+An Admin account created by another Admin. The invitee sets a password with a one-time code and must change it at first sign-in.
+
+**Arabic first**
+Arabic is the required language of every legal text and of default replies. English is optional and falls back to Arabic.
+
+**Failed-job alert**
+An email to the operations contact when a background job fails for good.
