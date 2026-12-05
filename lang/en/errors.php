@@ -32,6 +32,12 @@ return [
     'legal' => [
         'version_locked' => 'A published version cannot be edited.',
     ],
+    'authz' => [
+        'cannot_edit_own_roles' => 'You cannot edit your own roles.',
+        'cannot_grant_unheld_permission' => 'You cannot grant a permission you do not hold.',
+        'last_super_admin' => 'The last Super Admin cannot be removed or demoted.',
+        'role_locked' => 'This role is protected and cannot be changed or deleted.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

@@ -32,6 +32,12 @@ return [
     'legal' => [
         'version_locked' => 'لا يمكن تعديل نسخة منشورة.',
     ],
+    'authz' => [
+        'cannot_edit_own_roles' => 'لا يمكنك تعديل أدوارك بنفسك.',
+        'cannot_grant_unheld_permission' => 'لا يمكنك منح صلاحية لا تملكها.',
+        'last_super_admin' => 'لا يمكن إزالة آخر مدير عام أو تخفيض دوره.',
+        'role_locked' => 'هذا الدور محمي ولا يمكن تعديله أو حذفه.',
+    ],
     'server' => [
         'error' => 'حدث خطأ غير متوقع.',
     ],

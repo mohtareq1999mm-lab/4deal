@@ -203,7 +203,7 @@ php artisan jwt:secret --no-interaction
   - Manual: delivery to Gmail, Outlook and Yahoo (including Spam), and a check of the daily limits of both providers.
 - Done when: the checks pass. The manual cases are listed in the log.
 
-### [ ] S7 E1-04 Roles and permissions (module Authorization)
+### [x] S7 E1-04 Roles and permissions (module Authorization)
 - Each module has a `Enums/Permission.php` with values in `resource.action` form. Display names are in Arabic translation files.
 - `Authorization/PermissionRegistry.php` collects every module's enum.
 - A `permissions:sync` command creates any missing permissions on the `admin` guard and gives all of them to the `super-admin` role. Add it to the deploy steps in `docs/agent/`.
