@@ -14,12 +14,15 @@ enum ErrorCode: string
     case NotFound = 'http.not_found';
     case MethodNotAllowed = 'http.method_not_allowed';
     case TooManyRequests = 'http.too_many_requests';
+    case SettingsUnknownKey = 'settings.unknown_key';
+    case LegalVersionLocked = 'legal.version_locked';
     case ServerError = 'server.error';
 
     public function status(): int
     {
         return match ($this) {
-            self::ValidationFailed, self::ArabicRequired => 422,
+            self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey => 422,
+            self::LegalVersionLocked => 409,
             self::Unauthenticated => 401,
             self::Forbidden => 403,
             self::NotFound => 404,

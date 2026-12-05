@@ -14,6 +14,12 @@ return [
         'method_not_allowed' => 'The method is not allowed.',
         'too_many_requests' => 'Too many attempts. Try again later.',
     ],
+    'settings' => [
+        'unknown_key' => 'This setting does not exist.',
+    ],
+    'legal' => [
+        'version_locked' => 'A published version cannot be edited.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],
