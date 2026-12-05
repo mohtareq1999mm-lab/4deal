@@ -2,3 +2,4 @@
 !private/
 !public/
 !.gitignore
+!passwords-top10k.txt

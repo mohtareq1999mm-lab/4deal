@@ -9,6 +9,11 @@ return [
         'max_per_hour' => 3,
     ],
 
+    'registration' => [
+        'ip_max_per_hour' => 10,
+        'pending_hours' => 48,
+    ],
+
     'refresh' => [
         'grace_seconds' => 20,
         'status_cache_seconds' => 60,
