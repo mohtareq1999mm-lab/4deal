@@ -12,3 +12,4 @@ parameters:
         - modules/Settings/Database/Migrations
         - modules/Authorization/Database/Migrations
         - modules/Audit/Database/Migrations
+        - modules/Admin/Database/Migrations

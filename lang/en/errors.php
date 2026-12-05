@@ -8,6 +8,18 @@ return [
     'auth' => [
         'unauthenticated' => 'You must sign in first.',
         'forbidden' => 'You are not allowed to do this.',
+        'invalid_credentials' => 'The credentials are incorrect.',
+        'account_suspended' => 'Your account is suspended. Contact support.',
+        'account_deactivated' => 'This account is deactivated.',
+        'too_many_attempts' => 'Too many attempts. Try again later.',
+        'code_invalid' => 'The code is incorrect.',
+        'code_expired' => 'The code has expired.',
+        'code_burned' => 'The code is no longer valid. Request a new one.',
+        'challenge_invalid' => 'The sign-in step is invalid. Start again.',
+        'token_expired' => 'The session has expired. Sign in again.',
+        'refresh_reused' => 'This session was revoked. Sign in again.',
+        'captcha_failed' => 'The CAPTCHA check failed.',
+        'wrong_guard' => 'This token cannot be used here.',
     ],
     'http' => [
         'not_found' => 'The resource was not found.',
