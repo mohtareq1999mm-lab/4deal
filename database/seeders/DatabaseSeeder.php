@@ -4,7 +4,11 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Modules\Identity\Models\User;
+use Modules\Admin\Database\Seeders\AdminSeeder;
+use Modules\Audit\Database\Seeders\AuditSeeder;
+use Modules\Authorization\Database\Seeders\AuthorizationSeeder;
+use Modules\Identity\Database\Seeders\IdentitySeeder;
+use Modules\Settings\Database\Seeders\SettingsSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +19,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            AuthorizationSeeder::class,
+            SettingsSeeder::class,
+            AdminSeeder::class,
+            IdentitySeeder::class,
+            AuditSeeder::class,
         ]);
     }
 }

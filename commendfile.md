@@ -1,0 +1,120 @@
+# Project Commands Reference
+
+> **Note:** On Windows in this environment, use `%USERPROFILE%\.laramonster\php\8.4\php.exe` instead of plain `php` if your `PATH` points to an older/different PHP version.
+
+---
+
+## 1. Initial Setup & Migrations
+
+```bash
+# Generate the application encryption key (used for HMAC hashing of OTPs, backup codes, and encrypted invitation IDs)
+php artisan key:generate
+
+# Generate the JWT signing secret and write it to .env
+php artisan jwt:secret
+
+# Run all pending database migrations (including all module migrations)
+php artisan migrate
+
+# Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data)
+php artisan migrate:fresh --seed
+```
+
+---
+
+## 2. Permissions & First Admin (Required on Deploy)
+
+```bash
+# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard, and assign all of them to the super-admin role (run on every deploy)
+php artisan permissions:sync
+
+# Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
+php artisan admin:create-first
+```
+
+---
+
+## 3. Seeders (Local Testing & Sample Data)
+
+```bash
+# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit)
+php artisan db:seed
+
+# Seed only permissions and sample Arabic roles
+php artisan db:seed --class="Modules\Authorization\Database\Seeders\AuthorizationSeeder"
+
+# Seed only legal documents (published v1 + terms draft v2) and sample settings
+php artisan db:seed --class="Modules\Settings\Database\Seeders\SettingsSeeder"
+
+# Seed only sample admin accounts (Super Admin with BACKUP0001..BACKUP0008, Support, Invited, Deactivated)
+php artisan db:seed --class="Modules\Admin\Database\Seeders\AdminSeeder"
+
+# Seed only sample user accounts (Active, English, Pending, Suspended, Google-only)
+php artisan db:seed --class="Modules\Identity\Database\Seeders\IdentitySeeder"
+
+# Seed only sample audit log entries
+php artisan db:seed --class="Modules\Audit\Database\Seeders\AuditSeeder"
+```
+
+---
+
+## 4. Queues & Scheduled Jobs
+
+```bash
+# Start the primary queue worker on Redis (processes high-priority emails first, then default queue)
+php artisan queue:work redis --queue=high,default
+
+# Start the failover queue worker on Database (processes jobs queued when Redis is unreachable)
+php artisan queue:work database --queue=high,default
+
+# Run the Laravel scheduler locally in the foreground (triggers hourly pending-user purge and daily cleanup jobs)
+php artisan schedule:work
+
+# Run due scheduled tasks once (used by cron in production: * * * * * php artisan schedule:run)
+php artisan schedule:run
+
+# Prune failed jobs older than 30 days (720 hours); also scheduled daily in routes/console.php
+php artisan queue:prune-failed --hours=720
+
+# Prune expired OneTimePassword records; also scheduled daily in routes/console.php
+php artisan model:prune --model="Modules\Identity\Models\OneTimePassword"
+```
+
+---
+
+## 5. Inspection & API Routes
+
+```bash
+# List all registered API routes with their HTTP methods, URIs, controllers, and middleware
+php artisan route:list --path=api
+
+# Show configuration values for a specific file (e.g., identity or auth)
+php artisan config:show identity
+```
+
+---
+
+## 6. Code Quality & Automated Tests
+
+```bash
+# Format modified PHP files according to Laravel Pint rules
+vendor/bin/pint --dirty --format agent
+
+# Run PHPStan static analysis (level 5) across app/ and modules/
+vendor/bin/phpstan analyse --memory-limit=1G
+
+# Run the Unit test suite (pure logic, e.g., BusinessTime, FailedJobAlerter)
+php artisan test --compact --testsuite=Unit
+
+# Run the Integration test suite (database, cache, queue, failover)
+php artisan test --compact --testsuite=Integration
+
+# Run the Feature test suite (HTTP API endpoints and envelopes)
+php artisan test --compact --testsuite=Feature
+
+# Run the System test suite (module providers, route permissions guard)
+php artisan test --compact --testsuite=System
+
+# Run the Acceptance test suite (end-to-end story criteria)
+php artisan test --compact --testsuite=Acceptance
+```

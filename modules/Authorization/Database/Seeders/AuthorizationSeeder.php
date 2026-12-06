@@ -1,0 +1,38 @@
+<?php
+
+namespace Modules\Authorization\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Modules\Authorization\Services\PermissionService;
+use Spatie\Permission\Models\Role;
+
+class AuthorizationSeeder extends Seeder
+{
+    public function run(PermissionService $permissions): void
+    {
+        $permissions->sync();
+
+        $roles = [
+            'مراجع إعلانات' => ['users.view', 'settings.view'],
+            'مسؤول مدفوعات' => ['settings.view', 'settings.update_payment_methods'],
+            'مدير محتوى' => ['settings.view', 'legal.edit', 'legal.publish'],
+            'خدمة عملاء' => ['users.view', 'users.suspend', 'users.activate', 'users.release_mobile'],
+            'مدير العمليات' => [
+                'roles.manage',
+                'admins.view',
+                'admins.invite',
+                'admins.assign_roles',
+                'users.view',
+                'users.suspend',
+                'users.activate',
+                'audit.view',
+                'settings.view',
+            ],
+        ];
+
+        foreach ($roles as $name => $rolePermissions) {
+            $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'admin']);
+            $role->syncPermissions($rolePermissions);
+        }
+    }
+}
