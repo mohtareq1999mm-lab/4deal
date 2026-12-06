@@ -30,9 +30,12 @@ class ApiResponse
         return response()->json($body + ['request_id' => Context::get('request_id')], $status);
     }
 
-    public static function noContent(): JsonResponse
+    /**
+     * Success with no data: the translated message (header Accept-Language) is the answer.
+     */
+    public static function message(string $key): JsonResponse
     {
-        return response()->json(null, 204);
+        return self::success(message: __('messages.'.$key));
     }
 
     public static function paginated(LengthAwarePaginator $paginator): JsonResponse

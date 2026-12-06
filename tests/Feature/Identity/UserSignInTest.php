@@ -86,7 +86,7 @@ class UserSignInTest extends TestCase
     {
         [$access, $refresh] = $this->signIn($this->user());
 
-        $this->logout($access, [], $refresh)->assertNoContent();
+        $this->logout($access, [], $refresh)->assertOk();
 
         $this->assertNotNull(RefreshToken::firstOrFail()->revoked_at);
         $this->refresh($refresh)->assertUnauthorized();
@@ -192,7 +192,7 @@ class UserSignInTest extends TestCase
         [$access] = $this->signIn($user);
         [, $otherRefresh] = $this->signIn($user);
 
-        $this->logout($access, ['all_devices' => true])->assertNoContent();
+        $this->logout($access, ['all_devices' => true])->assertOk();
 
         $this->refresh($otherRefresh)->assertUnauthorized();
         $this->assertSame(0, RefreshToken::whereNull('revoked_at')->count());
@@ -203,7 +203,7 @@ class UserSignInTest extends TestCase
         [$access, $refresh] = $this->signIn($this->user());
         $this->travel(2)->hours();
 
-        $this->logout($access, refresh: $refresh)->assertNoContent();
+        $this->logout($access, refresh: $refresh)->assertOk();
 
         $this->refresh($refresh)->assertUnauthorized();
         $this->assertSame(0, RefreshToken::whereNull('revoked_at')->count());
@@ -214,10 +214,10 @@ class UserSignInTest extends TestCase
         $user = $this->user();
         [$access] = $this->signIn($user);
 
-        $this->logout($access, ['all_devices' => true])->assertNoContent();
+        $this->logout($access, ['all_devices' => true])->assertOk();
         [$newAccess] = $this->signIn($user);
 
-        $this->logout($newAccess)->assertNoContent();
+        $this->logout($newAccess)->assertOk();
     }
 
     public function test_t_c_e1_03_20_tokens_refused_on_other_guard(): void

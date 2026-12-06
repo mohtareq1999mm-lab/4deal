@@ -119,7 +119,7 @@ class AdminInvitationsTest extends TestCase
             ->assertStatus(422)->assertJsonPath('code', 'auth.code_expired');
 
         // A new code can be requested; three wrong guesses burn it.
-        $this->postJson('/api/v1/admin/invitations/code', ['invitation' => $mail->invitation])->assertNoContent();
+        $this->postJson('/api/v1/admin/invitations/code', ['invitation' => $mail->invitation])->assertOk();
         $fresh = Mail::queued(AdminInvitationMail::class)->last();
         $this->assertNotSame($mail->code, $fresh->code);
 
@@ -132,7 +132,7 @@ class AdminInvitationsTest extends TestCase
 
         // A newer code works: password set, 8 backup codes returned.
         $this->travel(2)->minutes();
-        $this->postJson('/api/v1/admin/invitations/code', ['invitation' => $mail->invitation])->assertNoContent();
+        $this->postJson('/api/v1/admin/invitations/code', ['invitation' => $mail->invitation])->assertOk();
         $latest = Mail::queued(AdminInvitationMail::class)->last();
         $this->postJson('/api/v1/admin/invitations/accept', $this->accept($latest))
             ->assertOk()->assertJsonCount(8, 'data.backup_codes');

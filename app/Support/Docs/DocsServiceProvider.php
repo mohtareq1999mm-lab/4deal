@@ -191,7 +191,7 @@ Every endpoint lives under `/api/v1` and is grouped by module.
 { "success": true, "data": {}, "meta": {}, "message": "optional", "request_id": "uuid" }
 ```
 
-Lists add `meta.page`, `meta.per_page`, `meta.total`, `meta.last_page`. Empty answers are `204` with no body.
+Lists add `meta.page`, `meta.per_page`, `meta.total`, `meta.last_page`. Answers with nothing to return are `200` with `data: null` and a translated `message` (language from the `Accept-Language` header).
 
 **Error envelope**
 

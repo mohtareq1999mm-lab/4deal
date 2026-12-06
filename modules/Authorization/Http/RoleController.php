@@ -78,7 +78,7 @@ class RoleController extends Controller
     {
         $this->roles->delete($this->admin($request), $role);
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('role_deleted');
     }
 
     /**

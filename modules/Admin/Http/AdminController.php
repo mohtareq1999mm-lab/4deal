@@ -62,7 +62,7 @@ class AdminController extends Controller
     /**
      * Send a new invitation code
      *
-     * Public. Emails a fresh code for the invitation id received in the invitation email. Always answers 204.
+     * Public. Emails a fresh code for the invitation id received in the invitation email. Always answers 200 with the same message.
      *
      * @errors auth.too_many_attempts
      */
@@ -70,7 +70,7 @@ class AdminController extends Controller
     {
         $this->invitations->resendCode($request->validated('invitation'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('invitation_code_sent');
     }
 
     /**
