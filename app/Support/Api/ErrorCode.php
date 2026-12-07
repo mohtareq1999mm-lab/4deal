@@ -46,15 +46,25 @@ enum ErrorCode: string
     case CannotGrantUnheldPermission = 'authz.cannot_grant_unheld_permission';
     case LastSuperAdmin = 'authz.last_super_admin';
     case RoleLocked = 'authz.role_locked';
+    case LocationsInvalidParent = 'locations.invalid_parent';
+    case LocationsInUse = 'locations.in_use';
+    case CatalogCategoryHasAds = 'catalog.category_has_ads';
+    case CatalogMaxDepthExceeded = 'catalog.max_depth_exceeded';
+    case CatalogCategoryHasChildren = 'catalog.category_has_children';
+    case CatalogCategoryNotPostable = 'catalog.category_not_postable';
+    case CatalogInvalidParent = 'catalog.invalid_parent';
+    case CatalogFieldNotFilterable = 'catalog.field_not_filterable';
+    case CatalogLabelTaken = 'catalog.label_taken';
+    case CatalogSystemField = 'catalog.system_field';
     case ServerError = 'server.error';
 
     public function status(): int
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
-            self::SettingsOutOfLimits, self::SettingsInvalidImage,
+            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
-            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid => 409,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,

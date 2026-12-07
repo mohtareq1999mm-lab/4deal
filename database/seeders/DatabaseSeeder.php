@@ -8,6 +8,7 @@ use Modules\Admin\Database\Seeders\AdminSeeder;
 use Modules\Audit\Database\Seeders\AuditSeeder;
 use Modules\Authorization\Database\Seeders\AuthorizationSeeder;
 use Modules\Identity\Database\Seeders\IdentitySeeder;
+use Modules\Locations\Database\Seeders\LocationsSeeder;
 use Modules\Settings\Database\Seeders\SettingsSeeder;
 
 class DatabaseSeeder extends Seeder
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             IdentitySeeder::class,
             AuditSeeder::class,
+            LocationsSeeder::class,
         ]);
     }
 }

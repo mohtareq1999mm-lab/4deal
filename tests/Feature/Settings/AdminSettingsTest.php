@@ -148,7 +148,7 @@ class AdminSettingsTest extends TestCase
 
     public function test_t_c_e1_06_07_svg_upload_is_refused_and_png_jpg_accepted(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
         $admin = $this->adminWith(['settings.update']);
         $svgMarkup = '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
         $svg = UploadedFile::fake()->createWithContent('sig.svg', $svgMarkup);
@@ -168,7 +168,7 @@ class AdminSettingsTest extends TestCase
                 ->assertOk();
         }
 
-        Storage::disk('local')->assertExists(app(Settings::class)->get('invoice_signature'));
+        Storage::disk('private')->assertExists(app(Settings::class)->get('invoice_signature'));
         $this->assertSame(2, AuditEntry::where('event', 'setting.changed')->count());
     }
 

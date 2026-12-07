@@ -18,6 +18,13 @@ php artisan migrate
 
 # Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data)
 php artisan migrate:fresh --seed
+
+# Link public/storage to storage/app/public so files on the `media` disk are served (needed when MEDIA_USE_R2=false)
+php artisan storage:link
+
+# Storage switch: MEDIA_USE_R2=false (default) keeps the `media` disk (public files) and the `private` disk (files only authorised people may open) on this server.
+# MEDIA_USE_R2=true points both at Cloudflare R2 using R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET, R2_PRIVATE_BUCKET and R2_PUBLIC_URL from .env.
+# Files already stored on one side are not copied when the switch changes.
 ```
 
 ---
@@ -30,6 +37,9 @@ php artisan permissions:sync
 
 # Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
 php artisan admin:create-first
+
+# Give every main category that has none its system Images field (the ad gallery configuration); safe to repeat, run once after deploying ticket #36 on a database that already holds categories
+php artisan catalog:ensure-gallery-fields
 ```
 
 ---
@@ -37,7 +47,7 @@ php artisan admin:create-first
 ## 3. Seeders (Local Testing & Sample Data)
 
 ```bash
-# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit)
+# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit -> Locations)
 php artisan db:seed
 
 # Seed only permissions and sample Arabic roles
@@ -54,6 +64,9 @@ php artisan db:seed --class="Modules\Identity\Database\Seeders\IdentitySeeder"
 
 # Seed only sample audit log entries
 php artisan db:seed --class="Modules\Audit\Database\Seeders\AuditSeeder"
+
+# Seed only the 27 Egyptian governorates with sample areas (safe to repeat)
+php artisan db:seed --class="Modules\Locations\Database\Seeders\LocationsSeeder"
 ```
 
 ---

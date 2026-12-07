@@ -5,7 +5,9 @@ use App\Support\Docs\DocsServiceProvider;
 use Modules\Admin\AdminServiceProvider;
 use Modules\Audit\AuditServiceProvider;
 use Modules\Authorization\AuthorizationServiceProvider;
+use Modules\Catalog\CatalogServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
+use Modules\Locations\LocationsServiceProvider;
 use Modules\Notification\NotificationServiceProvider;
 use Modules\Settings\SettingsServiceProvider;
 
@@ -19,4 +21,6 @@ return [
     AuditServiceProvider::class,
     SettingsServiceProvider::class,
     NotificationServiceProvider::class,
+    CatalogServiceProvider::class,
+    LocationsServiceProvider::class,
 ];
