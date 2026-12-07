@@ -4,6 +4,7 @@ namespace Modules\Authorization\Http;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
@@ -23,6 +24,8 @@ class RoleController extends Controller
      *
      * Paginated roles with their permissions. Needs `roles.manage`.
      */
+    #[QueryParameter('page', description: 'Page number, starting at 1.', type: 'integer', default: 1)]
+    #[QueryParameter('per_page', description: 'Items per page, 1 to 100.', type: 'integer', default: 15)]
     public function index(Request $request): JsonResponse
     {
         $roles = $this->roles->list(ApiResponse::perPage($request));

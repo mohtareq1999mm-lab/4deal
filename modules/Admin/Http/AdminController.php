@@ -4,6 +4,7 @@ namespace Modules\Admin\Http;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Http\Requests\AcceptInvitationRequest;
@@ -23,6 +24,8 @@ class AdminController extends Controller
      *
      * Paginated list of Admins with name, email, status and roles. Needs `admins.view`.
      */
+    #[QueryParameter('page', description: 'Page number, starting at 1.', type: 'integer', default: 1)]
+    #[QueryParameter('per_page', description: 'Items per page, 1 to 100.', type: 'integer', default: 15)]
     public function index(Request $request): JsonResponse
     {
         $admins = $this->admins->list(ApiResponse::perPage($request));
@@ -36,7 +39,7 @@ class AdminController extends Controller
     /**
      * Invite an Admin
      *
-     * Creates an invited Admin with the given roles and emails an invitation. The inviter must hold every permission of those roles. Needs `admins.invite`.
+     * Creates an invited Admin with the given roles and emails an invitation containing the encrypted `invitation` token and a 6-digit `code`. The response returns the Admin resource (`id` is the database ID, not the `invitation` token). The inviter must hold every permission of those roles. Needs `admins.invite`.
      *
      * @errors authz.cannot_grant_unheld_permission
      */
@@ -62,9 +65,9 @@ class AdminController extends Controller
     /**
      * Send a new invitation code
      *
-     * Public. Emails a fresh code for the invitation id received in the invitation email. Always answers 200 with the same message.
+     * Public. Emails a fresh 6-digit code for the encrypted `invitation` token received in the invitation email (not the numeric Admin `id`). Fails with `auth.challenge_invalid` if the token is invalid or the invitation was already accepted. Always answers 200 with the same message.
      *
-     * @errors auth.too_many_attempts
+     * @errors auth.challenge_invalid auth.too_many_attempts
      */
     public function newInvitationCode(InvitationCodeRequest $request): JsonResponse
     {
@@ -76,9 +79,9 @@ class AdminController extends Controller
     /**
      * Accept an invitation
      *
-     * Public. Checks the invitation id and emailed code, sets the password, activates the Admin and returns 8 backup codes, shown once. An invitation works once.
+     * Public. Checks the encrypted `invitation` token from the invitation email (not the numeric Admin `id`) and the emailed `code`, sets the password, activates the Admin and returns 8 backup codes, shown once. An invitation works once while the Admin status is `invited`.
      *
-     * @errors auth.code_invalid auth.code_expired auth.code_burned
+     * @errors auth.challenge_invalid auth.code_invalid auth.code_expired auth.code_burned
      */
     public function acceptInvitation(AcceptInvitationRequest $request): JsonResponse
     {
