@@ -4,6 +4,7 @@ namespace Modules\Settings\Http;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
@@ -32,6 +33,7 @@ class SettingsController extends Controller
      *
      * @errors settings.unknown_key settings.out_of_limits
      */
+    #[BodyParameter('value', description: 'The new value. Its type depends on the setting key: integer (inside the limits of the setting), boolean, string (or null; `support_email` must be an email, `support_whatsapp` 8 to 19 digits with an optional +), or for `payment_methods` an array of `{name, details, enabled}` (name up to 100, details up to 255 characters).', required: true)]
     public function update(UpdateSettingRequest $request): JsonResponse
     {
         $key = (string) $request->route('key');

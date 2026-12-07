@@ -111,9 +111,9 @@ class GoogleSignInTest extends TestCase
         $this->google()->assertOk();
         $password = 'Zx4$wn82pQr';
 
-        $this->postJson('/api/v1/auth/password/forgot', ['email' => 'sara@example.com', 'captcha_token' => 'ok'])->assertNoContent();
+        $this->postJson('/api/v1/auth/password/forgot', ['email' => 'sara@example.com', 'captcha_token' => 'ok'])->assertOk();
         $code = Mail::queued(VerificationCodeMail::class)->last()->code;
-        $this->postJson('/api/v1/auth/password/reset', ['email' => 'sara@example.com', 'code' => $code, 'password' => $password])->assertNoContent();
+        $this->postJson('/api/v1/auth/password/reset', ['email' => 'sara@example.com', 'code' => $code, 'password' => $password])->assertOk();
 
         $this->postJson('/api/v1/auth/login', ['login' => 'sara@example.com', 'password' => $password])->assertOk();
         $this->assertSame('1100000000000000001', User::firstOrFail()->google_sub);

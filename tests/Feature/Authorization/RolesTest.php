@@ -69,7 +69,7 @@ class RolesTest extends TestCase
         $this->actingAsAdmin($admin)->getJson('/api/v1/admin/roles')->assertOk()->assertJsonFragment(['name' => 'دور قديم']);
         $this->actingAsAdmin($admin)->putJson("/api/v1/admin/roles/{$role->id}", ['name' => 'دور جديد'])
             ->assertOk()->assertJsonPath('data.name', 'دور جديد');
-        $this->actingAsAdmin($admin)->deleteJson("/api/v1/admin/roles/{$role->id}")->assertNoContent();
+        $this->actingAsAdmin($admin)->deleteJson("/api/v1/admin/roles/{$role->id}")->assertOk();
 
         $this->assertDatabaseMissing('roles', ['id' => $role->id]);
     }
@@ -195,7 +195,7 @@ class RolesTest extends TestCase
         $this->actingAsAdmin($manager)->putJson("/api/v1/admin/roles/{$roleId}", ['name' => 'مراجع أول'])->assertOk();
         $this->actingAsAdmin($manager)->putJson("/api/v1/admin/roles/{$roleId}/permissions", ['permissions' => ['audit.view']])->assertOk();
         $this->actingAsAdmin($manager)->putJson("/api/v1/admin/admins/{$target->id}/roles", ['roles' => [$roleId]])->assertOk();
-        $this->actingAsAdmin($manager)->deleteJson("/api/v1/admin/roles/{$roleId}")->assertNoContent();
+        $this->actingAsAdmin($manager)->deleteJson("/api/v1/admin/roles/{$roleId}")->assertOk();
 
         foreach (['role.created', 'role.updated', 'role.permissions_changed', 'admin.roles_changed', 'role.deleted'] as $action) {
             $this->assertTrue(AuditEntry::where('event', $action)->where('actor_id', $manager->id)->exists(), $action);

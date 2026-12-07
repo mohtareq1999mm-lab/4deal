@@ -78,7 +78,7 @@ class AuditCoverageTest extends TestCase
 
         $this->actingAsAdmin($super)->putJson("/api/v1/admin/admins/$invitedId/roles", ['roles' => []])->assertOk();
         $this->actingAsAdmin($super)->postJson("/api/v1/admin/admins/$invitedId/deactivate")->assertOk();
-        $this->actingAsAdmin($super)->deleteJson("/api/v1/admin/roles/$roleId")->assertNoContent();
+        $this->actingAsAdmin($super)->deleteJson("/api/v1/admin/roles/$roleId")->assertOk();
 
         $user = User::factory()->create(['mobile' => '+201012345678', 'status' => UserStatus::Active]);
         $this->actingAsAdmin($super)->postJson("/api/v1/admin/users/{$user->id}/suspend", ['reason' => 'مخالفة'])->assertOk();

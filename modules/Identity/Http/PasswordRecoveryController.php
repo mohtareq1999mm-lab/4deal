@@ -24,7 +24,7 @@ class PasswordRecoveryController extends Controller
     {
         $this->recovery->requestCode($request->validated('email'), $request->validated('captcha_token'), $request->ip());
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('recovery_code_sent');
     }
 
     /**
@@ -37,6 +37,6 @@ class PasswordRecoveryController extends Controller
     {
         $this->recovery->resetPassword($request->validated('email'), $request->validated('code'), $request->validated('password'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('password_reset');
     }
 }

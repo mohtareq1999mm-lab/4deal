@@ -88,7 +88,7 @@ class AccountDetailsTest extends TestCase
         $this->assertTrue(password_verify(self::PASSWORD, $user->refresh()->password));
 
         $this->asUser('PUT', '/api/v1/me/password', $access, ['current_password' => self::PASSWORD, 'password' => self::NEW_PASSWORD], $refresh)
-            ->assertNoContent();
+            ->assertOk();
 
         $this->assertTrue(password_verify(self::NEW_PASSWORD, $user->refresh()->password));
         $this->withCredentials()->withUnencryptedCookie('refresh', $otherRefresh)->postJson('/api/v1/auth/refresh')->assertStatus(401);
@@ -100,7 +100,7 @@ class AccountDetailsTest extends TestCase
         $user = $this->user();
         [$access, $refresh] = $this->signIn($user);
 
-        $this->asUser('PUT', '/api/v1/me/password', $access, ['current_password' => self::PASSWORD, 'password' => self::NEW_PASSWORD], $refresh)->assertNoContent();
+        $this->asUser('PUT', '/api/v1/me/password', $access, ['current_password' => self::PASSWORD, 'password' => self::NEW_PASSWORD], $refresh)->assertOk();
 
         Mail::assertQueued(PasswordChangedMail::class, fn ($mail) => $mail->hasTo('sara@example.com'));
     }
@@ -110,7 +110,7 @@ class AccountDetailsTest extends TestCase
         $user = $this->user();
         [$access] = $this->signIn($user);
 
-        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => ' New@Example.com '])->assertNoContent();
+        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => ' New@Example.com '])->assertOk();
 
         Mail::assertQueued(VerificationCodeMail::class, fn ($mail) => $mail->hasTo('new@example.com'));
         $this->assertSame('sara@example.com', $user->refresh()->email);
@@ -128,7 +128,7 @@ class AccountDetailsTest extends TestCase
 
         $this->asUser('POST', '/api/v1/me/email/confirm', $access, ['code' => '123456'])->assertStatus(422)->assertJsonPath('code', 'auth.code_invalid');
 
-        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'new@example.com'])->assertNoContent();
+        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'new@example.com'])->assertOk();
         $wrong = $this->emailedCode() === '000000' ? '111111' : '000000';
 
         $this->asUser('POST', '/api/v1/me/email/confirm', $access, ['code' => $wrong])->assertStatus(422)->assertJsonPath('code', 'auth.code_invalid');
@@ -138,7 +138,7 @@ class AccountDetailsTest extends TestCase
 
         $this->travel(2)->hours();
         [$access] = $this->signIn($user);
-        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'other@example.com'])->assertNoContent();
+        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'other@example.com'])->assertOk();
         $this->travel(11)->minutes();
         $this->asUser('POST', '/api/v1/me/email/confirm', $access, ['code' => $this->emailedCode()])->assertStatus(422)->assertJsonPath('code', 'auth.code_expired');
         $this->assertSame('sara@example.com', $user->refresh()->email);
@@ -161,7 +161,7 @@ class AccountDetailsTest extends TestCase
         $user = $this->user();
         [$access] = $this->signIn($user);
 
-        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'new@example.com'])->assertNoContent();
+        $this->asUser('POST', '/api/v1/me/email/request', $access, ['email' => 'new@example.com'])->assertOk();
         Mail::assertNotQueued(AccountNoticeMail::class);
 
         $this->asUser('POST', '/api/v1/me/email/confirm', $access, ['code' => $this->emailedCode()])->assertOk();

@@ -30,7 +30,7 @@ class MailLanguageTest extends TestCase
         $admin = Admin::factory()->create();
 
         // A user's code mail follows the saved language, even when the screen asks for Arabic.
-        $this->postJson('/api/v1/auth/resend-code', ['email' => $user->email, 'purpose' => 'registration'], ['Accept-Language' => 'ar'])->assertNoContent();
+        $this->postJson('/api/v1/auth/resend-code', ['email' => $user->email, 'purpose' => 'registration'], ['Accept-Language' => 'ar'])->assertOk();
         Mail::assertQueued(VerificationCodeMail::class, fn (VerificationCodeMail $mail) => $mail->locale === 'en' && $mail->hasTo($user->email));
 
         // An Admin's mail is Arabic only, even when the request asks for English.

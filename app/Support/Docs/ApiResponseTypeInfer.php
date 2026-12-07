@@ -32,7 +32,7 @@ class ApiResponseTypeInfer implements StaticMethodReturnTypeExtension
         return match ($event->name) {
             'success' => $this->envelope($event->getArg('data', 0, new NullType), $event->getArg('status', 3, new LiteralIntegerType(200))),
             'paginated' => $this->envelope(new ArrayType, new LiteralIntegerType(200), true),
-            'noContent' => new Generic(JsonResponse::class, [new NullType, new LiteralIntegerType(204), new ArrayType]),
+            'message' => $this->envelope(new NullType, new LiteralIntegerType(200)),
             default => null,
         };
     }

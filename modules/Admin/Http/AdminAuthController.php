@@ -87,7 +87,7 @@ class AdminAuthController extends Controller
             Auth::guard('admin')->logout();
         }
 
-        return ApiResponse::noContent()->withCookie($this->refreshCookie('', 0));
+        return ApiResponse::message('logged_out')->withCookie($this->refreshCookie('', 0));
     }
 
     /**

@@ -321,7 +321,7 @@ class AdminSignInTest extends TestCase
         [$access, $refresh] = $this->fullSignIn(Admin::factory()->create());
 
         $this->bearer($access)->withCredentials()->withUnencryptedCookie('admin_refresh', $refresh)
-            ->postJson('/api/v1/admin/auth/logout')->assertNoContent();
+            ->postJson('/api/v1/admin/auth/logout')->assertOk();
 
         $this->refresh($refresh)->assertUnauthorized();
     }
@@ -332,13 +332,13 @@ class AdminSignInTest extends TestCase
         [$old] = $this->fullSignIn($admin);
         $this->travel(5)->seconds();
 
-        $this->bearer($old)->postJson('/api/v1/admin/auth/logout', ['all_devices' => true])->assertNoContent();
+        $this->bearer($old)->postJson('/api/v1/admin/auth/logout', ['all_devices' => true])->assertOk();
 
         $this->bearer($old)->postJson('/api/v1/admin/auth/logout')->assertUnauthorized();
 
         $this->travel(61)->seconds();
         [$new] = $this->fullSignIn($admin);
-        $this->bearer($new)->postJson('/api/v1/admin/auth/logout', ['all_devices' => true])->assertNoContent();
+        $this->bearer($new)->postJson('/api/v1/admin/auth/logout', ['all_devices' => true])->assertOk();
     }
 
     public function test_t_c_e1_12_05_deactivated_admin_is_refused_within_1_minute(): void
