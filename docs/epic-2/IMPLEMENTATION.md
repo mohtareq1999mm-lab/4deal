@@ -60,7 +60,7 @@ Spec issue: #27. Tickets are its sub-issues with native blocked-by edges. Start 
 
 ## Stages
 
-### [ ] S0 Confirm the plan
+### [x] S0 Confirm the plan
 - The user confirms `PLAN.md`.
 - Then publish the GitHub spec issue and one ticket per stage S2 to S10 (label `ready-for-agent`, blocked-by edges in stage order), and comment on each FE and UI sub-task in ClickUp with a link to its spec's Frontend contract.
 - Done when: PLAN.md says "confirmed", issues exist, comments posted.
@@ -120,9 +120,48 @@ Spec issue: #27. Tickets are its sub-issues with native blocked-by edges. Start 
 - `LocationsSeeder` (27 governorates, sample areas) and `CatalogSeeder` (a sample tree with fields, images from a placeholder file) added to `DatabaseSeeder`.
 - Tests: TC-E2-07-01 to 08.
 
-### [ ] S10 Epic close
+### [x] S10 Epic close
 - Scramble: every new endpoint has a summary and `@errors`; `ApiDocumentationTest` passes.
 - `commendfile.md` lists the Catalog and Locations seeders, `storage:link`, the R2 switch.
 - Run all done checks, re-read every spec, mark manual cases, update `PROJECT_LOG.md` "Current state".
 - Hand over the cases marked "Epic 3" and "Epic 7" (PLAN.md D33): list them in the Epic 3 and Epic 7 plans when those are written, with the requirement to replace `NoCategoryUsage` and `LocationUsage`'s default.
 - Done when: all suites, PHPStan and Pint pass, and the user has reviewed the branch before merging into `dev`.
+
+## Hand-over
+
+Written at the close of Epic 2 (ticket #39). Case ids are in the seven specs; the stories that own them are in `tasks.md`.
+
+### Cases for later epics (PLAN.md D33)
+
+| Story | Cases to automate with real ads, search or expiry |
+|---|---|
+| E3-02 | TC-E2-01-30 pending ad in a category hidden after submission is approved and goes live |
+| E3-03 | TC-E2-01-31 resubmitting an expired ad in a hidden category is refused (the renewal path) |
+| E3-04 | TC-E2-01-31 owner edits and resubmits in a hidden category; TC-E2-04-11 after a move all ad images are kept and the owner reduces them at the next edit; TC-E2-06-08 and TC-E2-06-12 new required fields and the old values after a move are handled at the next edit; TC-E2-06-07 add, remove and rename a field while ads are live |
+| E3-05, E3-06 | TC-E2-01-31 owner pauses and resumes in a hidden category; TC-E2-01-32 the ad page shows the real name of a hidden category |
+| E3-07 | TC-E2-01-33 D5 and the move rules hold against real ads with the real `CategoryUsage`; TC-E2-06-12 |
+| E4-08 | TC-E2-01-29 a live ad in a hidden category expires on its normal date and then disappears |
+| E7-02 | TC-E2-01-27 live ads under a hidden category stay in search, in visible parent listings and by direct URL |
+| E7-03 | Filters by field options and ranges; TC-E2-07-10 filter ads by location (manual) |
+| E7-04 | TC-E2-01-27 and TC-E2-01-28 the hidden category's own public page returns 404 |
+| E7-07 | TC-E2-01-34 after `CategorySubtreeMoved` the ads of the subtree are reindexed with their new ancestor ids |
+
+### Requirements for Epic 3
+
+- Replace `Modules\Catalog\Support\NoCategoryUsage` with a real `CategoryUsage` and re-check every rule that uses it (D5, D7, D9) against real ads.
+- Extend `Modules\Identity\Support\UserLocationUsage` (do not rebind `LocationUsage`) so a location with an ad cannot be removed; also keep `LocationRules::assertArea` for the ad's own location.
+- Call `CategoryPostingRules::assertCanReceiveNewAd` for a new ad, an Admin move and a renewal, and `assertCanKeepAd` for edits of existing ads, each inside a transaction that locks the category row so a move cannot slip in between.
+- Validate values with `CategoryFieldValidator::rules`, `missingRequired` and `galleryRules`.
+
+### Requirements for Epic 7
+
+- Listen to `Modules\Catalog\Events\CategorySubtreeMoved` and reindex the ads of the moved subtree in a queued job.
+- Handle the hidden category page: the category's own public page answers 404 while its live ads stay searchable and reachable by direct link and in visible parent listings (E7-04).
+
+### Manual cases to run before release
+
+- TC-E2-01-15 home page and category lists show the category image.
+- TC-E2-02-07 each field type displays correctly on the ad page (Epic 3 frontend).
+- TC-E2-04-12 the cover shows on ad cards (Epic 7 frontend).
+- TC-E2-07-09 street, building and apartment added as short text fields.
+- TC-E2-07-10 filter ads by location (Epic 3).

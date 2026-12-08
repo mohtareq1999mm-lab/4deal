@@ -32,7 +32,7 @@ php artisan storage:link
 ## 2. Permissions & First Admin (Required on Deploy)
 
 ```bash
-# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard, and assign all of them to the super-admin role (run on every deploy)
+# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard (including categories.manage from Catalog and locations.manage from Locations), and assign all of them to the super-admin role (run on every deploy)
 php artisan permissions:sync
 
 # Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
@@ -47,7 +47,7 @@ php artisan catalog:ensure-gallery-fields
 ## 3. Seeders (Local Testing & Sample Data)
 
 ```bash
-# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit -> Locations)
+# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit -> Locations -> Catalog)
 php artisan db:seed
 
 # Seed only permissions and sample Arabic roles
@@ -67,6 +67,9 @@ php artisan db:seed --class="Modules\Audit\Database\Seeders\AuditSeeder"
 
 # Seed only the 27 Egyptian governorates with sample areas (safe to repeat)
 php artisan db:seed --class="Modules\Locations\Database\Seeders\LocationsSeeder"
+
+# Seed only the sample catalog: 3 main categories, subcategories (one branch has three levels), fields of several types with options, a tiny generated PNG per category on the `media` disk, and each main category's system Images field (safe to repeat; run storage:link to see the images)
+php artisan db:seed --class="Modules\Catalog\Database\Seeders\CatalogSeeder"
 ```
 
 ---

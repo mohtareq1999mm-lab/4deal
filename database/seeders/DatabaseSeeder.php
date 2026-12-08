@@ -7,6 +7,7 @@ use Illuminate\Database\Seeder;
 use Modules\Admin\Database\Seeders\AdminSeeder;
 use Modules\Audit\Database\Seeders\AuditSeeder;
 use Modules\Authorization\Database\Seeders\AuthorizationSeeder;
+use Modules\Catalog\Database\Seeders\CatalogSeeder;
 use Modules\Identity\Database\Seeders\IdentitySeeder;
 use Modules\Locations\Database\Seeders\LocationsSeeder;
 use Modules\Settings\Database\Seeders\SettingsSeeder;
@@ -27,6 +28,7 @@ class DatabaseSeeder extends Seeder
             IdentitySeeder::class,
             AuditSeeder::class,
             LocationsSeeder::class,
+            CatalogSeeder::class,
         ]);
     }
 }
