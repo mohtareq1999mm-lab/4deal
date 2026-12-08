@@ -13,6 +13,9 @@ class CategoryImageRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['image' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048']];
+        return [
+            /** Image file (multipart). JPG, PNG or WebP by file content, up to 2 MB. */
+            'image' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
+        ];
     }
 }

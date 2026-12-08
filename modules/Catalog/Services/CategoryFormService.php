@@ -30,6 +30,8 @@ class CategoryFormService
 
         foreach ($path as $node) {
             foreach ($own[$node['id']] ?? [] as $field) {
+                $field['settings'] = $field['settings'] ?: (object) [];
+
                 if ($node['id'] === $category->id) {
                     $fields[] = $field;
                 } elseif (! $field['is_system']) {

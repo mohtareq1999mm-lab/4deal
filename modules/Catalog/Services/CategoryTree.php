@@ -98,7 +98,10 @@ class CategoryTree
             $byCategory = [];
 
             foreach ($this->fields->all() as $field) {
-                $byCategory[$field->category_id][] = (new CategoryFieldResource($field))->resolve();
+                $resolved = (new CategoryFieldResource($field))->resolve();
+                // The resource gives an empty object for no settings; an object does not survive the cache (it comes back as an incomplete class).
+                $resolved['settings'] = (array) $resolved['settings'];
+                $byCategory[$field->category_id][] = $resolved;
             }
 
             return $byCategory;

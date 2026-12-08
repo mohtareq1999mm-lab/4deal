@@ -231,6 +231,22 @@ class CategoryFormTest extends TestCase
         $this->assertInstanceOf(InvalidArgumentException::class, $reported[0]);
     }
 
+    public function test_a_field_without_settings_reads_the_same_from_a_warm_cache(): void
+    {
+        $category = Category::factory()->create();
+        $this->field($category, 'اللون', 0, 'single_choice');
+        $admin = $this->manager();
+
+        $cold = $admin->getJson("/api/v1/admin/categories/{$category->id}/fields")->assertOk();
+        $warm = $admin->getJson("/api/v1/admin/categories/{$category->id}/fields")->assertOk();
+        $form = $this->getJson("/api/v1/categories/{$category->id}/form")->assertOk();
+
+        $this->assertSame($cold->json('data'), $warm->json('data'));
+        $this->assertSame([], $warm->json('data.0.settings'));
+        $this->assertStringContainsString('"settings":{}', $warm->getContent());
+        $this->assertArrayNotHasKey('settings', $form->json('data.fields.0'));
+    }
+
     public function test_the_text_zero_is_kept_and_not_replaced_by_the_arabic_fallback(): void
     {
         $category = Category::factory()->create();

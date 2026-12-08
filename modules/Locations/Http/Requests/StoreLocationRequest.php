@@ -9,6 +9,13 @@ class StoreLocationRequest extends RenameLocationRequest
      */
     public function rules(): array
     {
-        return parent::rules() + ['parent_id' => ['nullable', 'integer', 'exists:locations,id']];
+        return parent::rules() + [
+            /**
+             * Id of the governorate this area belongs to. Null or missing makes a governorate.
+             *
+             * @example 5
+             */
+            'parent_id' => ['nullable', 'integer', 'exists:locations,id'],
+        ];
     }
 }

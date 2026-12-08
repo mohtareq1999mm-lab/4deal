@@ -12,6 +12,11 @@ class ChangeAreaRequest extends FormRequest
     public function rules(): array
     {
         return [
+            /**
+             * Id of a visible area from the public locations list, or null to clear the area. Must be present.
+             *
+             * @example 28
+             */
             'area_id' => ['present', 'nullable', 'integer', 'min:1'],
         ];
     }
