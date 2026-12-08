@@ -31,7 +31,9 @@ class DocsServiceProvider extends ServiceProvider
         Scramble::registerExtension(ApiResponseTypeInfer::class);
         Scramble::resolveTagsUsing(fn (RouteInfo $routeInfo) => [$this->moduleOf($routeInfo->className())]);
 
+        // Scramble only builds the spec (/docs/api.json). The page at /docs/api is Scalar (config/scalar.php).
         Scramble::configure()
+            ->expose(document: '/docs/api.json')
             ->withOperationTransformers($this->transformOperation(...))
             ->withDocumentTransformers($this->transformDocument(...));
     }
@@ -96,6 +98,11 @@ class DocsServiceProvider extends ServiceProvider
 
         foreach ($openApi->paths as $path) {
             foreach ($path->operations as $operation) {
+                // A body with required fields is itself required (Scramble leaves it false when the fields come from #[BodyParameter]).
+                if ($operation->requestBodyObject !== null && str_contains(json_encode($operation->requestBodyObject) ?: '', '"required":["')) {
+                    $operation->requestBodyObject->required();
+                }
+
                 $this->documentErrors($operation, $errorEnvelope);
             }
         }
@@ -191,7 +198,7 @@ Every endpoint lives under `/api/v1` and is grouped by module.
 { "success": true, "data": {}, "meta": {}, "message": "optional", "request_id": "uuid" }
 ```
 
-Lists add `meta.page`, `meta.per_page`, `meta.total`, `meta.last_page`. Empty answers are `204` with no body.
+Lists add `meta.page`, `meta.per_page`, `meta.total`, `meta.last_page`. Answers with nothing to return are `200` with `data: null` and a translated `message` (language from the `Accept-Language` header).
 
 **Error envelope**
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Identity;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -68,17 +69,17 @@ class PasswordRecoveryTest extends TestCase
     public function test_t_c_e1_03_12_recovery_wrong_expired_reused_codes(): void
     {
         $user = $this->user();
-        $this->forgot($user->email)->assertNoContent();
+        $this->forgot($user->email)->assertOk();
         $code = $this->sentCode();
 
         $this->reset($user->email, $this->wrongCode($code))->assertStatus(422)->assertJsonPath('code', 'auth.code_invalid');
 
-        $this->reset($user->email, $code)->assertNoContent();
+        $this->reset($user->email, $code)->assertOk();
         $this->reset($user->email, $code, 'Mn5%ty93vBc')->assertStatus(422)->assertJsonPath('code', 'auth.code_invalid');
 
         $this->forgot($user->email)->assertStatus(429);
         $this->travel(2)->minutes();
-        $this->forgot($user->email)->assertNoContent();
+        $this->forgot($user->email)->assertOk();
         $this->travel(11)->minutes();
         $this->reset($user->email, $this->sentCode())->assertStatus(422)->assertJsonPath('code', 'auth.code_expired');
     }
@@ -91,7 +92,7 @@ class PasswordRecoveryTest extends TestCase
         $unknown = $this->forgot('nobody@example.com');
 
         $this->assertSame($known->status(), $unknown->status());
-        $this->assertSame($known->getContent(), $unknown->getContent());
+        $this->assertSame(Arr::except($known->json(), 'request_id'), Arr::except($unknown->json(), 'request_id'));
         Mail::assertQueuedCount(1);
 
         $this->forgot('nobody@example.com')->assertStatus(429);
@@ -104,8 +105,8 @@ class PasswordRecoveryTest extends TestCase
         $pending = $this->user(['status' => UserStatus::Pending, 'email' => 'p@example.com', 'mobile' => '+201012345679']);
         $suspended = $this->user(['status' => UserStatus::Suspended, 'email' => 's@example.com', 'mobile' => '+201012345680']);
 
-        $this->forgot($pending->email)->assertNoContent();
-        $this->forgot($suspended->email)->assertNoContent();
+        $this->forgot($pending->email)->assertOk();
+        $this->forgot($suspended->email)->assertOk();
 
         Mail::assertNothingQueued();
     }
@@ -121,14 +122,14 @@ class PasswordRecoveryTest extends TestCase
         $this->assertSame(0, OneTimePassword::count());
 
         $this->captchaPasses = true;
-        $this->forgot($user->email)->assertNoContent();
+        $this->forgot($user->email)->assertOk();
         $code = $this->sentCode();
 
         $this->reset($user->email, $this->wrongCode($code))->assertStatus(422);
         $this->assertTrue(password_verify(self::OLD_PASSWORD, $user->fresh()->password));
 
         $this->reset($user->email, $code, 'short')->assertStatus(422)->assertJsonValidationErrors('password');
-        $this->reset($user->email, $code)->assertNoContent();
+        $this->reset($user->email, $code)->assertOk();
         $this->assertTrue(password_verify(self::NEW_PASSWORD, $user->fresh()->password));
     }
 
@@ -138,8 +139,8 @@ class PasswordRecoveryTest extends TestCase
         $access = $this->postJson('/api/v1/auth/login', ['login' => $user->email, 'password' => self::OLD_PASSWORD])->assertOk()->json('data.access_token');
         $this->travel(2)->seconds();
 
-        $this->forgot($user->email)->assertNoContent();
-        $this->reset($user->email, $this->sentCode())->assertNoContent();
+        $this->forgot($user->email)->assertOk();
+        $this->reset($user->email, $this->sentCode())->assertOk();
 
         $this->assertSame(0, RefreshToken::whereNull('revoked_at')->count());
         $this->assertNotNull($user->fresh()->tokens_valid_after);
@@ -157,8 +158,8 @@ class PasswordRecoveryTest extends TestCase
         $user = $this->user(['password' => null]);
         $this->postJson('/api/v1/auth/login', ['login' => $user->email, 'password' => 'whatever'])->assertJsonPath('code', 'auth.google_only_account');
 
-        $this->forgot($user->email)->assertNoContent();
-        $this->reset($user->email, $this->sentCode())->assertNoContent();
+        $this->forgot($user->email)->assertOk();
+        $this->reset($user->email, $this->sentCode())->assertOk();
 
         $this->postJson('/api/v1/auth/login', ['login' => $user->email, 'password' => self::NEW_PASSWORD])->assertOk();
     }

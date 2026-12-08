@@ -188,7 +188,7 @@ class RegistrationTest extends TestCase
         $old = $this->emailedCode();
 
         $this->travel(61)->seconds();
-        $this->resend()->assertNoContent();
+        $this->resend()->assertOk();
         $new = $this->emailedCode();
 
         $this->assertNotSame($old, $new);
@@ -204,9 +204,9 @@ class RegistrationTest extends TestCase
             ->assertJsonPath('meta.retry_after', fn ($seconds) => $seconds > 0 && $seconds <= 60);
 
         $this->travel(61)->seconds();
-        $this->resend()->assertNoContent();
+        $this->resend()->assertOk();
         $this->travel(61)->seconds();
-        $this->resend()->assertNoContent();
+        $this->resend()->assertOk();
         $this->travel(61)->seconds();
         $this->resend()->assertStatus(429);
         Mail::assertQueuedCount(3);

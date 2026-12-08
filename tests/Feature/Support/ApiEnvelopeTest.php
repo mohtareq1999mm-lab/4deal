@@ -22,7 +22,7 @@ class ApiEnvelopeTest extends TestCase
 
         Route::middleware('api')->prefix('api/v1')->group(function (): void {
             Route::get('t/ok', fn () => ApiResponse::success(['a' => 1], message: 'done'));
-            Route::get('t/empty', fn () => ApiResponse::noContent());
+            Route::get('t/empty', fn () => ApiResponse::message('logged_out'));
             Route::get('t/page', function (Request $request) {
                 $perPage = ApiResponse::perPage($request);
 
@@ -102,9 +102,10 @@ class ApiEnvelopeTest extends TestCase
             ->assertJsonStructure(['request_id']);
     }
 
-    public function test_empty_response_is_204_with_request_id_header(): void
+    public function test_message_response_is_200_with_translated_message(): void
     {
-        $this->getJson('/api/v1/t/empty')->assertNoContent()->assertHeader('X-Request-Id');
+        $this->getJson('/api/v1/t/empty', ['Accept-Language' => 'ar'])->assertOk()->assertJsonPath('data', null)->assertJsonPath('message', 'تم تسجيل الخروج.')->assertHeader('X-Request-Id');
+        $this->getJson('/api/v1/t/empty', ['Accept-Language' => 'en'])->assertOk()->assertJsonPath('message', 'Signed out.');
     }
 
     public function test_pagination_meta_and_per_page_capped_at_100(): void

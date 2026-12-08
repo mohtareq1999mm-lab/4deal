@@ -59,7 +59,7 @@ class AuthController extends Controller
     /**
      * Resend the registration code
      *
-     * Emails a new code to a pending account (at most one per 60 seconds and 3 per hour). Answers 204 whether or not the email is pending.
+     * Emails a new code to a pending account (at most one per 60 seconds and 3 per hour). Answers 200 whether or not the email is pending.
      *
      * @errors auth.too_many_attempts
      */
@@ -67,7 +67,7 @@ class AuthController extends Controller
     {
         $this->registration->resendCode($request->validated('email'), $request->ip());
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('code_sent');
     }
 
     /**
@@ -127,7 +127,7 @@ class AuthController extends Controller
             Auth::guard('api')->logout();
         }
 
-        return ApiResponse::noContent()->withCookie($this->refreshCookie('', 1));
+        return ApiResponse::message('logged_out')->withCookie($this->refreshCookie('', 1));
     }
 
     private function tokenResponse(TokenPair $pair): JsonResponse

@@ -32,7 +32,7 @@ class AccountController extends Controller
 
         $this->account->changePassword($this->user($request), $request->validated('current_password'), $request->validated('password'), is_string($token) ? $token : null);
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('password_changed');
     }
 
     /**
@@ -45,7 +45,7 @@ class AccountController extends Controller
     {
         $this->account->requestEmailChange($this->user($request), $request->validated('email'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('email_change_requested');
     }
 
     /**

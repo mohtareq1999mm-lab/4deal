@@ -114,6 +114,16 @@ class ApiDocumentationTest extends TestCase
 
     public function test_docs_ui_page_opens_outside_production(): void
     {
-        $this->get('/docs/api')->assertOk();
+        $page = $this->get('/docs/api')->assertOk()->assertSee('Scalar.createApiReference', false);
+
+        $this->assertStringContainsString('/docs/api.json', str_replace('\/', '/', $page->getContent()));
+    }
+
+    public function test_docs_page_and_spec_need_an_admin_with_docs_view_in_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->get('/docs/api')->assertStatus(401)->assertJsonPath('code', 'auth.unauthenticated');
+        $this->getJson('/docs/api.json')->assertStatus(401);
     }
 }

@@ -19,7 +19,7 @@ This file tells an agent how to build Epic 1 from start to finish. `PLAN.md` exp
 - **Layering (ADR 0001, ticket #22):** Controller (thin: FormRequest, one Service call, Resource or `ApiResponse`) -> `Services/` (rules, transactions, audit, mail; a Service may open `DB::transaction` but runs no query) -> `Repositories/` (interface plus Eloquent class, bound in the module provider; the only code that queries) -> Model. No `Model::where`, `->save()` or `DB::` in a controller; no `Model::where` or `->save()` in a Service (`DB::transaction` is allowed there). `Actions/` stay only for single-purpose operations and also use Repositories. `tests/System/ControllerLayeringTest.php` enforces it for controllers and Services.
 - **Docs before code:** run the Boost `search-docs` tool before you use any package or Laravel API.
 - **HTTP:** use a FormRequest for input and an API Resource for output.
-  - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. No body: HTTP 204.
+  - Success: `{success, data, meta?, message?, request_id}`. Pagination uses `page` and `per_page` (maximum 100) in `meta`. Nothing to return: HTTP 200, `data: null`, translated `message` (`ApiResponse::message`).
   - Errors: `{success: false, code, message, errors, meta?, request_id}`, with `code` from the `ErrorCode` enum. `meta` holds extra data such as `retry_after` in seconds.
   - Messages come from `lang/ar` and `lang/en`.
   - Dates go out as UTC ISO 8601 (`2026-12-03T09:57:00Z`). Date filters take Cairo calendar dates.
@@ -123,7 +123,7 @@ php artisan jwt:secret --no-interaction
   - Queued jobs carry the request id.
 - **Language (D7):** `Support/Http/Middleware/SetLocale.php` reads `Accept-Language`: `ar` or `en`, anything else becomes `ar`. Mail and jobs with no request use the user's saved language.
 - **API envelope (D8, D9, D10):**
-  - `Support/Api/ApiResponse.php` builds success responses, with pagination `meta` and 204 for empty bodies.
+  - `Support/Api/ApiResponse.php` builds success responses, with pagination `meta` and `message()` (200, translated message) for answers with no data.
   - `Support/Api/ErrorCode.php` is the enum of stable codes, each with its HTTP status and translation key.
   - `Support/Api/ApiException.php` carries a code, errors and optional `meta`.
   - Error rendering goes in `bootstrap/app.php` `withExceptions`, for every API error: validation, 401, 403, 404, 405, 429 (with `meta.retry_after`), 500 and ApiException.
