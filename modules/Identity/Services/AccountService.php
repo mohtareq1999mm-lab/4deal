@@ -14,6 +14,7 @@ use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\RefreshTokenRepository;
 use Modules\Identity\Repositories\UserRepository;
+use Modules\Locations\Services\LocationRules;
 
 /**
  * A signed-in user changes password, email, mobile number and language.
@@ -24,6 +25,7 @@ class AccountService
         private UserRepository $users,
         private RefreshTokenRepository $refreshTokens,
         private OneTimeCodeService $oneTimeCodes,
+        private LocationRules $locationRules,
     ) {}
 
     /**
@@ -98,6 +100,19 @@ class AccountService
     public function changeLanguage(User $user, string $locale): User
     {
         return $this->users->update($user, ['locale' => $locale]);
+    }
+
+    /**
+     * Sets or clears (null) the account's area. A new area must be a visible area; keeping the current one
+     * is always allowed, even after an Admin hid it.
+     */
+    public function changeArea(User $user, ?int $areaId): User
+    {
+        if ($areaId !== null && $areaId !== $user->area_id) {
+            $this->locationRules->assertArea($areaId);
+        }
+
+        return $this->users->update($user, ['area_id' => $areaId]);
     }
 
     private function assertEmailFree(string $email): void

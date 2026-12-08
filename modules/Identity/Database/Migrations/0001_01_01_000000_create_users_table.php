@@ -13,12 +13,20 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->nullable();
             $table->string('email')->unique();
+            $table->string('mobile', 13)->nullable()->unique();
+            $table->string('google_sub', 64)->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable();
+            $table->string('status', 20)->default('active')->index();
+            $table->string('locale', 2)->default('ar');
+            $table->foreignId('area_id')->nullable()->constrained('locations')->restrictOnDelete();
             $table->rememberToken();
             $table->timestamps();
+            $table->timestamp('activated_at')->nullable();
+            $table->timestamp('tokens_valid_after')->nullable();
+            $table->timestamp('pending_expires_at')->nullable()->index();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

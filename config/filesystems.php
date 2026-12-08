@@ -1,5 +1,39 @@
 <?php
 
+// MEDIA_USE_R2 picks where code's two named disks live: R2 buckets (true) or this server's disks (false). See ADR 0012.
+$mediaUseR2 = (bool) env('MEDIA_USE_R2', false);
+
+$r2 = [
+    'driver' => 's3',
+    'key' => env('R2_ACCESS_KEY_ID'),
+    'secret' => env('R2_SECRET_ACCESS_KEY'),
+    'region' => 'auto',
+    'endpoint' => env('R2_ENDPOINT'),
+    'use_path_style_endpoint' => true,
+    'throw' => false,
+    'report' => false,
+];
+
+$r2Public = $r2 + ['bucket' => env('R2_BUCKET'), 'url' => env('R2_PUBLIC_URL')];
+$r2Private = $r2 + ['bucket' => env('R2_PRIVATE_BUCKET'), 'visibility' => 'private'];
+
+$localDisk = [
+    'driver' => 'local',
+    'root' => storage_path('app/private'),
+    'serve' => true,
+    'throw' => false,
+    'report' => false,
+];
+
+$publicDisk = [
+    'driver' => 'local',
+    'root' => storage_path('app/public'),
+    'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+    'visibility' => 'public',
+    'throw' => false,
+    'report' => false,
+];
+
 return [
 
     /*
@@ -30,22 +64,17 @@ return [
 
     'disks' => [
 
-        'local' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private'),
-            'serve' => true,
-            'throw' => false,
-            'report' => false,
-        ],
+        'local' => $localDisk,
 
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
-            'visibility' => 'public',
-            'throw' => false,
-            'report' => false,
-        ],
+        'public' => $publicDisk,
+
+        'r2' => $r2Public,
+
+        'r2_private' => $r2Private,
+
+        'media' => $mediaUseR2 ? $r2Public : $publicDisk,
+
+        'private' => $mediaUseR2 ? $r2Private : array_merge($localDisk, ['serve' => false]),
 
         's3' => [
             'driver' => 's3',

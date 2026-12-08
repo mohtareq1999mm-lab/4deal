@@ -56,6 +56,21 @@ return [
         'last_super_admin' => 'The last Super Admin cannot be removed or demoted.',
         'role_locked' => 'This role is protected and cannot be changed or deleted.',
     ],
+    'locations' => [
+        'invalid_parent' => 'The parent of an area must be a governorate.',
+        'in_use' => 'This location cannot be removed because it is in use or has areas.',
+        'must_be_area' => 'The area must be a visible area, not a governorate.',
+    ],
+    'catalog' => [
+        'max_depth_exceeded' => 'The category tree cannot go deeper than the allowed number of levels.',
+        'category_has_ads' => 'This category holds ads, so it cannot get subcategories or be removed. Move its ads first.',
+        'category_has_children' => 'This category has subcategories, so it cannot be removed. Remove or move them first.',
+        'invalid_parent' => 'A category cannot be moved under itself or under one of its own subcategories.',
+        'field_not_filterable' => 'This field type cannot be used for filtering. Only number, choice and yes-or-no fields can be filterable.',
+        'label_taken' => 'A visible field with the same Arabic label already exists in this category, in a category above it or in one below it. Change the label first.',
+        'system_field' => 'This is a system field and cannot be hidden.',
+        'category_not_postable' => 'Ads cannot be posted in this category. Choose a visible subcategory with no subcategories of its own.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

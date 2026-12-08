@@ -21,6 +21,7 @@ use Spatie\OneTimePasswords\Models\Concerns\HasOneTimePasswords;
  * @property string|null $mobile
  * @property string|null $google_sub
  * @property string $locale
+ * @property int|null $area_id
  * @property Carbon|null $activated_at
  * @property Carbon|null $pending_expires_at
  * @property Carbon|null $tokens_valid_after

@@ -38,7 +38,7 @@ class SettingsSeeder extends Seeder
         }
 
         $defaults = [
-            'support_email' => 'support@4deal.eg',
+            'support_email' => 'support@4deal.test',
             'support_whatsapp' => '+201001234567',
             'payment_methods' => [
                 ['name' => 'فودافون كاش', 'details' => '01001234567', 'enabled' => true],

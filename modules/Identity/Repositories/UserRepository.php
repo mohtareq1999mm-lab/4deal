@@ -35,6 +35,8 @@ interface UserRepository
 
     public function adminExistsWithEmail(string $email): bool;
 
+    public function hasAreaId(int $locationId): bool;
+
     public function emailTaken(string $email): bool;
 
     public function mobileTaken(string $mobile, ?int $exceptUserId = null): bool;

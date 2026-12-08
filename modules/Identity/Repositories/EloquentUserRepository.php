@@ -72,6 +72,11 @@ class EloquentUserRepository implements UserRepository
         return $user;
     }
 
+    public function hasAreaId(int $locationId): bool
+    {
+        return User::where('area_id', $locationId)->exists();
+    }
+
     public function emailTaken(string $email): bool
     {
         return User::where('email', $email)->exists();

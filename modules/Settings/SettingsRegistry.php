@@ -18,6 +18,7 @@ class SettingsRegistry
             new SettingDefinition('top_of_category_hours', 'int', 24, $update, 'placements that start after the change', 1, 720, true),
             new SettingDefinition('default_max_images_per_ad', 'int', 10, $update, 'next time an ad is added or edited', 1, 30, true),
             new SettingDefinition('max_image_size_mb', 'int', 5, $update, 'next time an ad is added or edited', 1, 20, true),
+            new SettingDefinition('default_max_videos_per_ad', 'int', 1, $update, 'next time an ad is added or edited', 1, 10, true),
             new SettingDefinition('max_video_size_mb', 'int', 50, $update, 'next time an ad is added or edited', 5, 200, true),
             new SettingDefinition('invoice_signature', 'image', null, $update, 'invoices issued after the change'),
             new SettingDefinition('payment_methods', 'array', [], 'settings.update_payment_methods', 'immediately'),

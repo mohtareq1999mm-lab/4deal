@@ -4,8 +4,10 @@ namespace Modules\Identity\Http;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Identity\Http\Requests\ChangeAreaRequest;
 use Modules\Identity\Http\Requests\ChangeLanguageRequest;
 use Modules\Identity\Http\Requests\ChangeMobileRequest;
 use Modules\Identity\Http\Requests\ChangePasswordRequest;
@@ -14,6 +16,7 @@ use Modules\Identity\Http\Requests\RequestEmailChangeRequest;
 use Modules\Identity\Http\Resources\AccountResource;
 use Modules\Identity\Models\User;
 use Modules\Identity\Services\AccountService;
+use Modules\Locations\Support\LocationDocExamples;
 
 class AccountController extends Controller
 {
@@ -78,6 +81,29 @@ class AccountController extends Controller
     public function changeLanguage(ChangeLanguageRequest $request): JsonResponse
     {
         return ApiResponse::success(new AccountResource($this->account->changeLanguage($this->user($request), $request->validated('locale'))));
+    }
+
+    /**
+     * Set or clear my area
+     *
+     * Send `area_id` (the `id` of a visible area from `GET /locations`, not a governorate) or `null` to clear it. The field must be present. An area the Admin hid later stays on the account, and sending it again is accepted; a hidden area, a governorate or an unknown id cannot be newly chosen. The response is the account with `area` (`id`, `name` and its `governorate`, in the request language, Arabic when missing) or `null`.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 422 `validation.failed`: `area_id` missing, not an integer, or below 1.
+     * - 422 `locations.must_be_area`: `area_id` is a governorate, hidden, under a hidden governorate, or does not exist (`errors.area_id`).
+     * - 401 `auth.unauthenticated`: no valid user token.
+     *
+     * **Tests:** TC-E2-07-05, TC-E2-07-06.
+     *
+     * @errors validation.failed locations.must_be_area
+     */
+    #[Response(200, 'The account with its `area`.', examples: [LocationDocExamples::ACCOUNT_OK])]
+    public function changeArea(ChangeAreaRequest $request): JsonResponse
+    {
+        return ApiResponse::success(new AccountResource($this->account->changeArea($this->user($request), $request->validated('area_id'))));
     }
 
     private function user(Request $request): User
