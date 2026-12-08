@@ -114,7 +114,7 @@ Spec issue: #27. Tickets are its sub-issues with native blocked-by edges. Start 
 - Each `FieldType::valueRules()`, `CategoryFieldValidator::rules()`, `missingRequired()` and `galleryRules()` (built in ticket #37).
 - Tests with fake value arrays: TC-E2-02-05, TC-E2-06-02 to 06, 09 to 11.
 
-### [ ] S9 Locations (E2-07)
+### [x] S9 Locations (E2-07)
 - Module `Locations` (provider, routes, permission `locations.manage`, lang), migration `locations`, model, factory, repository, `LocationTree`, `LocationService`, `LocationUsage` + default, `LocationRules::assertArea`.
 - Identity: migration `users.area_id` (FK restrict), `PUT /api/v1/me/area`, `area` in `AccountResource`.
 - `LocationsSeeder` (27 governorates, sample areas) and `CatalogSeeder` (a sample tree with fields, images from a placeholder file) added to `DatabaseSeeder`.

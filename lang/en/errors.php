@@ -59,6 +59,7 @@ return [
     'locations' => [
         'invalid_parent' => 'The parent of an area must be a governorate.',
         'in_use' => 'This location cannot be removed because it is in use or has areas.',
+        'must_be_area' => 'The area must be a visible area, not a governorate.',
     ],
     'catalog' => [
         'max_depth_exceeded' => 'The category tree cannot go deeper than the allowed number of levels.',

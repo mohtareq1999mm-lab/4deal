@@ -48,6 +48,7 @@ enum ErrorCode: string
     case RoleLocked = 'authz.role_locked';
     case LocationsInvalidParent = 'locations.invalid_parent';
     case LocationsInUse = 'locations.in_use';
+    case LocationsMustBeArea = 'locations.must_be_area';
     case CatalogCategoryHasAds = 'catalog.category_has_ads';
     case CatalogMaxDepthExceeded = 'catalog.max_depth_exceeded';
     case CatalogCategoryHasChildren = 'catalog.category_has_children';
@@ -62,7 +63,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
-            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
+            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,

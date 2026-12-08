@@ -15,6 +15,8 @@ use Modules\Identity\Repositories\EloquentUserRepository;
 use Modules\Identity\Repositories\OneTimePasswordRepository;
 use Modules\Identity\Repositories\RefreshTokenRepository;
 use Modules\Identity\Repositories\UserRepository;
+use Modules\Identity\Support\UserLocationUsage;
+use Modules\Locations\Contracts\LocationUsage;
 
 class IdentityServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,9 @@ class IdentityServiceProvider extends ServiceProvider
         foreach (['auth-refresh' => 30, 'auth-google' => 20, 'password-reset' => 10] as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)->by($request->ip()));
         }
+
+        // Replaces the default bound by the Locations module, which registers after this one.
+        $this->app->bind(LocationUsage::class, UserLocationUsage::class);
 
         Route::aliasMiddleware('account.active', EnsureAccountActive::class);
         Route::aliasMiddleware('auth.signout', AuthenticateForSignOut::class);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Identity\Http\Requests\ChangeAreaRequest;
 use Modules\Identity\Http\Requests\ChangeLanguageRequest;
 use Modules\Identity\Http\Requests\ChangeMobileRequest;
 use Modules\Identity\Http\Requests\ChangePasswordRequest;
@@ -78,6 +79,19 @@ class AccountController extends Controller
     public function changeLanguage(ChangeLanguageRequest $request): JsonResponse
     {
         return ApiResponse::success(new AccountResource($this->account->changeLanguage($this->user($request), $request->validated('locale'))));
+    }
+
+    /**
+     * Set or clear my area
+     *
+     * Send `area_id` (a visible area, not a governorate) or `null` to clear it. The field must be present.
+     * An area the Admin hid later stays on the account, and sending it again is accepted; a hidden area cannot be newly chosen.
+     * The response shows `area` with its governorate in the request language, or `null`.
+     * Errors: `locations.must_be_area`.
+     */
+    public function changeArea(ChangeAreaRequest $request): JsonResponse
+    {
+        return ApiResponse::success(new AccountResource($this->account->changeArea($this->user($request), $request->validated('area_id'))));
     }
 
     private function user(Request $request): User

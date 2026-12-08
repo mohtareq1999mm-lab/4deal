@@ -4,6 +4,7 @@ namespace Modules\Locations\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
@@ -100,14 +101,23 @@ class LocationService
      */
     public function remove(Admin $actor, Location $location): void
     {
-        DB::transaction(function () use ($actor, $location): void {
-            if ($this->locations->hasChildren($location) || $this->usage->isUsed($location)) {
-                throw new ApiException(ErrorCode::LocationsInUse);
+        try {
+            DB::transaction(function () use ($actor, $location): void {
+                if ($this->locations->hasChildren($location) || $this->usage->isUsed($location)) {
+                    throw new ApiException(ErrorCode::LocationsInUse);
+                }
+
+                $this->audit->log('location.removed', $location, ['name' => $location->getTranslations('name'), 'parent' => $location->parent_id], actor: $actor);
+                $this->locations->delete($location);
+            });
+        } catch (QueryException $exception) {
+            // A user chose this area between the check and the delete: the foreign key refuses the delete.
+            if ((string) $exception->getCode() !== '23000') {
+                throw $exception;
             }
 
-            $this->audit->log('location.removed', $location, ['name' => $location->getTranslations('name'), 'parent' => $location->parent_id], actor: $actor);
-            $this->locations->delete($location);
-        });
+            throw new ApiException(ErrorCode::LocationsInUse);
+        }
 
         $this->tree->forget();
     }

@@ -5,6 +5,8 @@ namespace Tests\Feature\Locations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Models\AuditEntry;
+use Modules\Identity\Models\User;
+use Modules\Identity\Support\UserLocationUsage;
 use Modules\Locations\Contracts\LocationUsage;
 use Modules\Locations\Models\Location;
 use Modules\Locations\Services\LocationTree;
@@ -125,15 +127,7 @@ class LocationsEndpointTest extends TestCase
         $governorate = $this->governorate();
         $usedArea = $this->area($governorate);
         $freeArea = $this->area($governorate, 'المعادي', 'Maadi', 1);
-        $this->app->bind(LocationUsage::class, fn () => new class($usedArea->id) implements LocationUsage
-        {
-            public function __construct(private int $usedId) {}
-
-            public function isUsed(Location $location): bool
-            {
-                return $location->id === $this->usedId;
-            }
-        });
+        User::factory()->create(['area_id' => $usedArea->id]);
         $admin = $this->manager();
 
         $admin->deleteJson("/api/v1/admin/locations/{$governorate->id}")->assertConflict()->assertJsonPath('code', 'locations.in_use');
@@ -142,6 +136,28 @@ class LocationsEndpointTest extends TestCase
 
         $admin->deleteJson("/api/v1/admin/locations/{$freeArea->id}")->assertNoContent();
         $this->assertDatabaseMissing('locations', ['id' => $freeArea->id]);
+    }
+
+    public function test_a_user_choosing_the_area_during_removal_still_gets_in_use(): void
+    {
+        $area = $this->area($this->governorate());
+        User::factory()->create(['area_id' => $area->id]);
+        $this->app->bind(LocationUsage::class, fn () => new class implements LocationUsage
+        {
+            public function isUsed(Location $location): bool
+            {
+                return false;
+            }
+        });
+
+        $this->manager()->deleteJson("/api/v1/admin/locations/{$area->id}")->assertConflict()->assertJsonPath('code', 'locations.in_use');
+        $this->assertDatabaseHas('locations', ['id' => $area->id]);
+    }
+
+    public function test_the_location_usage_binding_is_the_user_check(): void
+    {
+        // Epic 3 must extend UserLocationUsage with the ad check, not rebind the contract.
+        $this->assertInstanceOf(UserLocationUsage::class, app(LocationUsage::class));
     }
 
     public function test_t_c_e2_07_04_hidden_locations_leave_the_public_tree(): void
