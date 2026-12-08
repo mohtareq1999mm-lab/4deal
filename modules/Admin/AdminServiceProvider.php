@@ -28,6 +28,7 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadTranslationsFrom(__DIR__.'/lang', 'admin');
+        $this->loadViewsFrom(__DIR__.'/Views', 'admin');
         $this->commands([CreateFirstAdminCommand::class]);
 
         foreach (['admin-refresh' => 30, 'admin-invitation' => 10] as $name => $perMinute) {
