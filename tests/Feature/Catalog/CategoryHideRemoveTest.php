@@ -139,7 +139,7 @@ class CategoryHideRemoveTest extends TestCase
         app(CategoryTree::class)->all();
         $admin = $this->manager();
 
-        $admin->deleteJson("/api/v1/admin/categories/{$category->id}")->assertNoContent();
+        $admin->deleteJson("/api/v1/admin/categories/{$category->id}")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.category_removed'));
 
         $this->assertNull(Category::find($category->id));
         Storage::disk('media')->assertMissing('categories/gone.jpg');
@@ -154,7 +154,7 @@ class CategoryHideRemoveTest extends TestCase
         $disk->shouldReceive('delete')->andThrow(new \RuntimeException('disk down'));
         $disk->shouldReceive('url')->andReturn('u');
 
-        $this->manager()->deleteJson("/api/v1/admin/categories/{$category->id}")->assertNoContent();
+        $this->manager()->deleteJson("/api/v1/admin/categories/{$category->id}")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.category_removed'));
 
         $this->assertNull(Category::find($category->id));
     }

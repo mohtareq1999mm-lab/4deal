@@ -9,4 +9,10 @@ return [
     'code_sent' => 'إذا كان الحساب بانتظار التفعيل فقد أُرسل إليه رمز جديد.',
     'recovery_code_sent' => 'إذا كان الحساب موجودًا فقد أُرسل إليه رمز الاستعادة.',
     'password_reset' => 'تم تعيين كلمة المرور الجديدة. سجّل الدخول من جديد.',
+    'categories_reordered' => 'تمت إعادة ترتيب الأقسام.',
+    'category_removed' => 'تم حذف القسم.',
+    'category_fields_reordered' => 'تمت إعادة ترتيب الحقول.',
+    'field_options_reordered' => 'تمت إعادة ترتيب الخيارات.',
+    'locations_reordered' => 'تمت إعادة ترتيب المواقع.',
+    'location_removed' => 'تم حذف الموقع.',
 ];

@@ -72,8 +72,8 @@ class LocationsEndpointTest extends TestCase
             ->assertJsonPath('data.0.id', $governorateId)
             ->assertJsonPath('data.0.areas.0.name.ar', 'مصر الجديدة');
 
-        $admin->deleteJson("/api/v1/admin/locations/$areaId")->assertNoContent();
-        $admin->deleteJson("/api/v1/admin/locations/$governorateId")->assertNoContent();
+        $admin->deleteJson("/api/v1/admin/locations/$areaId")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.location_removed'));
+        $admin->deleteJson("/api/v1/admin/locations/$governorateId")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.location_removed'));
         $this->assertDatabaseCount('locations', 0);
     }
 
@@ -83,7 +83,7 @@ class LocationsEndpointTest extends TestCase
         $first = $admin->postJson('/api/v1/admin/locations', ['name' => ['ar' => 'الجيزة']])->json('data.id');
         $second = $admin->postJson('/api/v1/admin/locations', ['name' => ['ar' => 'القاهرة']])->json('data.id');
 
-        $admin->putJson('/api/v1/admin/locations/reorder', ['parent_id' => null, 'ids' => [$second, $first]])->assertNoContent();
+        $admin->putJson('/api/v1/admin/locations/reorder', ['parent_id' => null, 'ids' => [$second, $first]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.locations_reordered'));
 
         $admin->getJson('/api/v1/admin/locations')->assertJsonPath('data.0.id', $second)->assertJsonPath('data.1.id', $first);
     }
@@ -134,7 +134,7 @@ class LocationsEndpointTest extends TestCase
         $admin->deleteJson("/api/v1/admin/locations/{$usedArea->id}")->assertConflict()->assertJsonPath('code', 'locations.in_use');
         $this->assertDatabaseCount('locations', 3);
 
-        $admin->deleteJson("/api/v1/admin/locations/{$freeArea->id}")->assertNoContent();
+        $admin->deleteJson("/api/v1/admin/locations/{$freeArea->id}")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.location_removed'));
         $this->assertDatabaseMissing('locations', ['id' => $freeArea->id]);
     }
 
@@ -200,7 +200,7 @@ class LocationsEndpointTest extends TestCase
         $admin->postJson("/api/v1/admin/locations/{$cairo->id}/hide")->assertOk();
         $this->getJson('/api/v1/locations')->assertJsonCount(1, 'data');
 
-        $admin->deleteJson("/api/v1/admin/locations/{$cairo->id}")->assertNoContent();
+        $admin->deleteJson("/api/v1/admin/locations/{$cairo->id}")->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.location_removed'));
         $admin->getJson('/api/v1/admin/locations')->assertJsonCount(1, 'data');
     }
 

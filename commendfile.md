@@ -16,7 +16,7 @@ php artisan jwt:secret
 # Run all pending database migrations (including all module migrations)
 php artisan migrate
 
-# Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data)
+# Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data). Migrations are edited in place during development (no add_/edit_ files), so rebuild any existing database with this command after pulling migration changes.
 php artisan migrate:fresh --seed
 
 # Link public/storage to storage/app/public so files on the `media` disk are served (needed when MEDIA_USE_R2=false)
@@ -47,7 +47,7 @@ php artisan catalog:ensure-gallery-fields
 ## 3. Seeders (Local Testing & Sample Data)
 
 ```bash
-# Run all module seeders in order (Authorization -> Settings -> Admin -> Identity -> Audit -> Locations -> Catalog)
+# Seed reference data (legal documents v1, governorates and sample areas) everywhere. Outside production also seed sample data in this order: Authorization -> Settings -> Admin -> Identity -> Audit -> Catalog. In production only the reference data runs; use permissions:sync and admin:create-first instead.
 php artisan db:seed
 
 # Seed only permissions and sample Arabic roles

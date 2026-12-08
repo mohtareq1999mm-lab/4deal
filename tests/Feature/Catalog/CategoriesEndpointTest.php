@@ -219,7 +219,7 @@ class CategoriesEndpointTest extends TestCase
         $second = $this->createCategory($admin, 'ثان');
         $child = $this->createCategory($admin, 'فرع', $first);
 
-        $admin->putJson('/api/v1/admin/categories/reorder', ['parent_id' => null, 'ids' => [$second, $first]])->assertNoContent();
+        $admin->putJson('/api/v1/admin/categories/reorder', ['parent_id' => null, 'ids' => [$second, $first]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.categories_reordered'));
         $admin->getJson('/api/v1/admin/categories')->assertJsonPath('data.0.id', $second)->assertJsonPath('data.1.id', $first);
 
         foreach ([[$first], [$first, $second, $child], [$first, $first], [$first, 9999]] as $ids) {
@@ -261,7 +261,7 @@ class CategoriesEndpointTest extends TestCase
         $other = $this->createCategory($admin, 'عقارات');
         $admin->patchJson("/api/v1/admin/categories/$id", ['name' => ['ar' => 'مركبات']])->assertOk();
         $admin->postJson("/api/v1/admin/categories/$id/image", ['image' => UploadedFile::fake()->image('b.png')])->assertOk();
-        $admin->putJson('/api/v1/admin/categories/reorder', ['parent_id' => null, 'ids' => [$other, $id]])->assertNoContent();
+        $admin->putJson('/api/v1/admin/categories/reorder', ['parent_id' => null, 'ids' => [$other, $id]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.categories_reordered'));
 
         foreach (['category.created' => 2, 'category.updated' => 1, 'category.image_replaced' => 1, 'category.reordered' => 1] as $event => $count) {
             $this->assertSame($count, AuditEntry::where('event', $event)->count(), $event);

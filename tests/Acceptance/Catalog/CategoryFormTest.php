@@ -67,7 +67,7 @@ class CategoryFormTest extends TestCase
 
         $this->assertSame(['عدد الغرف', 'المساحة', 'ملاحظات'], $this->publicLabels($leaf));
 
-        $this->admin()->putJson("/api/v1/admin/categories/{$leaf->id}/fields/reorder", ['ids' => [$note, $rooms, $area]])->assertNoContent();
+        $this->admin()->putJson("/api/v1/admin/categories/{$leaf->id}/fields/reorder", ['ids' => [$note, $rooms, $area]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.category_fields_reordered'));
         $this->admin()->postJson("/api/v1/admin/category-fields/$area/hide")->assertOk();
 
         $response = $this->withHeader('Accept-Language', 'ar')->getJson("/api/v1/categories/{$leaf->id}/form")->assertOk();

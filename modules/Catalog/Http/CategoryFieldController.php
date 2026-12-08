@@ -87,7 +87,7 @@ class CategoryFieldController extends Controller
     {
         $this->fields->reorder($this->admin($request), $category, $request->validated('ids'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('category_fields_reordered');
     }
 
     /**
@@ -149,7 +149,7 @@ class CategoryFieldController extends Controller
     {
         $this->fields->reorderOptions($this->admin($request), $field, $request->validated('ids'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('field_options_reordered');
     }
 
     /**

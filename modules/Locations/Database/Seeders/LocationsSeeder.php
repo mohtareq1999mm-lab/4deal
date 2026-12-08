@@ -6,8 +6,8 @@ use Illuminate\Database\Seeder;
 use Modules\Locations\Models\Location;
 
 /**
- * SAMPLE DATA. The 27 Egyptian governorates with a few well-known areas each. No official areas list is bundled,
- * so the Admin edits this list in the panel. Safe to run again: a location that exists (same Arabic name under the
+ * Reference data, also seeded in production. The 27 Egyptian governorates with a few well-known areas each. No
+ * official areas list is bundled, so the Admin completes the areas in the panel. Safe to run again: a location that exists (same Arabic name under the
  * same parent) is left as it is.
  */
 class LocationsSeeder extends Seeder

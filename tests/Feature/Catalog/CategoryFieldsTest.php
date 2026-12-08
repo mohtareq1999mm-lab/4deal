@@ -187,7 +187,7 @@ class CategoryFieldsTest extends TestCase
         $admin = $this->manager();
         $url = "/api/v1/admin/categories/{$category->id}/fields";
 
-        $admin->putJson("$url/reorder", ['ids' => [$c->id, $a->id, $b->id]])->assertNoContent();
+        $admin->putJson("$url/reorder", ['ids' => [$c->id, $a->id, $b->id]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.category_fields_reordered'));
         $this->assertSame([$c->id, $a->id, $b->id], collect($admin->getJson($url)->json('data'))->pluck('id')->all());
 
         $admin->putJson("$url/reorder", ['ids' => [$a->id, $b->id]])->assertStatus(422)->assertJsonPath('code', 'validation.failed');
@@ -196,7 +196,7 @@ class CategoryFieldsTest extends TestCase
 
         $option = CategoryFieldOption::factory()->create(['category_field_id' => CategoryField::factory()->for($category)->ofType('single_choice')]);
         $second = CategoryFieldOption::factory()->create(['category_field_id' => $option->category_field_id, 'position' => 1]);
-        $admin->putJson("/api/v1/admin/category-fields/{$option->category_field_id}/options/reorder", ['ids' => [$second->id, $option->id]])->assertNoContent();
+        $admin->putJson("/api/v1/admin/category-fields/{$option->category_field_id}/options/reorder", ['ids' => [$second->id, $option->id]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.field_options_reordered'));
         $listed = collect($admin->getJson($url)->json('data'))->firstWhere('id', $option->category_field_id);
         $this->assertSame([$second->id, $option->id], collect($listed['options'])->pluck('id')->all());
     }
@@ -242,14 +242,14 @@ class CategoryFieldsTest extends TestCase
         $id = $admin->postJson("/api/v1/admin/categories/{$category->id}/fields", $this->body('single_choice', 'الغرف'))->json('data.id');
         $admin->patchJson("/api/v1/admin/category-fields/$id", ['label' => ['ar' => 'عدد الغرف']])->assertOk();
         $other = $admin->postJson("/api/v1/admin/categories/{$category->id}/fields", $this->body('short_text', 'الحي'))->json('data.id');
-        $admin->putJson("/api/v1/admin/categories/{$category->id}/fields/reorder", ['ids' => [$other, $id]])->assertNoContent();
+        $admin->putJson("/api/v1/admin/categories/{$category->id}/fields/reorder", ['ids' => [$other, $id]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.category_fields_reordered'));
         $admin->postJson("/api/v1/admin/category-fields/$id/hide")->assertOk();
         $admin->postJson("/api/v1/admin/category-fields/$id/show")->assertOk();
         $option = $admin->postJson("/api/v1/admin/category-fields/$id/options", ['name' => ['ar' => 'واحد']])->json('data.id');
         $admin->patchJson("/api/v1/admin/category-field-options/$option", ['name' => ['ar' => 'اثنان']])->assertOk();
         $admin->postJson("/api/v1/admin/category-field-options/$option/hide")->assertOk();
         $admin->postJson("/api/v1/admin/category-field-options/$option/show")->assertOk();
-        $admin->putJson("/api/v1/admin/category-fields/$id/options/reorder", ['ids' => [$option]])->assertNoContent();
+        $admin->putJson("/api/v1/admin/category-fields/$id/options/reorder", ['ids' => [$option]])->assertOk()->assertJsonPath('success', true)->assertJsonPath('data', null)->assertJsonPath('message', __('messages.field_options_reordered'));
 
         $events = AuditEntry::where('event', 'like', 'category_field%')->orderBy('id')->pluck('event')->all();
         $this->assertSame([

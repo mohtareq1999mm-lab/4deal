@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Cut-over to spatie/laravel-one-time-passwords (ADR 0009). Codes live 10 minutes, so open codes are not copied:
- * anyone mid-flow asks for a new code. Only the Identity code service used verification_codes.
+ * Codes for spatie/laravel-one-time-passwords (ADR 0009).
  */
 return new class extends Migration
 {
@@ -26,25 +25,10 @@ return new class extends Migration
 
             $table->index(['authenticatable_type', 'authenticatable_id', 'purpose'], 'one_time_passwords_owner_purpose_index');
         });
-
-        Schema::dropIfExists('verification_codes');
     }
 
     public function down(): void
     {
-        Schema::create('verification_codes', function (Blueprint $table) {
-            $table->id();
-            $table->string('email')->index();
-            $table->string('purpose', 40);
-            $table->string('challenge_id', 64)->nullable()->unique();
-            $table->string('code_hmac', 64);
-            $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('expires_at');
-            $table->timestamp('consumed_at')->nullable();
-            $table->timestamp('cancelled_at')->nullable();
-            $table->timestamps();
-        });
-
         Schema::dropIfExists('one_time_passwords');
     }
 };

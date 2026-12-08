@@ -79,7 +79,7 @@ class CategoryController extends Controller
     {
         $this->categories->reorder($this->admin($request), $request->validated('parent_id'), $request->validated('ids'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('categories_reordered');
     }
 
     /**
@@ -125,7 +125,7 @@ class CategoryController extends Controller
     {
         $this->categories->remove($this->admin($request), $category);
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('category_removed');
     }
 
     private function admin(Request $request): Admin

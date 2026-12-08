@@ -65,7 +65,7 @@ class LocationController extends Controller
     {
         $this->locations->reorder($this->admin($request), $request->validated('parent_id'), $request->validated('ids'));
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('locations_reordered');
     }
 
     /**
@@ -99,7 +99,7 @@ class LocationController extends Controller
     {
         $this->locations->remove($this->admin($request), $location);
 
-        return ApiResponse::noContent();
+        return ApiResponse::message('location_removed');
     }
 
     private function admin(Request $request): Admin
