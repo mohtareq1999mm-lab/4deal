@@ -96,6 +96,7 @@ class GalleryFieldsTest extends TestCase
         $body = ['field_type' => 'video', 'label' => ['ar' => 'فيديو'], 'settings' => ['mode' => 'link', 'max_files' => 2, 'max_size_mb' => 100]];
         $videoId = $admin->postJson("/api/v1/admin/categories/$first/fields", $body)->assertCreated()->assertJsonPath('data.settings.mode', 'link')->json('data.id');
         $admin->postJson("/api/v1/admin/categories/$first/fields", ['field_type' => 'video', 'label' => ['ar' => 'فيديو آخر'], 'settings' => ['mode' => 'tv']])->assertStatus(422);
+        $admin->postJson("/api/v1/admin/categories/$first/fields", ['field_type' => 'video', 'label' => ['ar' => 'فيديو ثالث']])->assertStatus(422)->assertJsonPath('code', 'validation.failed')->assertJsonStructure(['errors' => ['settings.mode']]);
         $admin->postJson("/api/v1/admin/categories/$first/fields", ['field_type' => 'images', 'label' => ['ar' => 'صور إضافية'], 'settings' => ['max_files' => 5]])->assertCreated();
 
         $field = collect($this->getJson("/api/v1/categories/$first/form")->assertOk()->json('data.fields'))->firstWhere('id', $videoId);

@@ -25,7 +25,7 @@ class MediaRules
     private const VIDEO_MIMES = ['video/mp4'];
 
     /** youtube.com/watch?v=ID, youtu.be/ID and youtube.com/shorts/ID, with an 11 character id. */
-    public const YOUTUBE_PATTERN = '~^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}(?:[?&#/].*)?$~';
+    public const YOUTUBE_PATTERN = '~^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}(?:[?&#/].*)?$~D';
 
     public function __construct(private Settings $settings, private CategoryTree $tree) {}
 
@@ -72,7 +72,15 @@ class MediaRules
      */
     public function forGallery(Category $category, string $attribute = 'gallery'): array
     {
-        return $this->rules('images', (array) ($this->galleryField($category)['settings'] ?? []), $attribute);
+        $field = $this->galleryField($category);
+        $rules = $this->rules('images', (array) ($field['settings'] ?? []), $attribute);
+
+        if ($field['is_required'] ?? false) {
+            array_unshift($rules[$attribute], 'required');
+            $rules[$attribute][] = 'min:1';
+        }
+
+        return $rules;
     }
 
     /**
@@ -98,10 +106,12 @@ class MediaRules
     }
 
     /**
+     * Rules for a list of files or links of the type, from the field's own settings.
+     *
      * @param  array<string, mixed>  $settings
      * @return array<string, list<mixed>>
      */
-    private function rules(string $typeKey, array $settings, string $attribute): array
+    public function rules(string $typeKey, array $settings, string $attribute): array
     {
         $limits = $this->limits($typeKey, $settings);
         $kilobytes = 'max:'.($limits['max_size_mb'] * 1024);

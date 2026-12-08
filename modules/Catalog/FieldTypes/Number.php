@@ -4,6 +4,7 @@ namespace Modules\Catalog\FieldTypes;
 
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
+use Modules\Catalog\Services\MediaRules;
 
 class Number extends BaseFieldType
 {
@@ -44,5 +45,21 @@ class Number extends BaseFieldType
     public function canBeFiltered(): bool
     {
         return true;
+    }
+
+    /**
+     * Unset decimals allows up to 2 decimal places.
+     */
+    public function valueRules(string $attribute, array $settings, array $optionIds, MediaRules $media): array
+    {
+        $rules = ['numeric', 'decimal:0,'.($settings['decimals'] ?? 2)];
+
+        foreach (['min', 'max'] as $bound) {
+            if (isset($settings[$bound])) {
+                $rules[] = "$bound:{$settings[$bound]}";
+            }
+        }
+
+        return [$attribute => $rules];
     }
 }

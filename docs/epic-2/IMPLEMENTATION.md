@@ -110,8 +110,8 @@ Spec issue: #27. Tickets are its sub-issues with native blocked-by edges. Start 
 - `images` and `video` settings checks; system Images field on main categories (created with a main category; kept but ignored when its category stops being main; reused or created when a category becomes main); `gallery` in the form schema from the main category's system field; resolved limits; `MediaRules::forField` and `forGallery`; system fields left out of the label checks.
 - Tests: TC-E2-04-01 to 10.
 
-### [ ] S8 Validators for Epic 3 (E2-06, E2-02 values)
-- Each `FieldType::valueRules()`, `CategoryFieldValidator::rules()`, `missingRequired()` and `galleryRules()`.
+### [x] S8 Validators for Epic 3 (E2-06, E2-02 values)
+- Each `FieldType::valueRules()`, `CategoryFieldValidator::rules()`, `missingRequired()` and `galleryRules()` (built in ticket #37).
 - Tests with fake value arrays: TC-E2-02-05, TC-E2-06-02 to 06, 09 to 11.
 
 ### [ ] S9 Locations (E2-07)

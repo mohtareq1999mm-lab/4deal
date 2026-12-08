@@ -2,8 +2,10 @@
 
 namespace Modules\Catalog\FieldTypes;
 
+use Modules\Catalog\Services\MediaRules;
+
 /**
- * One input type of the library. Value rules per type come with E2-02 stage S8.
+ * One input type of the library.
  */
 interface FieldType
 {
@@ -31,6 +33,16 @@ interface FieldType
      * @return array<string, mixed>
      */
     public function castSettings(array $settings): array;
+
+    /**
+     * Laravel rules for one value of a field of this type (E2-02), keyed by request attribute: `$attribute` itself and,
+     * for lists, `$attribute.*`. Whether the field is required is added by the caller, not here.
+     *
+     * @param  array<string, mixed>  $settings  The field's own settings.
+     * @param  list<int>  $optionIds  Ids of the field's visible options.
+     * @return array<string, list<mixed>>
+     */
+    public function valueRules(string $attribute, array $settings, array $optionIds, MediaRules $media): array;
 
     public function canBeFiltered(): bool;
 

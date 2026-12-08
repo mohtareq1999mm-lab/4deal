@@ -2,6 +2,8 @@
 
 namespace Modules\Catalog\FieldTypes;
 
+use Modules\Catalog\Services\MediaRules;
+
 /**
  * Shared limits of the media types (E2-04): `max_files` and `max_size_mb` are empty (the setting applies) or a whole number from 1 up to the setting's own maximum range.
  */
@@ -30,5 +32,10 @@ abstract class MediaFieldType extends BaseFieldType
         }
 
         return $settings;
+    }
+
+    public function valueRules(string $attribute, array $settings, array $optionIds, MediaRules $media): array
+    {
+        return $media->rules($this->key(), $settings, $attribute);
     }
 }

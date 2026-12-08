@@ -18,11 +18,19 @@ class EnsureGalleryFieldsCommand extends Command
     {
         $created = 0;
 
-        foreach ($categories->all()->whereNull('parent_id') as $category) {
-            $created += (int) DB::transaction(fn (): bool => $service->ensureGalleryField(null, $category));
+        try {
+            foreach ($categories->all()->whereNull('parent_id') as $category) {
+                $created += (int) DB::transaction(function () use ($categories, $service, $category): bool {
+                    $categories->lockTree();
+                    $fresh = $categories->findForUpdate($category->id);
+
+                    return $fresh !== null && $fresh->parent_id === null && $service->ensureGalleryField(null, $fresh);
+                });
+            }
+        } finally {
+            $tree->forget();
         }
 
-        $tree->forget();
         $this->info("$created system Images fields created.");
 
         return self::SUCCESS;

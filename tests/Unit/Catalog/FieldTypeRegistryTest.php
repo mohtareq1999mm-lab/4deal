@@ -7,6 +7,7 @@ use LogicException;
 use Modules\Catalog\FieldTypes\BaseFieldType;
 use Modules\Catalog\FieldTypes\FieldTypeRegistry;
 use Modules\Catalog\FieldTypes\Number;
+use Modules\Catalog\Services\MediaRules;
 use PHPUnit\Framework\TestCase;
 
 class FieldTypeRegistryTest extends TestCase
@@ -18,6 +19,11 @@ class FieldTypeRegistryTest extends TestCase
             public function key(): string
             {
                 return 'slider';
+            }
+
+            public function valueRules(string $attribute, array $settings, array $optionIds, MediaRules $media): array
+            {
+                return [$attribute => ['integer']];
             }
         };
 

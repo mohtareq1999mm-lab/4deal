@@ -105,7 +105,7 @@ class CategoryFieldsTest extends TestCase
         $url = "/api/v1/admin/categories/{$category->id}/fields";
 
         foreach (['short_text', 'long_text', 'date', 'images', 'video'] as $type) {
-            $admin->postJson($url, $this->body($type, "حقل $type", ['is_filterable' => true]))
+            $admin->postJson($url, $this->body($type, "حقل $type", ['is_filterable' => true] + ($type === 'video' ? ['settings' => ['mode' => 'both']] : [])))
                 ->assertStatus(422)->assertJsonPath('code', 'catalog.field_not_filterable');
         }
 

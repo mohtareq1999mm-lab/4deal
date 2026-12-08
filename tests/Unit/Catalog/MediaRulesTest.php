@@ -206,4 +206,26 @@ class MediaRulesTest extends TestCase
 
         $this->assertFalse($this->passes($rules, [$this->image('jpg', 'a.jpg'), $this->image('jpg', 'b.jpg')]));
     }
+
+    public function test_youtube_link_with_a_trailing_newline_is_refused(): void
+    {
+        $rules = $this->media()->forField($this->field('video', ['mode' => 'link']));
+
+        $this->assertTrue($this->passes($rules, ['https://youtu.be/dQw4w9WgXcQ']));
+        $this->assertFalse($this->passes($rules, ["https://youtu.be/dQw4w9WgXcQ\n"]));
+    }
+
+    public function test_gallery_is_required_with_at_least_one_image_when_the_system_field_is_required(): void
+    {
+        $category = new Category;
+        $category->id = 7;
+        $tree = $this->createStub(CategoryTree::class);
+        $tree->method('path')->willReturn([['id' => 1]]);
+        $tree->method('ownFields')->willReturn([1 => [['is_system' => true, 'field_type' => 'images', 'is_required' => true, 'settings' => null]]]);
+        $rules = $this->media([], $tree)->forGallery($category, 'files');
+
+        $this->assertFalse($this->passes($rules, []), 'an empty gallery is refused');
+        $this->assertTrue($this->passes($rules, [$this->image('jpg', 'a.jpg')]));
+        $this->assertContains('required', $rules['files']);
+    }
 }
