@@ -67,12 +67,13 @@ class CategoryService
         $path = null;
 
         try {
-            $category = DB::transaction(function () use ($actor, $name, $parentId, $image, &$path): Category {
+            $path = $this->storeImage($image);
+            $category = DB::transaction(function () use ($actor, $name, $parentId, $path): Category {
                 if ($parentId !== null) {
+                    $this->categories->lockTree();
                     $this->assertParentAcceptsChild($this->categories->findForUpdate($parentId));
                 }
 
-                $path = $this->storeImage($image);
                 $category = $this->categories->create([
                     'parent_id' => $parentId,
                     'name' => $name,

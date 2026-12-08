@@ -86,7 +86,7 @@ Spec issue: #27. Tickets are its sub-issues with native blocked-by edges. Start 
 
 ### [x] S4 Category tree (E2-01)
 - Migration `categories` (`parent_id` nullable FK restrict, `name` JSON, `image_path`, `position`, `hidden_at`, timestamps; index (`parent_id`, `position`)). Model, factory, repository.
-- `CategoryTree` (cached whole tree: ancestors, descendants, depth, subtree height, effective hidden, `descendantIds`), `CategoryPostingRules` (`canHoldAds`, `assertCanReceiveNewAd`, `assertCanKeepAd`), `CategoryService` (create with image, rename, change image, move, reorder, hide, show, remove).
+- `CategoryTree` (cached whole tree: ancestors, descendants, depth, subtree height, effective hidden; a `descendantIds` helper is planned for the architecture pass), `CategoryPostingRules` (planned for the architecture pass: `canHoldAds`, `assertCanReceiveNewAd`, `assertCanKeepAd`; today the tree node carries `can_hold_ads`), `CategoryService` (create with image, rename, change image, move, reorder, hide, show, remove).
 - Move (D7): one `parent_id` change inside a transaction with a lock on the moved row; checks in this order: own subtree, target has ads, to the top while holding ads, depth with subtree height, label clash (from S5 on; S4 has no fields yet, so the label check is added in S5). One audit entry `category.moved`; cache cleared and `Events/CategorySubtreeMoved` dispatched after commit.
 - Hide (D8): sets `hidden_at` on the category only; no ad code is called.
 - Admin and public endpoints from the spec, Resources, error codes `catalog.category_has_ads`, `catalog.category_has_children`, `catalog.invalid_parent`, `catalog.max_depth_exceeded`, `catalog.category_not_postable`.

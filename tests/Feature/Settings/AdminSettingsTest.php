@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
@@ -170,6 +171,21 @@ class AdminSettingsTest extends TestCase
 
         Storage::disk('private')->assertExists(app(Settings::class)->get('invoice_signature'));
         $this->assertSame(2, AuditEntry::where('event', 'setting.changed')->count());
+    }
+
+    public function test_a_failed_signature_write_is_a_server_error_and_stores_no_setting(): void
+    {
+        Storage::fake('private');
+        $disk = Mockery::mock(Storage::disk('private'))->makePartial();
+        $disk->shouldReceive('putFileAs')->andReturn(false);
+        Storage::set('private', $disk);
+
+        $this->actingAsAdmin($this->adminWith(['settings.update']))
+            ->post('/api/v1/admin/settings/invoice-signature', ['image' => UploadedFile::fake()->image('sig.png', 100, 40)], ['Accept' => 'application/json'])
+            ->assertStatus(500)->assertJsonPath('code', 'server.error');
+
+        $this->assertNull(app(Settings::class)->get('invoice_signature'));
+        $this->assertSame(0, AuditEntry::where('event', 'setting.changed')->count());
     }
 
     public function test_changed_value_changes_web_behavior_without_restart(): void

@@ -17,6 +17,11 @@ interface LocationRepository
     public function find(int $id): ?Location;
 
     /**
+     * Finds the location and locks its row until the transaction ends; call it inside a transaction.
+     */
+    public function findForUpdate(int $id): ?Location;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Location;

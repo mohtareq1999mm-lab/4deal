@@ -40,7 +40,7 @@ class IdentityServiceProvider extends ServiceProvider
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)->by($request->ip()));
         }
 
-        // Replaces the default bound by the Locations module, which registers after this one.
+        // Replaces the default bound by LocationsServiceProvider::register(), which runs before any boot().
         $this->app->bind(LocationUsage::class, UserLocationUsage::class);
 
         Route::aliasMiddleware('account.active', EnsureAccountActive::class);

@@ -14,7 +14,6 @@ use Modules\Settings\SettingsServiceProvider;
 return [
     AppServiceProvider::class,
     DocsServiceProvider::class,
-    DocsServiceProvider::class,
     IdentityServiceProvider::class,
     AdminServiceProvider::class,
     AuthorizationServiceProvider::class,

@@ -173,6 +173,17 @@ class CategoryFormTest extends TestCase
         $this->getJson('/api/v1/categories/999999/form')->assertNotFound();
     }
 
+    public function test_a_public_caller_reading_a_hidden_category_form_gets_the_minimal_shape(): void
+    {
+        $main = Category::factory()->create();
+        $hidden = Category::factory()->childOf($main)->create(['name' => ['ar' => 'مخفي'], 'hidden_at' => now()]);
+        app(CategoryTree::class)->forget();
+
+        $this->getJson("/api/v1/categories/{$hidden->id}/form")->assertOk()
+            ->assertJsonPath('data.category', ['id' => $hidden->id, 'name' => 'مخفي', 'can_hold_ads' => false])
+            ->assertJsonPath('data.fields', []);
+    }
+
     public function test_t_c_e2_05_08_fields_of_old_ancestors_leave_the_form_after_a_move(): void
     {
         [$main, $mid, $leaf] = $this->chain();

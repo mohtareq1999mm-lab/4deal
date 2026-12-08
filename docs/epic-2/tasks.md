@@ -23,6 +23,8 @@ Behaviour that needs real ads, search or expiry is specified here with `TC-E2-..
 | [E4-08 Scheduled expiry](https://app.clickup.com/t/123nktk1187) | TC-E2-01-29 (ads under a hidden category expire on their normal date) |
 | Ad page (E7-07) | TC-E2-01-32 |
 | E7-02 Search, E7-03 Filters, E7-04 Category page | TC-E2-01-27, 28, 34, TC-E2-07-10 |
+| Epic 7 frontend (ad cards) | TC-E2-04-12 (cover shown on ad cards) |
+| E2-03 field setup by the Admin, in the panel | TC-E2-07-09 (street, building and apartment added as short text fields) |
 
 ## [E2-01 Manage categories](https://app.clickup.com/t/123nktk117f)
 

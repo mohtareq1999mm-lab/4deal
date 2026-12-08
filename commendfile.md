@@ -16,7 +16,7 @@ php artisan jwt:secret
 # Run all pending database migrations (including all module migrations)
 php artisan migrate
 
-# Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data). Migrations are edited in place during development (no add_/edit_ files), so rebuild any existing database with this command after pulling migration changes.
+# Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data). Migrations are edited in place during development (no add_/edit_ files), so rebuild any existing database with this command after pulling migration changes. The Epic 2 migrations were folded into the create-table files, so every environment (local, staging, production) must run `php artisan migrate:fresh --seed` once; a plain `migrate` will not apply them.
 php artisan migrate:fresh --seed
 
 # Link public/storage to storage/app/public so files on the `media` disk are served (needed when MEDIA_USE_R2=false)

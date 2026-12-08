@@ -205,6 +205,19 @@ class CategoryMoveTest extends TestCase
         $this->move($sub, null)->assertOk();
     }
 
+    public function test_a_hidden_field_cannot_be_shown_after_a_move_made_its_label_clash(): void
+    {
+        [, $sub, $child] = $this->chain();
+        $target = Category::factory()->create();
+        CategoryField::factory()->for($target)->create(['label' => ['ar' => 'اللون']]);
+        $hidden = CategoryField::factory()->for($child)->hidden()->create(['label' => ['ar' => 'اللون']]);
+
+        $this->move($sub, $target)->assertOk();
+
+        $this->manager()->postJson("/api/v1/admin/category-fields/{$hidden->id}/show")->assertStatus(422)->assertJsonPath('code', 'catalog.label_taken');
+        $this->assertNotNull($hidden->fresh()->hidden_at);
+    }
+
     public function test_t_c_e2_01_25_move_writes_one_audit_entry_clears_the_cache_and_dispatches_one_event(): void
     {
         Event::fake([CategorySubtreeMoved::class]);

@@ -17,6 +17,11 @@ class EloquentLocationRepository implements LocationRepository
         return Location::find($id);
     }
 
+    public function findForUpdate(int $id): ?Location
+    {
+        return Location::query()->lockForUpdate()->find($id);
+    }
+
     public function create(array $attributes): Location
     {
         return Location::create($attributes);
@@ -46,14 +51,14 @@ class EloquentLocationRepository implements LocationRepository
 
     public function nextPosition(?int $parentId): int
     {
-        $max = Location::where('parent_id', $parentId)->max('position');
+        $max = Location::where('parent_id', $parentId)->lockForUpdate()->pluck('position')->max();
 
         return $max === null ? 0 : (int) $max + 1;
     }
 
     public function siblingIds(?int $parentId): array
     {
-        return Location::where('parent_id', $parentId)->orderBy('position')->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all();
+        return Location::where('parent_id', $parentId)->orderBy('position')->orderBy('id')->lockForUpdate()->pluck('id')->map(fn ($id) => (int) $id)->all();
     }
 
     public function setPositions(array $ids): void

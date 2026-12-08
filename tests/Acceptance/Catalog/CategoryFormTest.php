@@ -3,6 +3,7 @@
 namespace Tests\Acceptance\Catalog;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Catalog\Models\Category;
@@ -74,6 +75,24 @@ class CategoryFormTest extends TestCase
         $this->assertSame(['ملاحظات', 'عدد الغرف'], array_column($response->json('data.fields'), 'label'));
         $this->assertSame(['غرفتان', 'مخفي'], array_column($response->json('data.fields.1.options'), 'name'));
         $response->assertJsonPath('data.fields.1.is_required', true)->assertJsonPath('data.category.can_hold_ads', true);
+    }
+
+    public function test_t_c_e2_01_14_admin_builds_a_three_level_tree_and_the_public_sees_it(): void
+    {
+        $image = fn () => UploadedFile::fake()->image('c.jpg');
+        $make = fn (string $name, ?int $parent) => $this->admin()->post('/api/v1/admin/categories', ['name' => ['ar' => $name], 'parent_id' => $parent, 'image' => $image()], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+
+        $main = $make('عقارات', null);
+        $mid = $make('شقق', $main);
+        $leaf = $make('شقق للبيع', $mid);
+
+        $tree = $this->withHeader('Accept-Language', 'ar')->getJson('/api/v1/categories')->assertOk()->json('data');
+
+        $this->assertSame([$main], array_column($tree, 'id'));
+        $this->assertSame([$mid], array_column($tree[0]['children'], 'id'));
+        $this->assertSame([$leaf], array_column($tree[0]['children'][0]['children'], 'id'));
+        $this->assertTrue($tree[0]['children'][0]['children'][0]['can_hold_ads']);
+        $this->assertFalse($tree[0]['can_hold_ads']);
     }
 
     public function test_t_c_e2_05_07_three_level_inheritance_end_to_end(): void

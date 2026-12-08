@@ -1,6 +1,6 @@
 # 0012 Media storage switch between Cloudflare R2 and the local server
 
-Status: proposed (Epic 2; dependency `league/flysystem-aws-s3-v3` approved 2026-12-06)
+Status: accepted (Epic 2; dependency `league/flysystem-aws-s3-v3` approved 2026-12-06)
 
 ## Context
 E11-03 asks that images, videos and invoices go to S3-compatible storage (Cloudflare R2) from the start, and that payment proofs are private. Developers and CI must work without an R2 account.

@@ -101,6 +101,11 @@ class SettingsService
         }
 
         $path = Storage::disk('private')->putFileAs('invoice-signatures', $file, Str::uuid().'.'.$extension);
+
+        if ($path === false) {
+            throw new ApiException(ErrorCode::ServerError);
+        }
+
         $this->update($actor, 'invoice_signature', $path);
 
         return $path;

@@ -6,7 +6,8 @@ use Illuminate\Database\Seeder;
 use Modules\Locations\Models\Location;
 
 /**
- * Reference data, also seeded in production. The 27 Egyptian governorates with a few well-known areas each. No
+ * Reference data, also seeded in production. The 27 Egyptian governorates with a few well-known areas each. The seeded
+ * areas are sample reference data (PLAN D30): the Admin may edit, hide or remove them in the panel. No
  * official areas list is bundled, so the Admin completes the areas in the panel. Safe to run again: a location that exists (same Arabic name under the
  * same parent) is left as it is.
  */

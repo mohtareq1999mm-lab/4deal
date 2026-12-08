@@ -49,10 +49,11 @@ class LocationService
      */
     public function create(Admin $actor, array $name, ?int $parentId): Location
     {
-        $this->assertParentIsGovernorate($parentId);
         $name = $this->cleanName($name);
 
         $location = DB::transaction(function () use ($actor, $name, $parentId): Location {
+            $this->assertParentIsGovernorate($parentId === null ? null : $this->locations->findForUpdate($parentId), $parentId);
+
             $location = $this->locations->create([
                 'parent_id' => $parentId,
                 'name' => $name,
@@ -75,7 +76,8 @@ class LocationService
     {
         $name = $this->cleanName($name);
 
-        DB::transaction(function () use ($actor, $location, $name): void {
+        DB::transaction(function () use ($actor, &$location, $name): void {
+            $location = $this->locations->findForUpdate($location->id) ?? $location;
             $old = $location->getTranslations('name');
             $this->locations->update($location, ['name' => $name]);
             $this->audit->log('location.updated', $location, ['name' => $old], ['name' => $name], actor: $actor);
@@ -127,21 +129,22 @@ class LocationService
      */
     public function reorder(Admin $actor, ?int $parentId, array $ids): void
     {
-        $current = $this->locations->siblingIds($parentId);
-        $sortedCurrent = $current;
-        $sortedIds = $ids;
-        sort($sortedCurrent);
-        sort($sortedIds);
+        DB::transaction(function () use ($actor, $parentId, $ids): void {
+            $parent = $parentId === null ? null : $this->locations->findForUpdate($parentId);
+            $current = $this->locations->siblingIds($parentId);
+            $sortedCurrent = $current;
+            $sortedIds = $ids;
+            sort($sortedCurrent);
+            sort($sortedIds);
 
-        if ($sortedCurrent !== $sortedIds) {
-            throw new ApiException(ErrorCode::ValidationFailed, ['ids' => [ErrorCode::ValidationFailed->message()]]);
-        }
+            if ($sortedCurrent !== $sortedIds) {
+                throw new ApiException(ErrorCode::ValidationFailed, ['ids' => [ErrorCode::ValidationFailed->message()]]);
+            }
 
-        DB::transaction(function () use ($actor, $parentId, $current, $ids): void {
             $this->locations->setPositions($ids);
             $this->audit->log(
                 'location.reordered',
-                $parentId === null ? null : $this->locations->find($parentId),
+                $parent,
                 ['order' => $current],
                 ['order' => $ids],
                 actor: $actor,
@@ -167,9 +170,9 @@ class LocationService
         return $location;
     }
 
-    private function assertParentIsGovernorate(?int $parentId): void
+    private function assertParentIsGovernorate(?Location $parent, ?int $parentId): void
     {
-        if ($parentId !== null && $this->locations->find($parentId)?->parent_id !== null) {
+        if ($parentId !== null && $parent?->parent_id !== null) {
             throw new ApiException(ErrorCode::LocationsInvalidParent);
         }
     }

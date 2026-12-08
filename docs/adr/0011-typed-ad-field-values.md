@@ -1,6 +1,6 @@
 # 0011 Ad field values: one typed row per value; images in the ad's own gallery
 
-Status: proposed (Epic 2, decisions D23 and D26; built in Epic 3; gallery rule confirmed by the user 2026-12-06)
+Status: accepted (Epic 2, decisions D23 and D26; built in Epic 3; gallery rule confirmed by the user 2026-12-06)
 
 ## Context
 Category fields are defined by the Admin (Epic 2) and filled in on each ad (Epic 3). Fields can be renamed, hidden, made required, or stop being inherited after a category move, and published ads must not break (E2-06, E3-07). Filters must work by number range, by option and by yes or no (E7-03). A move can put a subtree under a different main category, whose system Images field is a different row; ad images must not be lost, duplicated or hidden by that.

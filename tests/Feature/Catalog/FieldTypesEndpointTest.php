@@ -54,6 +54,6 @@ class FieldTypesEndpointTest extends TestCase
     public function test_the_categories_manage_permission_has_an_arabic_label(): void
     {
         $this->assertDatabaseHas('permissions', ['name' => 'categories.manage', 'guard_name' => 'admin']);
-        $this->assertSame('إدارة التصنيفات والحقول', trans('authorization::permissions.categories.manage', [], 'ar'));
+        $this->assertSame('إدارة الأقسام والحقول', trans('authorization::permissions.categories.manage', [], 'ar'));
     }
 }

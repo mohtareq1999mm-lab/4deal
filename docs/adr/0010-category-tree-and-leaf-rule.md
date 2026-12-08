@@ -1,6 +1,6 @@
 # 0010 Category tree of any depth, ads only in leaf subcategories
 
-Status: proposed (Epic 2, decisions D3 to D9, D13, D25, D31, D32; user decisions 2026-12-06)
+Status: accepted (Epic 2, decisions D3 to D9, D13, D25, D31, D32; user decisions 2026-12-06)
 
 ## Context
 E2-01 asks for a category tree the Admin builds. Its acceptance criteria say two levels, but the user decided the tree has as many levels as the Admin needs. Ads must never sit in a category that has children, and never in a main category. Hiding or moving a category must not break ads that already exist.
