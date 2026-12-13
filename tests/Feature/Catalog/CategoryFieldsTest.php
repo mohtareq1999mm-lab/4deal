@@ -48,6 +48,19 @@ class CategoryFieldsTest extends TestCase
     }
 
     /**
+     * MySQL reorders the keys of a JSON column, so the stored settings are compared with sorted keys.
+     *
+     * @return array<string, mixed>
+     */
+    private function storedSettings(int $fieldId): array
+    {
+        $settings = CategoryField::find($fieldId)->settings;
+        ksort($settings);
+
+        return $settings;
+    }
+
+    /**
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
      */
@@ -306,13 +319,13 @@ class CategoryFieldsTest extends TestCase
         $admin = $this->manager();
 
         $id = $admin->postJson("/api/v1/admin/categories/{$category->id}/fields", $this->body('number', 'السعر', ['settings' => ['min' => '5', 'max' => '10.5', 'decimals' => '2']]))->assertCreated()->json('data.id');
-        $this->assertSame(['min' => 5, 'max' => 10.5, 'decimals' => 2], CategoryField::find($id)->settings);
+        $this->assertSame(['decimals' => 2, 'max' => 10.5, 'min' => 5], $this->storedSettings($id));
 
         $admin->patchJson("/api/v1/admin/category-fields/$id", ['settings' => ['max' => '20']])->assertOk();
-        $this->assertSame(['min' => 5, 'max' => 20, 'decimals' => 2], CategoryField::find($id)->settings);
+        $this->assertSame(['decimals' => 2, 'max' => 20, 'min' => 5], $this->storedSettings($id));
 
         $admin->patchJson("/api/v1/admin/category-fields/$id", ['settings' => ['min' => null]])->assertOk();
-        $this->assertSame(['max' => 20, 'decimals' => 2], CategoryField::find($id)->settings);
+        $this->assertSame(['decimals' => 2, 'max' => 20], $this->storedSettings($id));
     }
 
     public function test_patch_that_changes_nothing_writes_no_audit_entry_and_keeps_the_cache(): void
