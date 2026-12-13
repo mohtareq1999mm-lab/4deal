@@ -36,7 +36,8 @@ class CategoryFormCacheTest extends TestCase
 
         DB::enableQueryLog();
         $this->assertCount(1, $forms->form($leaf, 'ar')['fields']);
-        $this->assertSame([], DB::getQueryLog());
+        // The failover cache may sit on the database store (CI), so cache table reads are not form queries.
+        $this->assertSame([], array_values(array_filter(DB::getQueryLog(), fn (array $query): bool => ! str_contains($query['query'], '`cache`'))));
 
         app(CategoryTree::class)->forget();
 
