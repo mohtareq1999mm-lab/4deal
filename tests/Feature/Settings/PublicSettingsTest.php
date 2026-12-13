@@ -19,6 +19,7 @@ class PublicSettingsTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.default_max_images_per_ad', 12)
             ->assertJsonPath('data.max_image_size_mb', 5)
+            ->assertJsonPath('data.default_max_videos_per_ad', 1)
             ->assertJsonMissingPath('data.payment_methods');
     }
 

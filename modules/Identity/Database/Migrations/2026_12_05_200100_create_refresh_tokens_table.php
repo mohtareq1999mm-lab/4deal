@@ -8,19 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('verification_codes', function (Blueprint $table) {
-            $table->id();
-            $table->string('email')->index();
-            $table->string('purpose', 40);
-            $table->string('challenge_id', 64)->nullable()->unique();
-            $table->string('code_hmac', 64);
-            $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('expires_at');
-            $table->timestamp('consumed_at')->nullable();
-            $table->timestamp('cancelled_at')->nullable();
-            $table->timestamps();
-        });
-
         Schema::create('refresh_tokens', function (Blueprint $table) {
             $table->id();
             $table->uuid('family_id')->index();
@@ -41,6 +28,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('refresh_tokens');
-        Schema::dropIfExists('verification_codes');
     }
 };

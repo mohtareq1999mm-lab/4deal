@@ -9,4 +9,10 @@ return [
     'code_sent' => 'If the account is waiting for verification, a new code was sent.',
     'recovery_code_sent' => 'If the account exists, a recovery code was sent.',
     'password_reset' => 'New password set. Sign in again.',
+    'categories_reordered' => 'Categories reordered.',
+    'category_removed' => 'Category removed.',
+    'category_fields_reordered' => 'Fields reordered.',
+    'field_options_reordered' => 'Options reordered.',
+    'locations_reordered' => 'Locations reordered.',
+    'location_removed' => 'Location removed.',
 ];

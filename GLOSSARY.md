@@ -79,3 +79,51 @@ Arabic is the required language of every legal text and of default replies. Engl
 
 **Failed-job alert**
 An email to the operations contact when a background job fails for good.
+
+**Category**
+A node in the category tree that the Admin builds. The tree has as many levels as the Admin needs.
+
+**Main category**
+A category with no parent.
+
+**Subcategory**
+A category that has a parent, at any level.
+
+**Leaf category**
+A category with no children. Ads can be placed only in a leaf category that has a parent, so a main category never holds ads. A category that holds ads cannot get children until its ads are moved to other leaf categories.
+
+**Field type**
+A kind of input: short text, long text, number, single choice, multiple choice, yes or no, date, images or video. A field type has no label and belongs to no category.
+
+**Category field**
+A field type attached to one category, with its own label, placeholder, required and filterable flags, and position. Its type never changes after it is created.
+
+**Option**
+One choice of a single-choice or multiple-choice category field. It belongs to that field only.
+
+**Inherited field**
+A category field that a subcategory receives from its ancestors. It is shown before the subcategory's own fields and cannot be removed there.
+
+**Hidden**
+The state of a category, category field, option or location that is kept but no longer offered for new input. Saved values stay. Ads that already exist in a hidden category keep working as before until they expire. Hiding a category also hides everything under it. Not the same as Suspend or Deactivate.
+
+**Move (a category)**
+Give a category a new parent, or make it a main category. Everything under it moves with it, and the ads stay in their categories.
+
+**Remove (a category or location)**
+Delete it for good. Allowed only when nothing uses it.
+
+**Fixed ad attribute**
+The title, description and price of an ad. They are not category fields.
+
+**Gallery**
+The ordered images of one ad. It belongs to the ad, not to a category field. The first image is the cover on ad cards. Its label and limits come from the main category.
+
+**Location**
+A node in the location tree: a governorate or an area.
+
+**Governorate**
+A top-level location.
+
+**Area**
+A location inside a governorate. A User's account and each ad point to an area.

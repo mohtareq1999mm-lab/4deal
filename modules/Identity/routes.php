@@ -32,4 +32,5 @@ Route::prefix('me')->middleware(['auth:api', 'account.active:api'])->group(funct
     Route::post('email/confirm', [AccountController::class, 'confirmEmailChange']);
     Route::put('mobile', [AccountController::class, 'changeMobile']);
     Route::patch('language', [AccountController::class, 'changeLanguage']);
+    Route::put('area', [AccountController::class, 'changeArea']);
 });

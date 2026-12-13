@@ -71,11 +71,14 @@ class IdentitySeeder extends Seeder
         ];
 
         foreach ($accounts as $data) {
-            $user = User::firstOrNew(['email' => $data['email']]);
-            $isNew = ! $user->exists;
+            if (User::where('email', $data['email'])->exists()) {
+                continue;
+            }
+
+            $user = new User;
             $user->forceFill($data)->save();
 
-            if ($isNew && $user->status === UserStatus::Active) {
+            if ($user->status === UserStatus::Active) {
                 $acceptances->handle($user);
             }
         }
