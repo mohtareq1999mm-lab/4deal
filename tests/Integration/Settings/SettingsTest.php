@@ -35,7 +35,7 @@ class SettingsTest extends TestCase
     {
         $keys = array_keys(SettingsRegistry::all());
 
-        foreach (['top_of_category_hours', 'default_max_images_per_ad', 'max_image_size_mb', 'max_video_size_mb', 'invoice_signature', 'payment_methods', 'support_email', 'support_whatsapp', 'google_sign_in_enabled', 'registrations_enabled'] as $key) {
+        foreach (['top_of_category_hours', 'default_max_images_per_ad', 'max_image_size_mb', 'default_max_videos_per_ad', 'max_video_size_mb', 'invoice_signature', 'payment_methods', 'support_email', 'support_whatsapp', 'google_sign_in_enabled', 'registrations_enabled'] as $key) {
             $this->assertContains($key, $keys);
         }
 

@@ -89,7 +89,7 @@ class SettingsService
     }
 
     /**
-     * Stores the invoice signature on the private local disk. PNG or JPG only, by file content, never SVG.
+     * Stores the invoice signature on the private disk. PNG or JPG only, by file content, never SVG.
      * Old files stay: an issued invoice keeps the signature it had. Returns the stored path.
      */
     public function uploadInvoiceSignature(Admin $actor, UploadedFile $file): string
@@ -100,7 +100,12 @@ class SettingsService
             throw new ApiException(ErrorCode::SettingsInvalidImage);
         }
 
-        $path = Storage::disk('local')->putFileAs('invoice-signatures', $file, Str::uuid().'.'.$extension);
+        $path = Storage::disk('private')->putFileAs('invoice-signatures', $file, Str::uuid().'.'.$extension);
+
+        if ($path === false) {
+            throw new ApiException(ErrorCode::ServerError);
+        }
+
         $this->update($actor, 'invoice_signature', $path);
 
         return $path;

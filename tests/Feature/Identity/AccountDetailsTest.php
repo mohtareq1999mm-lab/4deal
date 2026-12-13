@@ -13,6 +13,8 @@ use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Identity\Models\OneTimePassword;
 use Modules\Identity\Models\User;
+use Modules\Locations\Models\Location;
+use Modules\Locations\Services\LocationTree;
 use Tests\TestCase;
 
 class AccountDetailsTest extends TestCase
@@ -205,5 +207,52 @@ class AccountDetailsTest extends TestCase
         $this->app['auth']->forgetGuards();
         app('tymon.jwt')->unsetToken();
         $this->flushHeaders()->postJson('/api/v1/me/email/confirm', ['code' => '123456'])->assertStatus(401);
+    }
+
+    public function test_t_c_e2_07_05_user_sets_and_clears_their_area(): void
+    {
+        app(LocationTree::class)->forget();
+        $cairo = Location::factory()->create(['name' => ['ar' => 'القاهرة', 'en' => 'Cairo']]);
+        $area = Location::factory()->areaOf($cairo)->create(['name' => ['ar' => 'مدينة نصر', 'en' => null]]);
+        $user = $this->user();
+        [$access] = $this->signIn($user);
+
+        $this->withHeader('Accept-Language', 'ar')->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => $area->id])
+            ->assertOk()
+            ->assertJsonPath('data.area', ['id' => $area->id, 'name' => 'مدينة نصر', 'governorate' => ['id' => $cairo->id, 'name' => 'القاهرة']]);
+        $this->assertSame($area->id, $user->refresh()->area_id);
+
+        $this->bearer($access)->withHeader('Accept-Language', 'en')->putJson('/api/v1/me/area', ['area_id' => $area->id])
+            ->assertOk()->assertJsonPath('data.area.name', 'مدينة نصر')->assertJsonPath('data.area.governorate.name', 'Cairo');
+
+        $this->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => null])->assertOk()->assertJsonPath('data.area', null);
+        $this->assertNull($user->refresh()->area_id);
+        $this->asUser('PUT', '/api/v1/me/area', $access, [])->assertStatus(422)->assertJsonPath('code', 'validation.failed');
+    }
+
+    public function test_t_c_e2_07_06_account_area_must_be_a_visible_area(): void
+    {
+        app(LocationTree::class)->forget();
+        $cairo = Location::factory()->create();
+        $area = Location::factory()->areaOf($cairo)->create();
+        $hiddenArea = Location::factory()->areaOf($cairo)->hidden()->create();
+        $hiddenGovernorate = Location::factory()->hidden()->create();
+        $areaUnderHidden = Location::factory()->areaOf($hiddenGovernorate)->create();
+        $user = $this->user();
+        [$access] = $this->signIn($user);
+
+        foreach ([$cairo->id, $hiddenArea->id, $areaUnderHidden->id, 999999] as $refused) {
+            $this->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => $refused])->assertStatus(422)->assertJsonPath('code', 'locations.must_be_area');
+        }
+        $this->assertNull($user->refresh()->area_id);
+
+        $this->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => $area->id])->assertOk();
+        $this->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => $hiddenArea->id])->assertStatus(422);
+        $this->assertSame($area->id, $user->refresh()->area_id);
+
+        $area->forceFill(['hidden_at' => now()])->save();
+        app(LocationTree::class)->forget();
+        $this->asUser('PUT', '/api/v1/me/area', $access, ['area_id' => $area->id])->assertOk()->assertJsonPath('data.area.id', $area->id);
+        $this->assertSame($area->id, $user->refresh()->area_id);
     }
 }
