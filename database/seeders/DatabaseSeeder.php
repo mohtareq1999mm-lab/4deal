@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AuthorizationSeeder::class,
             SettingsSeeder::class,
-            AdminSeeder::class,
+            // AdminSeeder::class,
             IdentitySeeder::class,
             AuditSeeder::class,
             CatalogSeeder::class,
