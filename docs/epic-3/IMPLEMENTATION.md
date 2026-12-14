@@ -105,7 +105,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - Approve and reject revisions in the queue (D19, D20), supersede, media keep-and-add, file deletion after an approved edit.
 - Tests: TC-E3-04-01 to 14, TC-E3-06-01 to 05, TC-E2-01-31 (edit), TC-E2-04-11, TC-E2-06-07, 08, 12.
 
-### [ ] S8 Pause, resume, delete, expiry, renew and purge (E3-05, E3-03)
+### [x] S8 Pause, resume, delete, expiry, renew and purge (E3-05, E3-03)
 - `POST /api/v1/me/ads/{ad}/pause`, `/resume`, `/renew`, `DELETE /api/v1/me/ads/{ad}`.
 - `ads:expire` and `ads:purge` daily, scheduled, `AdExpired`, `AdPurged`.
 - Tests: TC-E3-05-01 to 10, TC-E3-03-06 to 14, TC-E2-01-29, TC-E2-01-31 (pause, renew).
