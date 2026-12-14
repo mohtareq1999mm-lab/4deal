@@ -45,4 +45,11 @@ interface MediaUploadRepository
      * @return Collection<int, MediaUpload>
      */
     public function ofClosedRevisionsDecidedBefore(Carbon $before): Collection;
+
+    /**
+     * Detaches uploads from their ad (their files are then deleted only if the reference check allows it).
+     *
+     * @param  list<int>  $ids
+     */
+    public function releaseFromAd(array $ids): void;
 }

@@ -15,4 +15,5 @@ return [
     'field_options_reordered' => 'Options reordered.',
     'locations_reordered' => 'Locations reordered.',
     'location_removed' => 'Location removed.',
+    'ad_contact_event_recorded' => 'Contact event recorded.',
 ];

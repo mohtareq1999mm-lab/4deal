@@ -2,10 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Ads\Http\AdController;
+use Modules\Ads\Http\AdEditController;
 use Modules\Ads\Http\AdminAdController;
 use Modules\Ads\Http\AdminAdMoveController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
+use Modules\Ads\Http\PublicAdController;
 
 // The group is prefixed `api/v1` by AdsServiceProvider.
 Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
@@ -14,6 +16,8 @@ Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
     Route::get('me/ads', [OwnerAdController::class, 'index']);
     Route::get('me/ads/{ad}', [OwnerAdController::class, 'show'])->whereNumber('ad');
     Route::get('me/allowance', [OwnerAdController::class, 'allowance']);
+    Route::put('me/ads/{ad}', [AdEditController::class, 'update'])->whereNumber('ad');
+    Route::post('me/ads/{ad}/replace', [AdEditController::class, 'replace'])->whereNumber('ad');
 });
 
 Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:ads.review'])->group(function (): void {
@@ -28,4 +32,11 @@ Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'a
     Route::post('move-batches', [AdminAdMoveController::class, 'startBatch']);
     Route::get('move-batches/{batch}', [AdminAdMoveController::class, 'showBatch'])->whereNumber('batch');
     Route::post('{ad}/move', [AdminAdMoveController::class, 'move'])->whereNumber('ad');
+});
+
+// `{ad}` is the number or `{number}-{anything}` (D35); the controller takes the number.
+Route::get('ads/{ad}', [PublicAdController::class, 'show'])->where('ad', '\d+(-.*)?');
+Route::middleware(['auth:api', 'account.active:api', 'throttle:ad-contact'])->group(function (): void {
+    Route::post('ads/{ad}/contact', [PublicAdController::class, 'reveal'])->where('ad', '\d+(-.*)?');
+    Route::post('ads/{ad}/contact-events', [PublicAdController::class, 'recordEvent'])->where('ad', '\d+(-.*)?');
 });
