@@ -95,4 +95,32 @@ interface AdRepository
      * @param  array<string, mixed>  $attributes
      */
     public function updateRevision(AdRevision $revision, array $attributes): AdRevision;
+
+    /**
+     * Replaces the value rows of the given fields (and only those) with `$rows`.
+     *
+     * @param  list<int>  $fieldIds
+     * @param  list<array<string, mixed>>  $rows
+     */
+    public function replaceFieldValues(Ad $ad, array $fieldIds, array $rows): void;
+
+    /**
+     * Replaces the media rows of the given slots (a category field id, or null for the gallery) with `$rows` and returns
+     * the upload ids the removed rows used.
+     *
+     * @param  list<int|null>  $slots
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<int>
+     */
+    public function replaceMedia(Ad $ad, array $slots, array $rows): array;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function createRevision(Ad $ad, array $attributes): AdRevision;
+
+    /**
+     * Soft deletes the ad.
+     */
+    public function delete(Ad $ad): void;
 }

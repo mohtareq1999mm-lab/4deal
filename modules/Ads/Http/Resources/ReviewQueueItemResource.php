@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Ads\Enums\ReviewType;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Support\AdSnapshot;
+use Modules\Catalog\Services\CategoryFieldValidator;
 
 /**
- * One item of the review queue (E3-02 frontend contract). Load `category`, `user` and `openRevision` first.
+ * One item of the review queue (E3-02 frontend contract). Load `category`, `user`, `openRevision`, `fieldValues` and `media` first.
  *
  * @property Ad $resource
  */
@@ -43,10 +45,12 @@ class ReviewQueueItemResource extends JsonResource
         $current = [];
         $changed = [];
 
-        foreach ($payload as $field => $proposed) {
-            $current[$field] = $ad->getAttribute($field);
+        $snapshot = $revision === null ? [] : AdSnapshot::of($ad, app(CategoryFieldValidator::class)->fieldTypes($ad->category));
 
-            if ($current[$field] !== $proposed) {
+        foreach ($payload as $field => $proposed) {
+            $current[$field] = $snapshot[$field] ?? null;
+
+            if (! AdSnapshot::same($current[$field], $proposed)) {
                 $changed[] = $field;
             }
         }

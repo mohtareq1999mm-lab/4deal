@@ -26,7 +26,7 @@ A new ad has empty `current`, `proposed` and `changed`; the detail view shows it
 
 Only a pending ad. `published_at` is now; `expires_at` is the end of the Cairo day `free_ad_duration_days` days later. A category hidden after the ad was submitted does not block approval. Audited as `ad.approved`; the owner gets a queued email and `AdApproved` fires after commit.
 
-Approving an open revision is added by the edits ticket (S7): until then an ad that is not pending answers 409.
+An ad that is not pending is approved through its open revision (edit or replacement, see `edits.md`): status and dates stay, the answer is the ad (the new ad after a replacement). With nothing waiting for review the answer is 409 `ads.invalid_state`. Audited as `ad.approved` with the revision type.
 
 ## Reject
 

@@ -95,12 +95,12 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - Approved and rejected mails, `AdApproved`, `AdRejected`, audit.
 - Tests: TC-E3-02-01 to 09, TC-E2-01-30.
 
-### [ ] S6 Public ad, address and contact (E3-09, E3-10)
+### [x] S6 Public ad, address and contact (E3-09, E3-10)
 - `GET /api/v1/ads/{ad}` (id or id-slug), `AdSlug`, public resource without numbers.
 - `POST /api/v1/ads/{ad}/contact`, `POST /api/v1/ads/{ad}/contact-events`, throttles, `ad_contact_events`.
 - Tests: TC-E3-09-01 to 08, TC-E3-10-01 to 05, TC-E2-01-32.
 
-### [ ] S7 Edits, revisions, replacement and resubmission (E3-04, E3-06)
+### [x] S7 Edits, revisions, replacement and resubmission (E3-04, E3-06)
 - `PUT /api/v1/me/ads/{ad}` (in place for pending; `edit` revision for published; resubmit for rejected never-approved), `POST /api/v1/me/ads/{ad}/replace`.
 - Approve and reject revisions in the queue (D19, D20), supersede, media keep-and-add, file deletion after an approved edit.
 - Tests: TC-E3-04-01 to 14, TC-E3-06-01 to 05, TC-E2-01-31 (edit), TC-E2-04-11, TC-E2-06-07, 08, 12.
