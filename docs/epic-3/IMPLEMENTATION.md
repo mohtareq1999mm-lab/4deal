@@ -119,9 +119,47 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - `POST /api/v1/admin/ads/{ad}/move`, `POST /api/v1/admin/ads/move-batches`, `GET /api/v1/admin/ads/move-batches/{batch}`, `MoveAdBatch` job, summary mail per owner, `AdMoved`, audit per ad.
 - Tests: TC-E3-07-01 to 06, 09 to 12, TC-E2-06-12.
 
-### [ ] S11 Epic close
+### [x] S11 Epic close
 - Scramble: every new endpoint has a summary and `@errors`; `ApiDocumentationTest` passes; `docs/epic-3/api/` markdown references, including the presigned upload flow.
 - `commendfile.md` lists the three scheduled commands, the settings and `permissions:sync`.
 - Sample ads in a seeder (sample data only, outside production).
 - Run all done checks, re-read every spec, mark manual cases, update `PROJECT_LOG.md` "Current state", write the hand-over for the packages epic, Epic 7 and Epic 9 (PLAN.md D45).
 - Done when: all suites, PHPStan and Pint pass, and the user has reviewed the branch before merging into `dev`.
+
+## Hand-over (S11, PLAN D45)
+
+Epic 3 is closed. Read this before starting the packages epic, Epic 7 or Epic 9.
+
+### Packages epic
+
+- Add the `subscription` value to the ad `source` column (`free` is the only value now). Slot counting (`AllowanceService`) counts every held ad regardless of source today; split free slots from package ads when you add it.
+- Let the user choose free or subscription at submission; per-package media limits replace the category limits for package ads.
+- Delete package ads 7 days after a subscription ends without renewal, with a notice to the owner. Use `AdPurged` so reviews and files go too.
+- New settings: none from Epic 3 beyond `free_ad_slots`, `free_ad_duration_days` and `free_allowance_renews_monthly`. The "package needed" answer when renewal is off already exists (E3-03).
+
+### Epic 7 (listings and search)
+
+- An ad past `expires_at` stays `live` until the next `ads:expire` run (daily at 00:05 Africa/Cairo). Every listing, search and detail query must also filter `expires_at > now()`, not only `status = live`.
+- Only the last approved version is public. Read the ad row, never the open revision.
+- Choose the date behind the "New" badge. Proposal: `published_at`, so a renewed ad is new again. Edits, replacements, moves and reinstatements never change it.
+- Reindex on `AdMoved`, `AdExpired`, `AdPurged`, status changes (approve, pause, resume, suspend, reinstate, renew) and `CategorySubtreeMoved`.
+- TC-E2-07-10 (filter ads by location) is a manual case that waits for the Epic 7 filters.
+- Ad cards link to `/ads/{id}-{slug}`; an old slug still resolves (D35).
+
+### Epic 9 (reviews)
+
+- Listen to `AdPurged` and remove the ad's reviews. Do not change the stored stars. A replacement ad starts with no reviews or counts.
+
+### Manual test cases
+
+These need a browser or a real device and have no automated test.
+
+| Case | What to check |
+|---|---|
+| TC-E3-09-08 | Sign-in from the contact button returns the user to the same ad (frontend). |
+| TC-E3-10-05 | An old ad address redirects to the new one in the frontend (the API answers the new address, D35). |
+| TC-E2-07-10 | Filter ads by location, with the Epic 7 filters. |
+
+### Run on deploy
+
+`php artisan permissions:sync` (adds `ads.review`, `ads.move`, `ads.suspend` and gives them to the super-admin role). The three scheduled commands (`ads:clean-media`, `ads:expire`, `ads:purge`) run from `routes/console.php` on one server; cron must call `schedule:run` every minute. Sample ads: `php artisan db:seed --class="Modules\Ads\Database\Seeders\AdsSeeder"`, never in production.

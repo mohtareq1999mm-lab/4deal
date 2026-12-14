@@ -176,6 +176,28 @@ class ApiDocumentationTest extends TestCase
         }
     }
 
+    public function test_every_epic_3_route_has_summary_permission_tests_and_error_codes(): void
+    {
+        $operations = [];
+
+        foreach ($this->document()['paths'] as $path => $methods) {
+            foreach ($methods as $method => $operation) {
+                if (in_array('Ads', $operation['tags'] ?? [], true)) {
+                    $operations["$method $path"] = $operation;
+                }
+            }
+        }
+
+        $this->assertCount(24, $operations, 'Epic 3 added 24 operations: update this number when one is added or removed.');
+
+        foreach ($operations as $key => $operation) {
+            $this->assertNotSame('', trim($operation['summary'] ?? ''), "$key has no summary");
+            $this->assertStringContainsString('**Permission:**', $operation['description'] ?? '', "$key does not state its permission");
+            $this->assertMatchesRegularExpression('/\*\*Tests:\*\* TC-E3-\d\d-\d\d/', $operation['description'] ?? '', "$key does not list its covering test cases");
+            $this->assertStringContainsString('**Errors', $operation['description'] ?? '', "$key has no error list");
+        }
+    }
+
     public function test_envelope_and_error_codes_are_documented(): void
     {
         $document = $this->document();

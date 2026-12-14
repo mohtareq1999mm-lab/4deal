@@ -32,7 +32,7 @@ php artisan storage:link
 ## 2. Permissions & First Admin (Required on Deploy)
 
 ```bash
-# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard (including categories.manage from Catalog and locations.manage from Locations), and assign all of them to the super-admin role (run on every deploy)
+# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard (including categories.manage from Catalog, locations.manage from Locations, and ads.review, ads.move and ads.suspend from Ads), and assign all of them to the super-admin role (run on every deploy)
 php artisan permissions:sync
 
 # Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
@@ -47,8 +47,11 @@ php artisan catalog:ensure-gallery-fields
 ## 3. Seeders (Local Testing & Sample Data)
 
 ```bash
-# Seed reference data (legal documents v1, governorates and sample areas) everywhere. Outside production also seed sample data in this order: Authorization -> Settings -> Admin -> Identity -> Audit -> Catalog. In production only the reference data runs; use permissions:sync and admin:create-first instead.
+# Seed reference data (legal documents v1, governorates and sample areas) everywhere. Outside production also seed sample data in this order: Authorization -> Settings -> Admin -> Identity -> Audit -> Catalog -> Ads. In production only the reference data runs; use permissions:sync and admin:create-first instead.
 php artisan db:seed
+
+# Seed only sample ads (one per status, for user@4deal.test, in existing leaf categories and areas; never in production; does nothing when any ad exists)
+php artisan db:seed --class="Modules\Ads\Database\Seeders\AdsSeeder"
 
 # Seed only permissions and sample Arabic roles
 php artisan db:seed --class="Modules\Authorization\Database\Seeders\AuthorizationSeeder"
@@ -105,6 +108,8 @@ php artisan ads:expire
 # Permanently remove ads deleted more than one month ago, with their values, revisions, contact events and files.
 # Scheduled daily (00:00, one server) in routes/console.php
 php artisan ads:purge
+
+# Ad settings (no command; the Admin changes them with PUT /api/v1/admin/settings/{key}, defaults come from the settings registry): free_ad_slots (default 2, 0 to 100, applies at the next submission), free_ad_duration_days (default 10, 1 to 365, applies to ads published or renewed after the change), free_allowance_renews_monthly (default true, applies immediately)
 ```
 
 ---
