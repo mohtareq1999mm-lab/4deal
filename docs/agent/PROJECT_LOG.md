@@ -190,3 +190,6 @@ CI green on `cb6fa78`. `/code-review` of `epic-3` against `origin/dev` (standard
 - D46 added to `docs/epic-3/PLAN.md`: resume of an expired ad is refused with 409.
 - Row locks on move, suspension, review and lifecycle verified by reading the code; all lock inside the transaction.
 Left alone (judgement calls): resources using `app()` lookups, bare status strings, `startBatch` arguments. TC-E2-06-12 edit side is already in `EditAdTest`. Implementer gate: Unit 106, Integration 100 (1 skipped), Feature 385, System 34, Acceptance 8, Pint, PHPStan, `composer audit` clean (ran with CACHE_STORE=array locally).
+
+## 2026-12-14 - Epic 3 handed to review
+CI green on `62a0043`. Draft PR #52 (`epic-3` into `dev`) marked ready for review. Spec #41 and tickets #42 to #51 closed. All implementer worktrees and their branches removed (all were merged into `epic-3`). Not touched: the untracked `.ai/` folder in the main repo.
