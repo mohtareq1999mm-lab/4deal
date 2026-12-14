@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
 use Modules\Ads\Http\Requests\MoveAdRequest;
 use Modules\Ads\Http\Requests\StartMoveBatchRequest;
 use Modules\Ads\Http\Resources\AdminAdDetailResource;
@@ -16,6 +16,8 @@ use Modules\Ads\Services\AdMoveService;
 
 class AdminAdMoveController extends Controller
 {
+    use ResolvesSignedInActor;
+
     public function __construct(private AdMoveService $moves) {}
 
     /**
@@ -89,11 +91,5 @@ class AdminAdMoveController extends Controller
     public function showBatch(int $batch): JsonResponse
     {
         return ApiResponse::success(new AdMoveBatchResource($this->moves->batch($batch)));
-    }
-
-    private function admin(Request $request): Admin
-    {
-        /** @var Admin */
-        return $request->user('admin');
     }
 }

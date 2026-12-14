@@ -5,10 +5,10 @@ namespace Modules\Ads\Http;
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Dedoc\Scramble\Attributes\Response;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
 use Modules\Ads\Http\Requests\ListAdsForAdminRequest;
 use Modules\Ads\Http\Requests\RejectAdRequest;
 use Modules\Ads\Http\Requests\ReviewQueueRequest;
@@ -19,6 +19,8 @@ use Modules\Ads\Services\AdReviewService;
 
 class AdminAdController extends Controller
 {
+    use ResolvesSignedInActor;
+
     public function __construct(private AdReviewService $review) {}
 
     /**
@@ -41,7 +43,7 @@ class AdminAdController extends Controller
     {
         $page = $this->review->queue($request->validated(), ApiResponse::perPage($request));
 
-        return ApiResponse::success(ReviewQueueItemResource::collection($page->items())->resolve(), $this->meta($page));
+        return ApiResponse::success(ReviewQueueItemResource::collection($page->items())->resolve(), ApiResponse::pageMeta($page));
     }
 
     /**
@@ -64,7 +66,7 @@ class AdminAdController extends Controller
     {
         $page = $this->review->list($request->safe()->except(['per_page', 'page']), ApiResponse::perPage($request));
 
-        return ApiResponse::success(AdminAdResource::collection($page->items())->resolve(), $this->meta($page));
+        return ApiResponse::success(AdminAdResource::collection($page->items())->resolve(), ApiResponse::pageMeta($page));
     }
 
     /**
@@ -132,19 +134,5 @@ class AdminAdController extends Controller
     public function reject(RejectAdRequest $request, int $ad): JsonResponse
     {
         return ApiResponse::success(new AdminAdDetailResource($this->review->reject($this->admin($request), $ad, $request->validated('reason'))));
-    }
-
-    /**
-     * @return array{page: int, per_page: int, total: int, last_page: int}
-     */
-    private function meta(LengthAwarePaginator $page): array
-    {
-        return ['page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()];
-    }
-
-    private function admin(Request $request): Admin
-    {
-        /** @var Admin */
-        return $request->user('admin');
     }
 }

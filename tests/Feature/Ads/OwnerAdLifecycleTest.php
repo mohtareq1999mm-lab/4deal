@@ -62,6 +62,20 @@ class OwnerAdLifecycleTest extends TestCase
         $this->assertSame(AdStatus::Paused, $ad->fresh()->status);
         $this->getJson("/api/v1/me/ads/{$ad->id}")->assertOk()->assertJsonPath('data.status', 'paused');
         $this->getJson('/api/v1/me/ads?status=paused')->assertOk()->assertJsonCount(1, 'data');
+
+        $this->app['auth']->forgetGuards();
+        app('tymon.jwt')->unsetToken();
+        $this->withoutToken()->getJson("/api/v1/ads/{$ad->id}")->assertNotFound();
+    }
+
+    public function test_pause_runs_the_posting_check_and_leaves_the_ad_live_when_it_fails(): void
+    {
+        $main = Category::factory()->create();
+        $ad = $this->ad('live', ['category_id' => $main->id]);
+
+        $this->postJson("/api/v1/me/ads/{$ad->id}/pause")->assertStatus(422)->assertJsonPath('code', 'catalog.category_not_postable');
+
+        $this->assertSame(AdStatus::Live, $ad->fresh()->status);
     }
 
     public function test_t_c_e3_05_02_resume_makes_the_ad_public_again(): void

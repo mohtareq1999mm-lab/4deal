@@ -114,11 +114,25 @@ class MediaUploadService
     /**
      * Marks verified uploads as used by an ad, or by a revision of it (D39: this is what the reference check reads).
      *
+     * Uploads that were unattached when verified are claimed with a conditional UPDATE; if another request got one
+     * first, refuses with 422 `media.invalid_upload` so the caller's transaction rolls back. Uploads already tied to
+     * the ad or its open revision are re-pointed as before.
+     *
      * @param  Collection<int, MediaUpload>  $uploads
+     *
+     * @throws ApiException
      */
     public function attach(Collection $uploads, ?int $adId = null, ?int $adRevisionId = null): void
     {
-        $this->uploads->markAttached($uploads->modelKeys(), $adId, $adRevisionId);
+        [$fresh, $reused] = $uploads->partition(fn (MediaUpload $upload): bool => $upload->attached_at === null);
+
+        if ($fresh->isNotEmpty() && $this->uploads->claimUnattached($fresh->modelKeys(), $adId, $adRevisionId) !== $fresh->count()) {
+            throw new ApiException(ErrorCode::MediaInvalidUpload, ['uploads' => $fresh->mapWithKeys(fn (MediaUpload $upload): array => [$upload->id => 'attached'])->all()]);
+        }
+
+        if ($reused->isNotEmpty()) {
+            $this->uploads->markAttached($reused->modelKeys(), $adId, $adRevisionId);
+        }
     }
 
     /**

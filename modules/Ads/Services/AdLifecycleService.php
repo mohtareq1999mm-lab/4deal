@@ -38,7 +38,7 @@ class AdLifecycleService
     /**
      * Hides a live ad from visitors (D14). The clock keeps running and an open revision is untouched.
      *
-     * @throws ApiException 404 not the owner's ad; 409 `ads.invalid_state` when the ad is not live
+     * @throws ApiException 404 not the owner's ad; 409 `ads.invalid_state` when the ad is not live; 422 when the category cannot keep ads
      */
     public function pause(User $user, int $adId): Ad
     {
@@ -47,6 +47,7 @@ class AdLifecycleService
                 throw new ApiException(ErrorCode::AdsInvalidState);
             }
 
+            $this->posting->assertCanKeepAd($ad->category_id);
             $this->ads->update($ad, ['status' => AdStatus::Paused]);
         });
     }

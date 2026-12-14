@@ -7,7 +7,7 @@ use Modules\Ads\Models\MediaUpload;
 
 /**
  * The gallery and the media fields of a clean ad input as ordered rows (an upload id or a video link each), and the
- * rows of `ad_media` they become. Used by edit, replace and revision approval.
+ * rows of `ad_media` they become. Used by create, edit, replace and revision approval.
  */
 final class AdMediaPlan
 {

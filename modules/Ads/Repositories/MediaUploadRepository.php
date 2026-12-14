@@ -24,6 +24,14 @@ interface MediaUploadRepository
      */
     public function markAttached(array $ids, ?int $adId, ?int $adRevisionId): void;
 
+    /**
+     * Attaches only the rows still unattached, in one UPDATE, so a parallel claim of the same row loses.
+     *
+     * @param  list<int>  $ids
+     * @return int rows claimed
+     */
+    public function claimUnattached(array $ids, ?int $adId, ?int $adRevisionId): int;
+
     public function delete(MediaUpload $upload): void;
 
     /**

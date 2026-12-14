@@ -25,6 +25,12 @@ class EloquentMediaUploadRepository implements MediaUploadRepository
         MediaUpload::query()->whereKey($ids)->update(['attached_at' => now(), 'ad_id' => $adId, 'ad_revision_id' => $adRevisionId]);
     }
 
+    public function claimUnattached(array $ids, ?int $adId, ?int $adRevisionId): int
+    {
+        return MediaUpload::query()->whereKey($ids)->whereNull('attached_at')
+            ->update(['attached_at' => now(), 'ad_id' => $adId, 'ad_revision_id' => $adRevisionId]);
+    }
+
     public function delete(MediaUpload $upload): void
     {
         $upload->delete();

@@ -40,12 +40,7 @@ class OwnerAdController extends Controller
         $user = $request->user('api');
         $page = $this->ads->paginateOwned($user, $request->validated('status'), ApiResponse::perPage($request));
 
-        return ApiResponse::success(OwnerAdResource::collection($page->items())->resolve(), [
-            'page' => $page->currentPage(),
-            'per_page' => $page->perPage(),
-            'total' => $page->total(),
-            'last_page' => $page->lastPage(),
-        ]);
+        return ApiResponse::success(OwnerAdResource::collection($page->items())->resolve(), ApiResponse::pageMeta($page));
     }
 
     /**

@@ -13,6 +13,7 @@ use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\MediaUpload;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Ads\Support\AdFieldValues;
+use Modules\Ads\Support\AdMediaPlan;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Catalog\Services\CategoryPostingRules;
@@ -48,7 +49,7 @@ class AdService
         $category = $this->posting->assertCanReceiveNewAd((int) $input['category_id']);
         $clean = $this->input->validateFor($category, $input);
         $types = $this->fields->fieldTypes($category);
-        $media = $this->mediaPlan($clean, $types);
+        $media = AdMediaPlan::of($clean, $types);
         $uploads = $this->uploads->verify($user, $category, array_keys($media['uploads']))->keyBy('id');
         $this->assertUploadsMatchTheirFields($uploads, $media['uploads']);
 
@@ -72,7 +73,7 @@ class AdService
                 'submitted_at' => now(),
             ]);
             $this->ads->addFieldValues($ad, AdFieldValues::toRows($types, $clean['values']));
-            $this->ads->addMedia($ad, array_map(fn (array $row): array => $this->mediaRow($row, $uploads), $media['rows']));
+            $this->ads->addMedia($ad, array_map(fn (array $row): array => AdMediaPlan::mediaRow($row, $uploads), $media['rows']));
             $this->uploads->attach($uploads->values(), $ad->id);
 
             return $this->ads->loadOwnerView($ad);
@@ -96,40 +97,6 @@ class AdService
     }
 
     /**
-     * The gallery and the media fields as ordered rows (an upload id or a video link each), and the field every upload
-     * id is used for (null for the gallery).
-     *
-     * @param  array{gallery: list<int>, values: array<int, mixed>}  $clean
-     * @param  array<int, string>  $types
-     * @return array{rows: list<array{field: int|null, upload: int|null, link: string|null, position: int}>, uploads: array<int, int|null>}
-     */
-    private function mediaPlan(array $clean, array $types): array
-    {
-        $rows = [];
-        $uploads = [];
-        $slots = [[null, $clean['gallery']]];
-
-        foreach ($types as $fieldId => $type) {
-            if (in_array($type, AdFieldValues::MEDIA_TYPES, true)) {
-                $slots[] = [$fieldId, (array) ($clean['values'][$fieldId] ?? [])];
-            }
-        }
-
-        foreach ($slots as [$fieldId, $items]) {
-            foreach (array_values($items) as $position => $item) {
-                $isUpload = is_int($item) || ctype_digit((string) $item);
-                $rows[] = ['field' => $fieldId, 'upload' => $isUpload ? (int) $item : null, 'link' => $isUpload ? null : (string) $item, 'position' => $position];
-
-                if ($isUpload) {
-                    $uploads[(int) $item] = $fieldId;
-                }
-            }
-        }
-
-        return ['rows' => $rows, 'uploads' => $uploads];
-    }
-
-    /**
      * An upload made for one field (or the gallery) cannot be used for another.
      *
      * @param  Collection<int, MediaUpload>  $uploads
@@ -150,26 +117,5 @@ class AdService
         if ($wrong !== []) {
             throw new ApiException(ErrorCode::MediaInvalidUpload, ['uploads' => $wrong]);
         }
-    }
-
-    /**
-     * @param  array{field: int|null, upload: int|null, link: string|null, position: int}  $row
-     * @param  Collection<int, MediaUpload>  $uploads
-     * @return array<string, mixed>
-     */
-    private function mediaRow(array $row, Collection $uploads): array
-    {
-        $upload = $row['upload'] === null ? null : $uploads->get($row['upload']);
-
-        return [
-            'category_field_id' => $row['field'],
-            'media_upload_id' => $upload?->id,
-            'kind' => $upload === null ? 'video' : $upload->kind,
-            'path' => $upload?->path,
-            'link' => $row['link'],
-            'size' => $upload?->declared_size,
-            'mime' => $upload?->declared_mime,
-            'position' => $row['position'],
-        ];
     }
 }

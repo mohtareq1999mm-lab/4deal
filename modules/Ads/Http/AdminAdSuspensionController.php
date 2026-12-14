@@ -8,12 +8,15 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
 use Modules\Ads\Http\Requests\SuspendAdRequest;
 use Modules\Ads\Http\Resources\AdminAdDetailResource;
 use Modules\Ads\Services\SuspensionService;
 
 class AdminAdSuspensionController extends Controller
 {
+    use ResolvesSignedInActor;
+
     public function __construct(private SuspensionService $suspensions) {}
 
     /**
@@ -59,11 +62,5 @@ class AdminAdSuspensionController extends Controller
     public function reinstate(Request $request, int $ad): JsonResponse
     {
         return ApiResponse::success(new AdminAdDetailResource($this->suspensions->reinstate($this->admin($request), $ad)));
-    }
-
-    private function admin(Request $request): Admin
-    {
-        /** @var Admin */
-        return $request->user('admin');
     }
 }

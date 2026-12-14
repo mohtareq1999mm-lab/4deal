@@ -97,6 +97,33 @@ class MediaUploadVerificationTest extends TestCase
         $this->refusedWith($upload, $user, 'attached');
     }
 
+    /**
+     * Proves the claim is conditional on the row, not on the stale model checked earlier: two requests that both passed
+     * verify() cannot both attach the same upload. A real parallel run is not simulated; the second attach runs after
+     * the first has committed, which is the state a blocked UPDATE sees on MySQL.
+     */
+    public function test_a_stale_verified_upload_cannot_be_attached_a_second_time(): void
+    {
+        $user = User::factory()->create();
+        $upload = $this->stored($user, $this->png());
+        $service = app(MediaUploadService::class);
+        $first = Ad::factory()->create(['user_id' => $user->id, 'category_id' => $this->category->id]);
+        $second = Ad::factory()->create(['user_id' => $user->id, 'category_id' => $this->category->id]);
+
+        $verifiedByBoth = $service->verify($user, $this->category, [$upload->id]);
+        $service->attach($verifiedByBoth, adId: $first->id);
+
+        try {
+            $service->attach($verifiedByBoth, adId: $second->id);
+            $this->fail('The upload was attached twice.');
+        } catch (ApiException $exception) {
+            $this->assertSame('media.invalid_upload', $exception->errorCode->value);
+            $this->assertSame([$upload->id => 'attached'], $exception->errors['uploads']);
+        }
+
+        $this->assertSame($first->id, $upload->fresh()->ad_id);
+    }
+
     public function test_t_c_e3_01_10_upload_of_another_user_or_already_attached_is_refused(): void
     {
         $owner = User::factory()->create();

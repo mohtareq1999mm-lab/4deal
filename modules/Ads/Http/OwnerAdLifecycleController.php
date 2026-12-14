@@ -7,12 +7,15 @@ use App\Support\Api\ApiResponse;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
 use Modules\Ads\Http\Resources\OwnerAdResource;
 use Modules\Ads\Services\AdLifecycleService;
 use Modules\Identity\Models\User;
 
 class OwnerAdLifecycleController extends Controller
 {
+    use ResolvesSignedInActor;
+
     public function __construct(private AdLifecycleService $lifecycle) {}
 
     /**
@@ -108,11 +111,5 @@ class OwnerAdLifecycleController extends Controller
         $this->lifecycle->delete($this->user($request), $ad);
 
         return ApiResponse::message('ad_deleted');
-    }
-
-    private function user(Request $request): User
-    {
-        /** @var User */
-        return $request->user('api');
     }
 }
