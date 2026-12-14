@@ -60,6 +60,11 @@ enum ErrorCode: string
     case AdsInvalidState = 'ads.invalid_state';
     case AdsNoFreeSlot = 'ads.no_free_slot';
     case AdsContactRequired = 'ads.contact_required';
+    case AdsDeleteNotAllowed = 'ads.delete_not_allowed';
+    case AdsRenewalDisabled = 'ads.renewal_disabled';
+    case AdsRenewNotYet = 'ads.renew_not_yet';
+    case AdsRevisionPending = 'ads.revision_pending';
+    case AdsNeedsEdit = 'ads.needs_edit';
     case MediaInvalidUpload = 'media.invalid_upload';
     case ServerError = 'server.error';
 
@@ -70,7 +75,9 @@ enum ErrorCode: string
             self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::AdsContactRequired, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot => 409,
-            self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
+            self::AdsNeedsEdit => 422,
+            self::AdsDeleteNotAllowed, self::AdsRenewalDisabled, self::AdsRenewNotYet, self::AdsRevisionPending => 409,
+            self::CannotEditOwnRoles,self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,
             self::Forbidden => 403,

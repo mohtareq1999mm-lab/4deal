@@ -1,0 +1,118 @@
+<?php
+
+namespace Modules\Ads\Http;
+
+use App\Http\Controllers\Controller;
+use App\Support\Api\ApiResponse;
+use Dedoc\Scramble\Attributes\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Ads\Http\Resources\OwnerAdResource;
+use Modules\Ads\Services\AdLifecycleService;
+use Modules\Identity\Models\User;
+
+class OwnerAdLifecycleController extends Controller
+{
+    public function __construct(private AdLifecycleService $lifecycle) {}
+
+    /**
+     * Pause my ad
+     *
+     * Hides a live ad from visitors. It stays with the owner, its open revision is untouched and the expiry clock keeps running: a paused ad expires on its date.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is not live.
+     * - 404 `http.not_found`: no such ad, or it is not yours.
+     *
+     * **Tests:** TC-E3-05-01, TC-E3-05-10, TC-E2-01-31.
+     *
+     * @errors ads.invalid_state http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, status `paused`.')]
+    public function pause(Request $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->pause($this->user($request), $ad)));
+    }
+
+    /**
+     * Resume my ad
+     *
+     * Shows a paused ad to visitors again. A category hidden in the meantime does not block it; an ad past its expiry date is not resumed.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is not paused, or its expiry date has passed.
+     * - 404 `http.not_found`: no such ad, or it is not yours.
+     *
+     * **Tests:** TC-E3-05-02, TC-E3-05-10, TC-E2-01-31.
+     *
+     * @errors ads.invalid_state http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, status `live`.')]
+    public function resume(Request $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->resume($this->user($request), $ad)));
+    }
+
+    /**
+     * Renew my expired ad
+     *
+     * Puts an expired ad live again from `renewable_at` (one month after its last publication) while `free_allowance_renews_monthly` is on. An unchanged ad that is still valid for its category form goes live without review and uses no new slot; `published_at` and `expires_at` restart. Checks run in this order: status, renewal on, month reached, no open revision, category accepts new ads, content valid.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is not expired.
+     * - 409 `ads.renewal_disabled`: free renewal is off; a package is needed.
+     * - 409 `ads.renew_not_yet`: the month has not passed; `errors.renewable_at` is the date.
+     * - 409 `ads.revision_pending`: the ad has an open revision.
+     * - 422 `catalog.category_not_postable`: the category is hidden or no longer a leaf subcategory.
+     * - 422 `ads.needs_edit`: the content no longer fits the form; `errors.fields` marks what to fix.
+     * - 404 `http.not_found`: no such ad, or it is not yours.
+     *
+     * **Tests:** TC-E3-03-06, TC-E3-03-07, TC-E3-03-09 to TC-E3-03-12, TC-E3-03-14, TC-E2-01-31.
+     *
+     * @errors ads.invalid_state ads.renewal_disabled ads.renew_not_yet ads.revision_pending catalog.category_not_postable ads.needs_edit http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, status `live`.')]
+    public function renew(Request $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->renew($this->user($request), $ad)));
+    }
+
+    /**
+     * Delete my ad
+     *
+     * Soft deletes an ad that was never approved (pending or rejected). It disappears for everyone and its slot is free at once. It is removed for good, with its files, one month later. An ad that was ever approved cannot be deleted; it can be edited or paused (`can_delete` is false on it).
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.delete_not_allowed`: the ad was approved at least once.
+     * - 404 `http.not_found`: no such ad, it is not yours, or it is already deleted.
+     *
+     * **Tests:** TC-E3-05-04 to TC-E3-05-07, TC-E3-05-10.
+     *
+     * @errors ads.delete_not_allowed http.not_found
+     */
+    #[Response(200, 'Deleted. `data` is null and `message` says so.')]
+    public function destroy(Request $request, int $ad): JsonResponse
+    {
+        $this->lifecycle->delete($this->user($request), $ad);
+
+        return ApiResponse::message('ad_deleted');
+    }
+
+    private function user(Request $request): User
+    {
+        /** @var User */
+        return $request->user('api');
+    }
+}
