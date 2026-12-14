@@ -1,4 +1,4 @@
-﻿# Epic 3: Implementation runbook
+# Epic 3: Implementation runbook
 
 This file tells an agent how to build Epic 3. `PLAN.md` explains what was decided and why (D1 to D45). This file says what to build, in what order, and how to prove each stage is done.
 
@@ -78,7 +78,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - `AdCategoryUsage` bound over `NoCategoryUsage`; `UserLocationUsage` extended with the ad check.
 - Tests: TC-E3-07-07, TC-E3-07-08, TC-E3-03-01, the transition unit tests, TC-E2-01-33.
 
-### [ ] S3 Presigned media (E3-01 media)
+### [x] S3 Presigned media (E3-01 media)
 - `MediaRules` key-based check (count, size, format) next to the file rules.
 - `POST /api/v1/ads/uploads` (throttled), `MediaUploadService` (presigned URL, `media_uploads` row), upload verification (owner, unattached, exists, real size, magic bytes), `media.invalid_upload`.
 - `ads:clean-media` daily with the reference check (D39), scheduled; `commendfile.md`.

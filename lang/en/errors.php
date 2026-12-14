@@ -74,6 +74,9 @@ return [
     'ads' => [
         'invalid_state' => 'This action is not allowed for the ad in its current state.',
     ],
+    'media' => [
+        'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

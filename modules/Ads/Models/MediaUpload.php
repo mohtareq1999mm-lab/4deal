@@ -2,8 +2,11 @@
 
 namespace Modules\Ads\Models;
 
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Ads\Database\Factories\MediaUploadFactory;
 
 /**
  * A file the user sent through a presigned URL (D37) and who uses it (D39).
@@ -20,8 +23,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $attached_at
  * @property Carbon $expires_at
  */
+#[UseFactory(MediaUploadFactory::class)]
 class MediaUpload extends Model
 {
+    /** @use HasFactory<MediaUploadFactory> */
+    use HasFactory;
+
     protected $guarded = [];
 
     protected function casts(): array

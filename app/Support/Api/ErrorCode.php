@@ -58,13 +58,14 @@ enum ErrorCode: string
     case CatalogLabelTaken = 'catalog.label_taken';
     case CatalogSystemField = 'catalog.system_field';
     case AdsInvalidState = 'ads.invalid_state';
+    case MediaInvalidUpload = 'media.invalid_upload';
     case ServerError = 'server.error';
 
     public function status(): int
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
-            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
+            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState => 409,
             self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,

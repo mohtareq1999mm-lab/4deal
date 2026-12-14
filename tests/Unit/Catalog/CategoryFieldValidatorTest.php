@@ -81,7 +81,7 @@ class CategoryFieldValidatorTest extends TestCase
 
         $refused = [
             1 => str_repeat('a', 256), 2 => str_repeat('a', 5001), 3 => 9, 4 => 42, 5 => [51, 53], 6 => 'maybe', 7 => '07/12/2026',
-            8 => ['a', 'b', 'c'], 9 => ['https://example.com/v'],
+            8 => [1, 2, 3], 9 => ['https://example.com/v'],
         ];
 
         foreach ($refused as $id => $value) {

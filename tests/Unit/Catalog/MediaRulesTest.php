@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\Catalog;
 
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 use Modules\Catalog\FieldTypes\Images;
@@ -17,18 +16,6 @@ use Tests\TestCase;
 
 class MediaRulesTest extends TestCase
 {
-    /** @var list<string> */
-    private array $temp = [];
-
-    protected function tearDown(): void
-    {
-        foreach ($this->temp as $path) {
-            @unlink($path);
-        }
-
-        parent::tearDown();
-    }
-
     /**
      * @param  array<string, int>  $overrides
      */
@@ -53,37 +40,6 @@ class MediaRulesTest extends TestCase
     }
 
     /**
-     * A real file on disk, so the type is read from its content and not from the name.
-     */
-    private function file(string $name, string $bytes, int $padKb = 0): UploadedFile
-    {
-        $path = tempnam(sys_get_temp_dir(), 'media');
-        file_put_contents($path, $bytes.str_repeat("\0", $padKb * 1024));
-        $this->temp[] = $path;
-
-        return new UploadedFile($path, $name, null, null, true);
-    }
-
-    private function image(string $format, string $name, int $padKb = 0): UploadedFile
-    {
-        $canvas = imagecreatetruecolor(8, 8);
-        ob_start();
-        match ($format) {
-            'png' => imagepng($canvas),
-            'jpg' => imagejpeg($canvas),
-            'webp' => imagewebp($canvas),
-            'gif' => imagegif($canvas),
-        };
-
-        return $this->file($name, (string) ob_get_clean(), $padKb);
-    }
-
-    private function mp4(string $name, int $padKb = 0): UploadedFile
-    {
-        return $this->file($name, "\x00\x00\x00\x20ftypisom\x00\x00\x02\x00isomiso2avc1mp41", $padKb);
-    }
-
-    /**
      * @param  array<string, list<mixed>>  $rules
      * @param  list<mixed>  $items
      */
@@ -92,27 +48,42 @@ class MediaRulesTest extends TestCase
         return ! Validator::make(['files' => $items], $rules)->fails();
     }
 
-    public function test_t_c_e2_04_03_media_rules_refuse_too_many_too_large_and_wrong_type(): void
+    public function test_t_c_e2_04_03_media_rules_refuse_too_many_ids_and_anything_that_is_not_an_id(): void
     {
         $rules = $this->media()->forField($this->field('images', ['max_files' => 2, 'max_size_mb' => 1]));
 
-        $this->assertTrue($this->passes($rules, [$this->image('jpg', 'a.jpg'), $this->image('png', 'b.png')]));
-        $this->assertTrue($this->passes($rules, [$this->image('webp', 'c.webp')]));
-        $this->assertFalse($this->passes($rules, [$this->image('jpg', 'a.jpg'), $this->image('png', 'b.png'), $this->image('webp', 'c.webp')]), 'three files over a limit of two');
-        $this->assertFalse($this->passes($rules, [$this->image('png', 'big.png', 1100)]), 'over 1 MB');
-        $this->assertFalse($this->passes($rules, [$this->image('gif', 'a.gif')]), 'GIF is not allowed');
-        $this->assertFalse($this->passes($rules, [$this->file('fake.png', 'plain text pretending to be a picture')]), 'type is read from content, not from the name');
-        $this->assertFalse($this->passes($rules, [$this->mp4('clip.mp4')]));
+        $this->assertTrue($this->passes($rules, [11, 12]));
+        $this->assertTrue($this->passes($rules, [11]));
+        $this->assertFalse($this->passes($rules, [11, 12, 13]), 'three ids over a limit of two');
+        $this->assertFalse($this->passes($rules, [0]));
+        $this->assertFalse($this->passes($rules, ['a.jpg']), 'a file name is not an upload id');
         $this->assertFalse($this->passes($rules, ['https://example.com/a.jpg']), 'an image field takes uploads only');
+    }
+
+    public function test_t_c_e2_04_03_planned_files_are_refused_over_count_size_or_format(): void
+    {
+        $rules = $this->media()->plannedFileRules('images', ['max_files' => 2, 'max_size_mb' => 1]);
+        $file = fn (string $mime, int $size = 1000, string $kind = 'image'): array => ['kind' => $kind, 'size' => $size, 'mime' => $mime];
+
+        $this->assertTrue($this->passes($rules, [$file('image/jpeg'), $file('image/png')]));
+        $this->assertTrue($this->passes($rules, [$file('image/webp', 1024 * 1024)]));
+        $this->assertFalse($this->passes($rules, [$file('image/jpeg'), $file('image/png'), $file('image/webp')]), 'three files over a limit of two');
+        $this->assertFalse($this->passes($rules, [$file('image/png', 1024 * 1024 + 1)]), 'over 1 MB');
+        $this->assertFalse($this->passes($rules, [$file('image/gif')]), 'GIF is not allowed');
+        $this->assertFalse($this->passes($rules, [$file('video/mp4', 1000, 'video')]));
+        $this->assertFalse($this->passes($rules, []), 'nothing planned');
+        $this->assertFalse($this->passes($rules, [$file('image/png', 0)]));
     }
 
     public function test_t_c_e2_04_03_a_field_without_limits_uses_the_settings(): void
     {
-        $rules = $this->media(['default_max_images_per_ad' => 1, 'max_image_size_mb' => 1])->forField($this->field('images', null));
+        $media = $this->media(['default_max_images_per_ad' => 1, 'max_image_size_mb' => 1]);
+        $rules = $media->forField($this->field('images', null));
+        $planned = $media->plannedFileRules('images', []);
 
-        $this->assertTrue($this->passes($rules, [$this->image('png', 'a.png')]));
-        $this->assertFalse($this->passes($rules, [$this->image('png', 'a.png'), $this->image('png', 'b.png')]));
-        $this->assertFalse($this->passes($rules, [$this->image('png', 'big.png', 1100)]));
+        $this->assertTrue($this->passes($rules, [1]));
+        $this->assertFalse($this->passes($rules, [1, 2]));
+        $this->assertFalse($this->passes($planned, [['kind' => 'image', 'size' => 1024 * 1024 + 1, 'mime' => 'image/png']]));
     }
 
     public function test_t_c_e2_04_04_video_mode_upload_link_or_both_and_youtube_only(): void
@@ -124,11 +95,8 @@ class MediaRulesTest extends TestCase
         $link = $this->media()->forField($this->field('video', ['mode' => 'link']));
         $both = $this->media()->forField($this->field('video', ['mode' => 'both']));
 
-        $this->assertTrue($this->passes($upload, [$this->mp4('a.mp4')]));
+        $this->assertTrue($this->passes($upload, [7]));
         $this->assertFalse($this->passes($upload, [$links[0]]));
-        $this->assertFalse($this->passes($upload, [$this->file('a.mp4', 'not a video at all')]), 'type is read from content');
-        $this->assertFalse($this->passes($upload, [$this->image('png', 'a.png')]));
-        $this->assertFalse($this->passes($upload, [$this->mp4('big.mp4', 51 * 1024)]), 'over 50 MB from the setting');
 
         foreach ($links as $url) {
             $this->assertTrue($this->passes($link, [$url]), $url);
@@ -140,12 +108,23 @@ class MediaRulesTest extends TestCase
             $this->assertFalse($this->passes($both, [$url]), $url);
         }
 
-        $this->assertFalse($this->passes($link, [$this->mp4('a.mp4')]));
-        $this->assertTrue($this->passes($both, [$this->mp4('a.mp4')]));
-        $this->assertFalse($this->passes($both, [$this->image('png', 'a.png')]));
+        $this->assertFalse($this->passes($link, [7]));
+        $this->assertTrue($this->passes($both, [7]));
         $this->assertFalse($this->passes($both, [$links[0], $links[1]]), 'one video by default: the setting applies');
-        $this->assertTrue($this->passes($this->media(['default_max_videos_per_ad' => 2])->forField($this->field('video', ['mode' => 'both'])), [$links[0], $this->mp4('a.mp4')]));
+        $this->assertTrue($this->passes($this->media(['default_max_videos_per_ad' => 2])->forField($this->field('video', ['mode' => 'both'])), [$links[0], 7]));
         $this->assertSame('both', $this->media()->limits('video', [])['mode'], 'no mode stored means both');
+    }
+
+    public function test_t_c_e2_04_04_planned_video_files_are_mp4_within_the_size_and_never_in_link_mode(): void
+    {
+        $mp4 = ['kind' => 'video', 'size' => 1000, 'mime' => 'video/mp4'];
+        $upload = $this->media()->plannedFileRules('video', ['mode' => 'upload']);
+
+        $this->assertTrue($this->passes($upload, [$mp4]));
+        $this->assertFalse($this->passes($upload, [['kind' => 'video', 'size' => 51 * 1024 * 1024, 'mime' => 'video/mp4']]), 'over 50 MB from the setting');
+        $this->assertFalse($this->passes($upload, [['kind' => 'image', 'size' => 1000, 'mime' => 'image/png']]));
+        $this->assertFalse($this->passes($upload, [['kind' => 'video', 'size' => 1000, 'mime' => 'video/webm']]));
+        $this->assertFalse($this->passes($this->media()->plannedFileRules('video', ['mode' => 'link']), [$mp4]), 'link mode takes no upload');
     }
 
     public function test_t_c_e2_04_04_video_mode_and_limits_are_checked_in_the_settings_rules(): void
@@ -179,7 +158,6 @@ class MediaRulesTest extends TestCase
 
     public function test_t_c_e2_04_10_gallery_over_new_limits_is_refused_at_next_validation(): void
     {
-        $gallery = [$this->image('jpg', 'a.jpg'), $this->image('jpg', 'b.jpg'), $this->image('jpg', 'c.jpg')];
         $category = new Category;
         $category->id = 7;
 
@@ -190,9 +168,9 @@ class MediaRulesTest extends TestCase
         $tree->method('ownFields')->willReturnOnConsecutiveCalls([1 => [$field(['max_files' => 3])]], [1 => [$field(['max_files' => 2])]], [1 => [$field(['max_size_mb' => 1])]]);
         $media = $this->media(tree: $tree);
 
-        $this->assertTrue($this->passes($media->forGallery($category, 'files'), $gallery), 'three images fit a limit of three');
-        $this->assertFalse($this->passes($media->forGallery($category, 'files'), $gallery), 'the same images are refused after the limit drops to two');
-        $this->assertFalse($this->passes($media->forGallery($category, 'files'), [$this->image('png', 'big.png', 1100)]), 'and an oversize image after the size drops');
+        $this->assertTrue($this->passes($media->forGallery($category, 'files'), [1, 2, 3]), 'three ids fit a limit of three');
+        $this->assertFalse($this->passes($media->forGallery($category, 'files'), [1, 2, 3]), 'the same ids are refused after the limit drops to two');
+        $this->assertFalse($this->passes($media->plannedFileRules('images', (array) $media->galleryField($category)['settings']), [['kind' => 'image', 'size' => 1024 * 1024 + 1, 'mime' => 'image/png']]), 'and an oversize image after the size drops');
     }
 
     public function test_gallery_without_a_system_field_follows_the_settings(): void
@@ -204,7 +182,7 @@ class MediaRulesTest extends TestCase
         $tree->method('ownFields')->willReturn([]);
         $rules = $this->media(['default_max_images_per_ad' => 1], $tree)->forGallery($category, 'files');
 
-        $this->assertFalse($this->passes($rules, [$this->image('jpg', 'a.jpg'), $this->image('jpg', 'b.jpg')]));
+        $this->assertFalse($this->passes($rules, [1, 2]));
     }
 
     public function test_youtube_link_with_a_trailing_newline_is_refused(): void
@@ -225,7 +203,18 @@ class MediaRulesTest extends TestCase
         $rules = $this->media([], $tree)->forGallery($category, 'files');
 
         $this->assertFalse($this->passes($rules, []), 'an empty gallery is refused');
-        $this->assertTrue($this->passes($rules, [$this->image('jpg', 'a.jpg')]));
+        $this->assertTrue($this->passes($rules, [1]));
         $this->assertContains('required', $rules['files']);
+    }
+
+    public function test_t_c_e3_01_12_a_limit_of_zero_blocks_uploads_and_youtube_links(): void
+    {
+        $media = $this->media();
+        $settings = ['mode' => 'both', 'max_files' => 0];
+
+        $this->assertFalse($this->passes($media->rules('video', $settings, 'files'), ['https://youtu.be/dQw4w9WgXcQ']), 'a link counts in the same list');
+        $this->assertFalse($this->passes($media->rules('video', $settings, 'files'), [7]));
+        $this->assertFalse($this->passes($media->plannedFileRules('video', $settings), [['kind' => 'video', 'size' => 1000, 'mime' => 'video/mp4']]));
+        $this->assertTrue($this->passes($media->rules('video', ['mode' => 'both', 'max_files' => 1], 'files'), ['https://youtu.be/dQw4w9WgXcQ']), 'a field with its own limit still allows links');
     }
 }

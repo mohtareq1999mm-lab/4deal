@@ -1,3 +1,7 @@
 <?php
 
-// Ad endpoints arrive with the Epic 3 stories (S3 onwards); the group is prefixed `api/v1` by AdsServiceProvider.
+use Illuminate\Support\Facades\Route;
+use Modules\Ads\Http\MediaUploadController;
+
+// The group is prefixed `api/v1` by AdsServiceProvider.
+Route::post('ads/uploads', [MediaUploadController::class, 'store'])->middleware(['auth:api', 'account.active:api', 'throttle:ad-uploads']);

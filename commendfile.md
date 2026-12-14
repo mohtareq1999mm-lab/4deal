@@ -94,6 +94,10 @@ php artisan queue:prune-failed --hours=720
 
 # Prune expired OneTimePassword records; also scheduled daily in routes/console.php
 php artisan model:prune --model="Modules\Identity\Models\OneTimePassword"
+
+# Delete unattached ad uploads older than 24 hours and files of rejected, cancelled or superseded revisions older than 7 days.
+# Never touches a file a live ad or an open revision uses. Scheduled daily (00:00, one server) in routes/console.php
+php artisan ads:clean-media
 ```
 
 ---

@@ -2,10 +2,16 @@
 
 namespace Modules\Ads;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Ads\Console\CleanMediaCommand;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Ads\Repositories\EloquentAdRepository;
+use Modules\Ads\Repositories\EloquentMediaUploadRepository;
+use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Ads\Support\AdCategoryUsage;
 use Modules\Ads\Support\AdLocationUsage;
 use Modules\Catalog\Contracts\CategoryUsage;
@@ -15,6 +21,7 @@ class AdsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AdRepository::class, EloquentAdRepository::class);
+        $this->app->bind(MediaUploadRepository::class, EloquentMediaUploadRepository::class);
         $this->app->bind(CategoryUsage::class, AdCategoryUsage::class);
         $this->app->tag(AdLocationUsage::class, 'location.usage');
     }
@@ -22,6 +29,9 @@ class AdsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+        $this->commands([CleanMediaCommand::class]);
+
+        RateLimiter::for('ad-uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));
 
         Route::prefix('api/v1')
             ->middleware('api')
