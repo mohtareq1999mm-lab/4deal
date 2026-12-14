@@ -90,7 +90,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - `GET /api/v1/me/ads`, `GET /api/v1/me/ads/{ad}`, `GET /api/v1/me/allowance`; owner resource with `renewable_at`, reasons and open revision.
 - Tests: TC-E3-01-01 to 07, 15, 16; TC-E3-03-02 to 05.
 
-### [ ] S5 Review queue (E3-02)
+### [x] S5 Review queue (E3-02)
 - `GET /api/v1/admin/ads/review-queue` with filters, `GET /api/v1/admin/ads` and `GET /api/v1/admin/ads/{ad}` (with diff), approve and reject for pending ads (revision approval is added in S7).
 - Approved and rejected mails, `AdApproved`, `AdRejected`, audit.
 - Tests: TC-E3-02-01 to 09, TC-E2-01-30.

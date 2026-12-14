@@ -28,6 +28,7 @@ class AdsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadViewsFrom(__DIR__.'/Views', 'ads');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->commands([CleanMediaCommand::class]);
 

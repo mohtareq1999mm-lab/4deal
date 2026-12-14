@@ -5,6 +5,7 @@ namespace Modules\Ads\Repositories;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdRevision;
 
 interface AdRepository
 {
@@ -52,4 +53,46 @@ interface AdRepository
      * Loads what the owner resource shows.
      */
     public function loadOwnerView(Ad $ad): Ad;
+
+    /**
+     * Pending ads and ads with an open revision, oldest submission first. Filters: `type` (ReviewType value),
+     * `category_ids`, `governorate_id`, `area_id`, `from` and `to` (UTC `Y-m-d H:i:s`).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Ad>
+     */
+    public function paginateReviewQueue(array $filters, int $perPage): LengthAwarePaginator;
+
+    /**
+     * Every ad that is not deleted, newest first. Filters: `status`, `category_id`, `area_id`, `user_id`.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Ad>
+     */
+    public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator;
+
+    /**
+     * The ad with everything the Admin view shows; null when there is no such ad.
+     */
+    public function findForAdmin(int $adId): ?Ad;
+
+    /**
+     * Locks the ad row; call inside a transaction.
+     */
+    public function findForUpdate(int $adId): ?Ad;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(Ad $ad, array $attributes): Ad;
+
+    /**
+     * The ad's open revision, locked; call inside a transaction.
+     */
+    public function openRevisionForUpdate(Ad $ad): ?AdRevision;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function updateRevision(AdRevision $revision, array $attributes): AdRevision;
 }

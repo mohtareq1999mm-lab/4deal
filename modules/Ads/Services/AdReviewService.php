@@ -1,0 +1,161 @@
+<?php
+
+namespace Modules\Ads\Services;
+
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use App\Support\Time\BusinessTime;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Modules\Admin\Models\Admin;
+use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Events\AdApproved;
+use Modules\Ads\Events\AdRejected;
+use Modules\Ads\Mail\AdApprovedMail;
+use Modules\Ads\Mail\AdRejectedMail;
+use Modules\Ads\Models\Ad;
+use Modules\Ads\Repositories\AdRepository;
+use Modules\Audit\Actions\AuditLogger;
+use Modules\Catalog\Repositories\CategoryRepository;
+use Modules\Catalog\Services\CategoryPostingRules;
+use Modules\Settings\Settings;
+
+/**
+ * What the Admin does in the review queue (E3-02): read the queue, approve and reject. Approving and rejecting act on
+ * what is pending for the ad: the pending ad itself, or (reject only, until the edits stage) its one open revision.
+ * Every write is audited in its transaction; the owner mail and the event run after commit.
+ */
+class AdReviewService
+{
+    public function __construct(
+        private AdRepository $ads,
+        private CategoryRepository $categories,
+        private CategoryPostingRules $posting,
+        private AuditLogger $audit,
+        private Settings $settings,
+        private BusinessTime $time,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $filters  `type`, `category_id`, `governorate_id`, `area_id`, `submitted_from`, `submitted_to` (Cairo dates)
+     * @return LengthAwarePaginator<int, Ad>
+     */
+    public function queue(array $filters, int $perPage): LengthAwarePaginator
+    {
+        $query = array_filter([
+            'type' => $filters['type'] ?? null,
+            'category_ids' => isset($filters['category_id']) ? $this->categoryWithDescendants((int) $filters['category_id']) : null,
+            'governorate_id' => $filters['governorate_id'] ?? null,
+            'area_id' => $filters['area_id'] ?? null,
+            'from' => isset($filters['submitted_from']) ? $this->time->fromCairoDate($filters['submitted_from'])[0]->utc()->format('Y-m-d H:i:s') : null,
+            'to' => isset($filters['submitted_to']) ? $this->time->fromCairoDate($filters['submitted_to'])[1]->utc()->format('Y-m-d H:i:s') : null,
+        ], fn (mixed $value): bool => $value !== null);
+
+        return $this->ads->paginateReviewQueue($query, $perPage);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters  `status`, `category_id`, `area_id`, `user_id`
+     * @return LengthAwarePaginator<int, Ad>
+     */
+    public function list(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->ads->paginateForAdmin(array_filter($filters, fn (mixed $value): bool => $value !== null), $perPage);
+    }
+
+    /**
+     * @throws ApiException
+     */
+    public function show(int $adId): Ad
+    {
+        return $this->ads->findForAdmin($adId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * Publishes a pending ad: `published_at` is now, `expires_at` the end of the Cairo day that many days later (D10).
+     * A pending ad in a category hidden after it was submitted is approved normally (D25).
+     *
+     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending
+     */
+    public function approve(Admin $actor, int $adId): Ad
+    {
+        DB::transaction(function () use ($actor, $adId): void {
+            $ad = $this->lock($adId);
+
+            if ($ad->status !== AdStatus::Pending) {
+                throw new ApiException(ErrorCode::AdsInvalidState);
+            }
+
+            $ad->status->assertCanMoveTo(AdStatus::Live);
+            $this->posting->assertCanKeepAd($ad->category_id);
+
+            $days = (int) $this->settings->get('free_ad_duration_days');
+            $this->ads->update($ad, [
+                'status' => AdStatus::Live,
+                'published_at' => now(),
+                'expires_at' => $this->time->endOfDay($this->time->now()->addDays($days))->utc(),
+                'rejection_reason' => null,
+            ]);
+            $this->audit->log('ad.approved', $ad, ['status' => AdStatus::Pending->value], ['status' => AdStatus::Live->value], actor: $actor);
+
+            Mail::to($ad->user->email)->send(new AdApprovedMail($ad->title, $ad->user->locale));
+            AdApproved::dispatch($ad->id, $ad->user_id);
+        });
+
+        return $this->show($adId);
+    }
+
+    /**
+     * Rejects a pending ad (it stops holding its slot) or, when the ad is not pending, its open revision (the ad keeps
+     * its slot and its live version).
+     *
+     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when nothing is pending for the ad
+     */
+    public function reject(Admin $actor, int $adId, string $reason): Ad
+    {
+        DB::transaction(function () use ($actor, $adId, $reason): void {
+            $ad = $this->lock($adId);
+            $revision = null;
+
+            if ($ad->status === AdStatus::Pending) {
+                $ad->status->assertCanMoveTo(AdStatus::Rejected);
+                $this->ads->update($ad, ['status' => AdStatus::Rejected, 'rejection_reason' => $reason]);
+            } else {
+                $revision = $this->ads->openRevisionForUpdate($ad) ?? throw new ApiException(ErrorCode::AdsInvalidState);
+                $this->ads->updateRevision($revision, ['status' => 'rejected', 'reason' => $reason, 'decided_at' => now(), 'decided_by_admin_id' => $actor->id]);
+            }
+
+            $this->audit->log('ad.rejected', $ad, new: ['status' => $revision === null ? AdStatus::Rejected->value : $ad->status->value], reason: $reason, actor: $actor);
+
+            Mail::to($ad->user->email)->send(new AdRejectedMail($ad->title, $reason, $ad->user->locale));
+            AdRejected::dispatch($ad->id, $ad->user_id, $reason, $revision?->id);
+        });
+
+        return $this->show($adId);
+    }
+
+    /**
+     * @throws ApiException
+     */
+    private function lock(int $adId): Ad
+    {
+        return $this->ads->findForUpdate($adId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function categoryWithDescendants(int $categoryId): array
+    {
+        $ids = [$categoryId];
+        $level = [$categoryId];
+
+        while ($level !== []) {
+            $level = array_values(array_diff($this->categories->childIds($level), $ids));
+            $ids = [...$ids, ...$level];
+        }
+
+        return $ids;
+    }
+}

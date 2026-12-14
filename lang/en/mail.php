@@ -23,4 +23,12 @@ return [
         'subject' => 'Payment methods changed',
         'body' => 'Payment method details were changed by :name. Review the change in the audit log.',
     ],
+    'ad_approved' => [
+        'subject' => 'Your ad was approved',
+        'body' => 'Your ad ":title" was approved and is now live.',
+    ],
+    'ad_rejected' => [
+        'subject' => 'Your ad was rejected',
+        'body' => 'Your ad ":title" was rejected. Reason:',
+    ],
 ];

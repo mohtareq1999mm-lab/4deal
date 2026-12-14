@@ -3,13 +3,20 @@
 namespace Modules\Ads\Repositories;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdRevision;
 
 class EloquentAdRepository implements AdRepository
 {
     private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision'];
+
+    private const ADMIN_VIEW = [...self::OWNER_VIEW, 'user'];
+
+    /** When the item entered the queue: its open revision, or the ad itself. */
+    private const QUEUED_AT = "COALESCE((SELECT MIN(r.submitted_at) FROM ad_revisions r WHERE r.ad_id = ads.id AND r.status = 'open'), ads.submitted_at)";
 
     public function existsInCategory(int $categoryId): bool
     {
@@ -66,5 +73,66 @@ class EloquentAdRepository implements AdRepository
     public function loadOwnerView(Ad $ad): Ad
     {
         return $ad->load(self::OWNER_VIEW);
+    }
+
+    public function paginateReviewQueue(array $filters, int $perPage): LengthAwarePaginator
+    {
+        $type = $filters['type'] ?? null;
+
+        return Ad::query()
+            ->with(['category', 'user', 'openRevision'])
+            ->where(fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->orWhereHas('openRevision'))
+            ->when($type === 'new', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNull('rejection_reason'))
+            ->when($type === 'resubmit', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNotNull('rejection_reason'))
+            ->when(in_array($type, ['edit', 'replace', 'correction'], true), fn (Builder $query) => $query->whereHas('openRevision', fn (Builder $revision) => $revision->where('type', $type)))
+            ->when(isset($filters['category_ids']), fn (Builder $query) => $query->whereIn('category_id', $filters['category_ids']))
+            ->when(isset($filters['area_id']), fn (Builder $query) => $query->where('area_id', $filters['area_id']))
+            ->when(isset($filters['governorate_id']), fn (Builder $query) => $query->whereHas('area', fn (Builder $area) => $area->where('parent_id', $filters['governorate_id'])))
+            ->when(isset($filters['from']), fn (Builder $query) => $query->whereRaw(self::QUEUED_AT.' >= ?', [$filters['from']]))
+            ->when(isset($filters['to']), fn (Builder $query) => $query->whereRaw(self::QUEUED_AT.' <= ?', [$filters['to']]))
+            ->orderByRaw(self::QUEUED_AT)
+            ->orderBy('id')
+            ->paginate($perPage);
+    }
+
+    public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return Ad::query()
+            ->with(['category', 'user'])
+            ->when(isset($filters['status']), fn (Builder $query) => $query->where('status', $filters['status']))
+            ->when(isset($filters['category_id']), fn (Builder $query) => $query->where('category_id', $filters['category_id']))
+            ->when(isset($filters['area_id']), fn (Builder $query) => $query->where('area_id', $filters['area_id']))
+            ->when(isset($filters['user_id']), fn (Builder $query) => $query->where('user_id', $filters['user_id']))
+            ->latest('id')
+            ->paginate($perPage);
+    }
+
+    public function findForAdmin(int $adId): ?Ad
+    {
+        return Ad::query()->with(self::ADMIN_VIEW)->find($adId);
+    }
+
+    public function findForUpdate(int $adId): ?Ad
+    {
+        return Ad::query()->lockForUpdate()->find($adId);
+    }
+
+    public function update(Ad $ad, array $attributes): Ad
+    {
+        $ad->update($attributes);
+
+        return $ad;
+    }
+
+    public function openRevisionForUpdate(Ad $ad): ?AdRevision
+    {
+        return $ad->revisions()->where('status', 'open')->lockForUpdate()->first();
+    }
+
+    public function updateRevision(AdRevision $revision, array $attributes): AdRevision
+    {
+        $revision->update($attributes);
+
+        return $revision;
     }
 }
