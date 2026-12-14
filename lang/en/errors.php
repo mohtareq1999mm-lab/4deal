@@ -71,6 +71,9 @@ return [
         'system_field' => 'This is a system field and cannot be hidden.',
         'category_not_postable' => 'Ads cannot be posted in this category. Choose a visible subcategory with no subcategories of its own.',
     ],
+    'ads' => [
+        'invalid_state' => 'This action is not allowed for the ad in its current state.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

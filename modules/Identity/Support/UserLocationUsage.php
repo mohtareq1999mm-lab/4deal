@@ -7,7 +7,7 @@ use Modules\Locations\Contracts\LocationUsage;
 use Modules\Locations\Models\Location;
 
 /**
- * A location is used while any account has it as its area. Epic 3 adds the ad check on top of this.
+ * A location is used while any account has it as its area. Tagged `location.usage` by IdentityServiceProvider.
  */
 class UserLocationUsage implements LocationUsage
 {

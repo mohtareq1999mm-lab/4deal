@@ -70,7 +70,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 ### [ ] S1 Domain docs and story specs
 - GLOSSARY.md terms, PLAN.md (with its "Key decisions explained" section), the 10 specs, tasks.md, this file, the Epic 1 notes on the monthly cycle (E1-01 criterion 9, E1-08 criterion 6). Written 2026-12-14 with the plan.
 
-### [ ] S2 Ads module and tables
+### [x] S2 Ads module and tables
 - Module `Ads`: provider (registered in `bootstrap/providers.php`), `routes.php`, `Enums/Permission.php` (`ads.review`, `ads.move`, `ads.suspend`, Arabic labels), lang files, phpstan migrations path.
 - Migrations: `ads` (user, category FK restrict, area FK restrict, status, source, title, description, price, phone, whatsapp, show flags, published_at, expires_at, status_before_suspension, suspension_mode, suspension_reason, correction_count, rejection_reason, replaced_by_id, submitted_at, soft deletes, indexes on status, category, area, user), `ad_field_values` (Epic 2 ADR 0011: ad, category field, typed columns, option id), `ad_media` (ad, category field nullable for the gallery, kind, path or link, position, size, mime), `ad_revisions`, `media_uploads`, `ad_contact_events`, `ad_move_batches`. Models, factories (states per status), repositories.
 - `AdTransitions` table with a unit test for every allowed and refused move.

@@ -1,0 +1,112 @@
+<?php
+
+namespace Modules\Ads\Models;
+
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Modules\Ads\Database\Factories\AdFactory;
+use Modules\Ads\Enums\AdStatus;
+use Modules\Catalog\Models\Category;
+use Modules\Identity\Models\User;
+use Modules\Locations\Models\Location;
+
+/**
+ * An ad (D16 to D23). Deletion is a soft delete; `published_at` not null means it was approved at least once.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property int $category_id
+ * @property int $area_id
+ * @property AdStatus $status
+ * @property string $source
+ * @property string $title
+ * @property string $description
+ * @property int|null $price
+ * @property string|null $phone
+ * @property string|null $whatsapp
+ * @property bool $show_phone
+ * @property bool $show_whatsapp
+ * @property Carbon|null $published_at
+ * @property Carbon|null $expires_at
+ * @property AdStatus|null $status_before_suspension
+ * @property string|null $suspension_mode
+ * @property string|null $suspension_reason
+ * @property int $correction_count
+ * @property string|null $rejection_reason
+ * @property int|null $replaced_by_id
+ * @property Carbon|null $submitted_at
+ */
+#[UseFactory(AdFactory::class)]
+class Ad extends Model
+{
+    /** @use HasFactory<AdFactory> */
+    use HasFactory, SoftDeletes;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => AdStatus::class,
+            'status_before_suspension' => AdStatus::class,
+            'show_phone' => 'boolean',
+            'show_whatsapp' => 'boolean',
+            'published_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'submitted_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<Location, $this>
+     */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'area_id');
+    }
+
+    /**
+     * @return HasMany<AdRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(AdRevision::class);
+    }
+
+    /**
+     * @return HasMany<AdFieldValue, $this>
+     */
+    public function fieldValues(): HasMany
+    {
+        return $this->hasMany(AdFieldValue::class);
+    }
+
+    /**
+     * @return HasMany<AdMedia, $this>
+     */
+    public function media(): HasMany
+    {
+        return $this->hasMany(AdMedia::class)->orderBy('position');
+    }
+}
