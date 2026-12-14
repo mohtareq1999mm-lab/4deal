@@ -23,7 +23,7 @@ use Modules\Settings\Settings;
 
 /**
  * What the Admin does in the review queue (E3-02): read the queue, approve and reject. Approving and rejecting act on
- * what is pending for the ad: the pending ad itself, or (reject only, until the edits stage) its one open revision.
+ * what is pending for the ad: the pending ad itself, or its one open revision (an edit or a replacement).
  * Every write is audited in its transaction; the owner mail and the event run after commit.
  */
 class AdReviewService
@@ -35,6 +35,8 @@ class AdReviewService
         private AuditLogger $audit,
         private Settings $settings,
         private BusinessTime $time,
+        private AdRevisionService $revisions,
+        private MediaCleanupService $cleanup,
     ) {}
 
     /**
@@ -73,18 +75,18 @@ class AdReviewService
     }
 
     /**
-     * Publishes a pending ad: `published_at` is now, `expires_at` the end of the Cairo day that many days later (D10).
+     * Publishes a pending ad, or applies its open revision (see AdRevisionService). A pending ad: `published_at` is now, `expires_at` the end of the Cairo day that many days later (D10).
      * A pending ad in a category hidden after it was submitted is approved normally (D25).
      *
      * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending
      */
     public function approve(Admin $actor, int $adId): Ad
     {
-        DB::transaction(function () use ($actor, $adId): void {
+        $outcome = DB::transaction(function () use ($actor, $adId): array {
             $ad = $this->lock($adId);
 
             if ($ad->status !== AdStatus::Pending) {
-                throw new ApiException(ErrorCode::AdsInvalidState);
+                return $this->approveRevision($actor, $ad);
             }
 
             $ad->status->assertCanMoveTo(AdStatus::Live);
@@ -101,9 +103,35 @@ class AdReviewService
 
             Mail::to($ad->user->email)->send(new AdApprovedMail($ad->title, $ad->user->locale));
             AdApproved::dispatch($ad->id, $ad->user_id);
-        });
 
-        return $this->show($adId);
+            return ['ad' => $ad, 'dropped' => []];
+        });
+        $this->cleanup->deleteIfUnreferenced($outcome['dropped']);
+
+        return $this->show($outcome['ad']->id);
+    }
+
+    /**
+     * Approves the open revision of an ad that is not pending (edit or replacement). The ad keeps its status and dates;
+     * a replacement answers with the new ad.
+     *
+     * @return array{ad: Ad, dropped: list<int>}
+     *
+     * @throws ApiException 409 `ads.invalid_state` when nothing is waiting for review
+     */
+    private function approveRevision(Admin $actor, Ad $ad): array
+    {
+        $revision = $this->ads->openRevisionForUpdate($ad) ?? throw new ApiException(ErrorCode::AdsInvalidState);
+        $reviewed = $revision->type;
+        $outcome = $this->revisions->approve($actor, $ad, $revision);
+        $current = $outcome['ad'];
+
+        $this->audit->log('ad.approved', $current, new: ['type' => $reviewed], actor: $actor);
+
+        Mail::to($ad->user->email)->send(new AdApprovedMail($current->title, $ad->user->locale));
+        AdApproved::dispatch($current->id, $current->user_id);
+
+        return $outcome;
     }
 
     /**

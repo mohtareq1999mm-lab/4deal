@@ -11,7 +11,7 @@ use Modules\Ads\Models\AdRevision;
 
 class EloquentAdRepository implements AdRepository
 {
-    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision'];
+    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision', 'latestRevision'];
 
     private const ADMIN_VIEW = [...self::OWNER_VIEW, 'user'];
 
@@ -80,7 +80,7 @@ class EloquentAdRepository implements AdRepository
         $type = $filters['type'] ?? null;
 
         return Ad::query()
-            ->with(['category', 'user', 'openRevision'])
+            ->with(['category', 'user', 'openRevision', 'fieldValues', 'media'])
             ->where(fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->orWhereHas('openRevision'))
             ->when($type === 'new', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNull('rejection_reason'))
             ->when($type === 'resubmit', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNotNull('rejection_reason'))
@@ -134,5 +134,33 @@ class EloquentAdRepository implements AdRepository
         $revision->update($attributes);
 
         return $revision;
+    }
+
+    public function replaceFieldValues(Ad $ad, array $fieldIds, array $rows): void
+    {
+        $ad->fieldValues()->whereIn('category_field_id', $fieldIds)->delete();
+        $this->addFieldValues($ad, $rows);
+    }
+
+    public function replaceMedia(Ad $ad, array $slots, array $rows): array
+    {
+        $old = $ad->media()->where(fn (Builder $query) => $query
+            ->whereIn('category_field_id', array_filter($slots, fn (?int $slot): bool => $slot !== null))
+            ->when(in_array(null, $slots, true), fn (Builder $inner) => $inner->orWhereNull('category_field_id')));
+        $uploadIds = $old->pluck('media_upload_id')->filter()->map(fn ($id): int => (int) $id)->values()->all();
+        $old->delete();
+        $this->addMedia($ad, $rows);
+
+        return $uploadIds;
+    }
+
+    public function createRevision(Ad $ad, array $attributes): AdRevision
+    {
+        return $ad->revisions()->create($attributes);
+    }
+
+    public function delete(Ad $ad): void
+    {
+        $ad->delete();
     }
 }

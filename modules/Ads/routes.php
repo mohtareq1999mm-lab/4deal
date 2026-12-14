@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Ads\Http\AdController;
+use Modules\Ads\Http\AdEditController;
 use Modules\Ads\Http\AdminAdController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
@@ -14,6 +15,8 @@ Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
     Route::get('me/ads', [OwnerAdController::class, 'index']);
     Route::get('me/ads/{ad}', [OwnerAdController::class, 'show'])->whereNumber('ad');
     Route::get('me/allowance', [OwnerAdController::class, 'allowance']);
+    Route::put('me/ads/{ad}', [AdEditController::class, 'update'])->whereNumber('ad');
+    Route::post('me/ads/{ad}/replace', [AdEditController::class, 'replace'])->whereNumber('ad');
 });
 
 Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:ads.review'])->group(function (): void {

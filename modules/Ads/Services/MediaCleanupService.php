@@ -35,4 +35,18 @@ class MediaCleanupService
 
         return ['deleted' => $deleted, 'kept' => $candidates->count() - $deleted];
     }
+
+    /**
+     * Deletes the given uploads that nothing refers to any more (files an approved edit dropped, D39).
+     *
+     * @param  list<int>  $ids
+     */
+    public function deleteIfUnreferenced(array $ids): void
+    {
+        foreach ($this->uploads->findMany($ids) as $upload) {
+            if (! $this->uploads->isReferenced($upload)) {
+                $this->service->discard($upload);
+            }
+        }
+    }
 }
