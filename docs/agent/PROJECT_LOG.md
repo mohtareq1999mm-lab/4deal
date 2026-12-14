@@ -172,3 +172,6 @@ Branch `worktree-agent-a8e1450536d2a6ab9` (feature `eaeec6c`), merged with epic-
 
 ## 2026-12-14 - fix CI red on ticket #50 (`142e243`)
 `MoveAdBatchTest` used `assertSame` on the batch `failures` JSON; MySQL 8 reorders JSON object keys, so CI failed in the Integration suite. Switched the assertion to `assertEquals` (key order is not part of the contract). No test removed or weakened.
+
+## 2026-12-14 - tickets #50 and #48 closed, ticket #49 merged (Epic 3 S9, E3-08)
+CI green on `037f11e` (#48 and #50). Ticket #49: branch `worktree-agent-a7ae54f86a5a342ae`, commits `5774e95` and `f1b8ede`. Added `POST admin/ads/{ad}/suspend` and `/reinstate` (`AdminAdSuspensionController`, `SuspensionService`, `SuspendAdRequest`), events `AdSuspended`/`AdReinstated`, ar/en mails, audit; corrections go through the review queue, the third rejected correction makes the suspension final; `corrections_left` on the owner resource; `Ad::statusAfterSuspension()` and `suspensionLifted()`. `EditAdTest` "edit refused for suspended" now uses `suspension_mode => final` (a correction-mode ad is editable by design). Docs `docs/epic-3/api/suspension.md`; S9 ticked. Implementer ran Unit 106, Integration 98, Acceptance 8, Feature 384, Pint, PHPStan, `composer audit`; System was not run (killed for low memory), so CI is the System check.
