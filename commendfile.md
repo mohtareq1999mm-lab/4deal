@@ -98,6 +98,13 @@ php artisan model:prune --model="Modules\Identity\Models\OneTimePassword"
 # Delete unattached ad uploads older than 24 hours and files of rejected, cancelled or superseded revisions older than 7 days.
 # Never touches a file a live ad or an open revision uses. Scheduled daily (00:00, one server) in routes/console.php
 php artisan ads:clean-media
+
+# Move live and paused ads past their expiry date to expired. Scheduled daily at 00:05 Africa/Cairo (one server) in routes/console.php
+php artisan ads:expire
+
+# Permanently remove ads deleted more than one month ago, with their values, revisions, contact events and files.
+# Scheduled daily (00:00, one server) in routes/console.php
+php artisan ads:purge
 ```
 
 ---

@@ -8,6 +8,7 @@ use Modules\Ads\Http\AdminAdMoveController;
 use Modules\Ads\Http\AdminAdSuspensionController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
+use Modules\Ads\Http\OwnerAdLifecycleController;
 use Modules\Ads\Http\PublicAdController;
 
 // The group is prefixed `api/v1` by AdsServiceProvider.
@@ -17,6 +18,10 @@ Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
     Route::get('me/ads', [OwnerAdController::class, 'index']);
     Route::get('me/ads/{ad}', [OwnerAdController::class, 'show'])->whereNumber('ad');
     Route::get('me/allowance', [OwnerAdController::class, 'allowance']);
+    Route::post('me/ads/{ad}/pause', [OwnerAdLifecycleController::class, 'pause'])->whereNumber('ad');
+    Route::post('me/ads/{ad}/resume', [OwnerAdLifecycleController::class, 'resume'])->whereNumber('ad');
+    Route::post('me/ads/{ad}/renew', [OwnerAdLifecycleController::class, 'renew'])->whereNumber('ad');
+    Route::delete('me/ads/{ad}', [OwnerAdLifecycleController::class, 'destroy'])->whereNumber('ad');
     Route::put('me/ads/{ad}', [AdEditController::class, 'update'])->whereNumber('ad');
     Route::post('me/ads/{ad}/replace', [AdEditController::class, 'replace'])->whereNumber('ad');
 });
