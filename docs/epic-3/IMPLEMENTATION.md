@@ -1,4 +1,4 @@
-# Epic 3: Implementation runbook
+﻿# Epic 3: Implementation runbook
 
 This file tells an agent how to build Epic 3. `PLAN.md` explains what was decided and why (D1 to D45). This file says what to build, in what order, and how to prove each stage is done.
 
@@ -49,16 +49,16 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 
 | Ticket | Stage | Blocked by |
 |---|---|---|
-| TBD | S2 | none |
-| TBD | S3 | S2 |
-| TBD | S4 | S2, S3 |
-| TBD | S5 | S4 |
-| TBD | S6 | S5 |
-| TBD | S7 | S5 |
-| TBD | S8 | S5 |
-| TBD | S9 | S7 |
-| TBD | S10 | S5 |
-| TBD | S11 | all |
+| #42 | S2 | none |
+| #43 | S3 | S2 |
+| #44 | S4 | S2, S3 |
+| #45 | S5 | S4 |
+| #46 | S6 | S5 |
+| #47 | S7 | S5 |
+| #48 | S8 | S5 |
+| #49 | S9 | S7 |
+| #50 | S10 | S5 |
+| #51 | S11 | all |
 
 ## Stages
 
