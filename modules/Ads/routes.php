@@ -5,6 +5,7 @@ use Modules\Ads\Http\AdController;
 use Modules\Ads\Http\AdminAdController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
+use Modules\Ads\Http\PublicAdController;
 
 // The group is prefixed `api/v1` by AdsServiceProvider.
 Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
@@ -21,4 +22,11 @@ Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'a
     Route::get('{ad}', [AdminAdController::class, 'show'])->whereNumber('ad');
     Route::post('{ad}/approve', [AdminAdController::class, 'approve'])->whereNumber('ad');
     Route::post('{ad}/reject', [AdminAdController::class, 'reject'])->whereNumber('ad');
+});
+
+// `{ad}` is the number or `{number}-{anything}` (D35); the controller takes the number.
+Route::get('ads/{ad}', [PublicAdController::class, 'show'])->where('ad', '\d+(-.*)?');
+Route::middleware(['auth:api', 'account.active:api', 'throttle:ad-contact'])->group(function (): void {
+    Route::post('ads/{ad}/contact', [PublicAdController::class, 'reveal'])->where('ad', '\d+(-.*)?');
+    Route::post('ads/{ad}/contact-events', [PublicAdController::class, 'recordEvent'])->where('ad', '\d+(-.*)?');
 });

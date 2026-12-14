@@ -15,4 +15,5 @@ return [
     'field_options_reordered' => 'تمت إعادة ترتيب الخيارات.',
     'locations_reordered' => 'تمت إعادة ترتيب المواقع.',
     'location_removed' => 'تم حذف الموقع.',
+    'ad_contact_event_recorded' => 'تم تسجيل الإجراء.',
 ];

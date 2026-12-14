@@ -95,7 +95,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - Approved and rejected mails, `AdApproved`, `AdRejected`, audit.
 - Tests: TC-E3-02-01 to 09, TC-E2-01-30.
 
-### [ ] S6 Public ad, address and contact (E3-09, E3-10)
+### [x] S6 Public ad, address and contact (E3-09, E3-10)
 - `GET /api/v1/ads/{ad}` (id or id-slug), `AdSlug`, public resource without numbers.
 - `POST /api/v1/ads/{ad}/contact`, `POST /api/v1/ads/{ad}/contact-events`, throttles, `ad_contact_events`.
 - Tests: TC-E3-09-01 to 08, TC-E3-10-01 to 05, TC-E2-01-32.
