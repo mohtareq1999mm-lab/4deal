@@ -14,7 +14,7 @@ use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Locations\Services\LocationRules;
 
 /**
- * An ad as its owner sees it (E3-01 frontend contract). Load `category`, `fieldValues`, `media` and `openRevision` first.
+ * An ad as its owner sees it (E3-01 frontend contract). Load `category`, `fieldValues`, `media`, `openRevision` and `latestRevision` first.
  *
  * @property Ad $resource
  */
@@ -29,7 +29,7 @@ class OwnerAdResource extends JsonResource
         $language = app()->getLocale();
         $types = app(CategoryFieldValidator::class)->fieldTypes($ad->category);
         $media = $ad->media->groupBy(fn (AdMedia $item): int => (int) $item->category_field_id)->all();
-        $revision = $ad->openRevision;
+        $revision = $ad->openRevision ?? ($ad->latestRevision?->status === 'rejected' ? $ad->latestRevision : null);
         $renewableAt = app(AllowanceService::class)->renewableAt($ad);
 
         return [
@@ -48,7 +48,7 @@ class OwnerAdResource extends JsonResource
             'published_at' => $ad->published_at?->toIso8601String(),
             'expires_at' => $ad->expires_at?->toIso8601String(),
             'renewable_at' => $renewableAt?->toIso8601String(),
-            'open_revision' => $revision === null ? null : ['id' => $revision->id, 'type' => $revision->type, 'submitted_at' => $revision->submitted_at?->toIso8601String()],
+            'open_revision' => $revision === null ? null : ['id' => $revision->id, 'type' => $revision->type, 'status' => $revision->status, 'submitted_at' => $revision->submitted_at?->toIso8601String(), 'proposed' => (object) $revision->payload, 'reason' => $revision->reason],
             'rejection_reason' => $ad->status === AdStatus::Rejected ? $ad->rejection_reason : null,
             'suspension' => $ad->status === AdStatus::Suspended ? ['mode' => $ad->suspension_mode, 'reason' => $ad->suspension_reason] : null,
             'can_delete' => $ad->published_at === null,
@@ -65,7 +65,7 @@ class OwnerAdResource extends JsonResource
         $files = [];
 
         foreach ($items ?? [] as $item) {
-            $files[] = ['id' => $item->id, 'kind' => $item->kind, 'url' => $item->path === null ? $item->link : Storage::disk('media')->url($item->path)];
+            $files[] = ['id' => $item->id, 'upload_id' => $item->media_upload_id, 'kind' => $item->kind, 'url' => $item->path === null ? $item->link : Storage::disk('media')->url($item->path)];
         }
 
         return $files;

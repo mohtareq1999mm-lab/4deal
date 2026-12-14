@@ -104,6 +104,16 @@ class Ad extends Model
     }
 
     /**
+     * The newest revision, whatever its status (the owner sees an open or a rejected one).
+     *
+     * @return HasOne<AdRevision, $this>
+     */
+    public function latestRevision(): HasOne
+    {
+        return $this->hasOne(AdRevision::class)->latestOfMany();
+    }
+
+    /**
      * @return HasMany<AdFieldValue, $this>
      */
     public function fieldValues(): HasMany

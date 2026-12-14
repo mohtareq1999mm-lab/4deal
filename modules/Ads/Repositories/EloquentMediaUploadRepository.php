@@ -51,4 +51,9 @@ class EloquentMediaUploadRepository implements MediaUploadRepository
             ->whereIn('ad_revision_id', AdRevision::query()->whereIn('status', ['rejected', 'cancelled', 'superseded'])->where('decided_at', '<', $before)->select('id'))
             ->get();
     }
+
+    public function releaseFromAd(array $ids): void
+    {
+        MediaUpload::query()->whereKey($ids)->update(['ad_id' => null]);
+    }
 }
