@@ -84,12 +84,12 @@ class CategoryFieldValidatorTest extends TestCase
         $rules = app(CategoryPostingRules::class);
         $validator = app(CategoryFieldValidator::class);
 
-        $rules->assertCanKeepAd($hiddenLeaf);
+        $rules->assertCanKeepAd($hiddenLeaf->id);
         $this->assertSame(["values.{$required->id}"], array_keys($validator->rules($hiddenLeaf)));
         $this->assertSame([$required->id], $validator->missingRequired($hiddenLeaf, []));
 
         $this->expectException(ApiException::class);
-        $rules->assertCanReceiveNewAd($hiddenLeaf);
+        $rules->assertCanReceiveNewAd($hiddenLeaf->id);
     }
 
     public function test_t_c_e2_06_09_and_10_a_real_move_changes_the_inherited_fields(): void

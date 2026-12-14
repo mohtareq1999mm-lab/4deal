@@ -13,7 +13,6 @@ use Illuminate\Validation\ValidationException;
 use Modules\Ads\Models\MediaUpload;
 use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Catalog\Models\Category;
-use Modules\Catalog\Repositories\CategoryRepository;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Catalog\Services\MediaRules;
 use Modules\Identity\Models\User;
@@ -31,7 +30,6 @@ class MediaUploadService
     public function __construct(
         private MediaUploadRepository $uploads,
         private MediaRules $media,
-        private CategoryRepository $categories,
         private CategoryPostingRules $posting,
     ) {}
 
@@ -47,9 +45,7 @@ class MediaUploadService
      */
     public function issue(User $user, int $categoryId, ?int $fieldId, array $files): array
     {
-        $category = $this->categories->find($categoryId)
-            ?? throw ValidationException::withMessages(['category_id' => [__('validation.exists', ['attribute' => 'category id'])]]);
-        $this->posting->assertCanKeepAd($category);
+        $category = $this->posting->assertCanKeepAd($categoryId);
 
         $target = $this->media->target($category, $fieldId)
             ?? throw ValidationException::withMessages(['field_id' => [__('validation.exists', ['attribute' => 'field id'])]]);

@@ -85,7 +85,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - Check `temporaryUploadUrl` on the local `media` disk.
 - Tests: TC-E3-01-08 to 14.
 
-### [ ] S4 Create an ad and slots (E3-01, E3-03)
+### [x] S4 Create an ad and slots (E3-01, E3-03)
 - `POST /api/v1/ads`; `AllowanceService` (held slots query, take a slot under the user lock); values through `CategoryFieldValidator`; area through `LocationRules::assertArea`; contact rule; price rule; `assertCanReceiveNewAd` under the category lock.
 - `GET /api/v1/me/ads`, `GET /api/v1/me/ads/{ad}`, `GET /api/v1/me/allowance`; owner resource with `renewable_at`, reasons and open revision.
 - Tests: TC-E3-01-01 to 07, 15, 16; TC-E3-03-02 to 05.

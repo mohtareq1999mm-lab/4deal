@@ -1,0 +1,73 @@
+<?php
+
+namespace Modules\Ads\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdMedia;
+use Modules\Ads\Services\AllowanceService;
+use Modules\Ads\Support\AdFieldValues;
+use Modules\Catalog\Services\CategoryFieldValidator;
+use Modules\Locations\Services\LocationRules;
+
+/**
+ * An ad as its owner sees it (E3-01 frontend contract). Load `category`, `fieldValues`, `media` and `openRevision` first.
+ *
+ * @property Ad $resource
+ */
+class OwnerAdResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $ad = $this->resource;
+        $language = app()->getLocale();
+        $types = app(CategoryFieldValidator::class)->fieldTypes($ad->category);
+        $media = $ad->media->groupBy(fn (AdMedia $item): int => (int) $item->category_field_id)->all();
+        $revision = $ad->openRevision;
+        $renewableAt = app(AllowanceService::class)->renewableAt($ad);
+
+        return [
+            'id' => $ad->id,
+            'status' => $ad->status->value,
+            'source' => $ad->source,
+            'title' => $ad->title,
+            'description' => $ad->description,
+            'price' => $ad->price,
+            'category' => ['id' => $ad->category_id, 'name' => $ad->category->getTranslation('name', $language) ?: $ad->category->getTranslation('name', 'ar')],
+            'area' => app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'contact' => ['phone' => $ad->phone, 'whatsapp' => $ad->whatsapp, 'show_phone' => $ad->show_phone, 'show_whatsapp' => $ad->show_whatsapp],
+            'values' => (object) AdFieldValues::fromRows($ad->fieldValues, $types),
+            'gallery' => $this->files($media[0] ?? null),
+            'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
+            'published_at' => $ad->published_at?->toIso8601String(),
+            'expires_at' => $ad->expires_at?->toIso8601String(),
+            'renewable_at' => $renewableAt?->toIso8601String(),
+            'open_revision' => $revision === null ? null : ['id' => $revision->id, 'type' => $revision->type, 'submitted_at' => $revision->submitted_at?->toIso8601String()],
+            'rejection_reason' => $ad->status === AdStatus::Rejected ? $ad->rejection_reason : null,
+            'suspension' => $ad->status === AdStatus::Suspended ? ['mode' => $ad->suspension_mode, 'reason' => $ad->suspension_reason] : null,
+            'can_delete' => $ad->published_at === null,
+            'submitted_at' => $ad->submitted_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @param  iterable<AdMedia>|null  $items
+     * @return list<array<string, mixed>>
+     */
+    private function files(?iterable $items): array
+    {
+        $files = [];
+
+        foreach ($items ?? [] as $item) {
+            $files[] = ['id' => $item->id, 'kind' => $item->kind, 'url' => $item->path === null ? $item->link : Storage::disk('media')->url($item->path)];
+        }
+
+        return $files;
+    }
+}

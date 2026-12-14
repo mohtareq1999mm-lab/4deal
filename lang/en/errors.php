@@ -73,6 +73,8 @@ return [
     ],
     'ads' => [
         'invalid_state' => 'This action is not allowed for the ad in its current state.',
+        'no_free_slot' => 'You have no free ad slot left. Wait for an ad to be rejected or delete an ad that was never approved.',
+        'contact_required' => 'Add at least one phone or WhatsApp number and choose to show it.',
     ],
     'media' => [
         'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',

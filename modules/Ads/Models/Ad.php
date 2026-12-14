@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Ads\Database\Factories\AdFactory;
@@ -92,6 +93,14 @@ class Ad extends Model
     public function revisions(): HasMany
     {
         return $this->hasMany(AdRevision::class);
+    }
+
+    /**
+     * @return HasOne<AdRevision, $this>
+     */
+    public function openRevision(): HasOne
+    {
+        return $this->hasOne(AdRevision::class)->where('status', 'open');
     }
 
     /**
