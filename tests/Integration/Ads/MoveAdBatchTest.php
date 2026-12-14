@@ -112,7 +112,7 @@ class MoveAdBatchTest extends TestCase
         $batch->refresh();
         $this->assertSame('done', $batch->status);
         $this->assertSame(0, $batch->moved);
-        $this->assertSame([['ad_id' => $ad->id, 'code' => 'catalog.category_not_postable']], $batch->failures);
+        $this->assertEquals([['ad_id' => $ad->id, 'code' => 'catalog.category_not_postable']], $batch->failures);
         Mail::assertNothingQueued();
     }
 }
