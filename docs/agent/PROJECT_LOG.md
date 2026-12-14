@@ -179,3 +179,14 @@ CI green on `037f11e` (#48 and #50). Ticket #49: branch `worktree-agent-a7ae54f8
 ## 2026-12-14 - ticket #49 closed, ticket #51 merged (Epic 3 S11, epic close)
 CI green on `c028daf` (#49). Ticket #51: branch `worktree-agent-a305cb52c4586b654`, commit `7d2442e`. Added `AdsSeeder` (`modules/Ads/Database/Seeders`, called from `DatabaseSeeder` only outside production) with `AdsSeederTest`; an Epic 3 operations test in `ApiDocumentationTest` (24 Ads operations: summary, permission, tests, errors; update the pinned count when an Ads route is added or removed); `commendfile.md` now lists `ads.*` under `permissions:sync`, the three settings and the seeder; hand-over section in `docs/epic-3/IMPLEMENTATION.md` for the packages epic, Epic 7, Epic 9 (D45) and the manual cases TC-E3-09-08, TC-E3-10-05, TC-E2-07-10; S11 ticked. Implementer gate: Pint, PHPStan, Unit 106, Integration 99 (1 skipped), Feature 384, System 34, Acceptance 8, `composer audit` clean.
 Current state: all Epic 3 tickets #42 to #51 are merged on `epic-3`. Left: CI on the final commit, `/code-review` of the branch and its fixes, then a PR `epic-3` to `dev` for the user's review. An ad past `expires_at` stays live until the next `ads:expire` run, so Epic 7 listings must also filter on `expires_at`. On deploy run `permissions:sync`; the three scheduled commands run from `routes/console.php`.
+
+## 2026-12-14 - ticket #51 closed, code-review fixes merged (spec #41)
+CI green on `cb6fa78`. `/code-review` of `epic-3` against `origin/dev` (standards and spec axes), fixes in commit `b319854` (branch `worktree-agent-a5bcc4ed1e76fba60`):
+- Upload race (#44): uploads are claimed with a conditional UPDATE (`MediaUploadRepository::claimUnattached`); a second claim of the same upload refuses with 422 `media.invalid_upload`. The test attaches the same stale collection twice; it does not run two real parallel requests.
+- Pause now runs `assertCanKeepAd` (PLAN D44).
+- Removed duplicate `mediaPlan`/`mediaRow` from `AdService` (uses `AdMediaPlan`).
+- Added trait `ResolvesSignedInActor` and `ApiResponse::pageMeta()` to remove duplicated controller helpers.
+- TC-E3-05-01 now asserts a paused ad is 404 for visitors.
+- D46 added to `docs/epic-3/PLAN.md`: resume of an expired ad is refused with 409.
+- Row locks on move, suspension, review and lifecycle verified by reading the code; all lock inside the transaction.
+Left alone (judgement calls): resources using `app()` lookups, bare status strings, `startBatch` arguments. TC-E2-06-12 edit side is already in `EditAdTest`. Implementer gate: Unit 106, Integration 100 (1 skipped), Feature 385, System 34, Acceptance 8, Pint, PHPStan, `composer audit` clean (ran with CACHE_STORE=array locally).
