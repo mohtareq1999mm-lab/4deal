@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'ad_moved' => [
+        'subject' => 'Your ad was moved to another category',
+        'body' => 'Your ad ":title" was moved to the category ":category". Open it to fill in the fields of the new category the next time you edit it.',
+    ],
+    'ad_move_summary' => [
+        'subject' => 'Your ads were moved to another category',
+        'body' => ':count of your ads were moved to the category ":category". Open them to fill in the fields of the new category the next time you edit them.',
+    ],
     'verification_code' => [
         'subject' => 'Your verification code',
         'body' => 'Your verification code is valid for :minutes minutes. Do not share it with anyone.',

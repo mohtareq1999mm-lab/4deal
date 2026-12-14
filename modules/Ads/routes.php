@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Ads\Http\AdController;
 use Modules\Ads\Http\AdminAdController;
+use Modules\Ads\Http\AdminAdMoveController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
 
@@ -21,4 +22,10 @@ Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'a
     Route::get('{ad}', [AdminAdController::class, 'show'])->whereNumber('ad');
     Route::post('{ad}/approve', [AdminAdController::class, 'approve'])->whereNumber('ad');
     Route::post('{ad}/reject', [AdminAdController::class, 'reject'])->whereNumber('ad');
+});
+
+Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:ads.move'])->group(function (): void {
+    Route::post('move-batches', [AdminAdMoveController::class, 'startBatch']);
+    Route::get('move-batches/{batch}', [AdminAdMoveController::class, 'showBatch'])->whereNumber('batch');
+    Route::post('{ad}/move', [AdminAdMoveController::class, 'move'])->whereNumber('ad');
 });

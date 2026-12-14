@@ -115,7 +115,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - Mails, events, audit.
 - Tests: TC-E3-08-01 to 11.
 
-### [ ] S10 Admin moves (E3-07)
+### [x] S10 Admin moves (E3-07)
 - `POST /api/v1/admin/ads/{ad}/move`, `POST /api/v1/admin/ads/move-batches`, `GET /api/v1/admin/ads/move-batches/{batch}`, `MoveAdBatch` job, summary mail per owner, `AdMoved`, audit per ad.
 - Tests: TC-E3-07-01 to 06, 09 to 12, TC-E2-06-12.
 

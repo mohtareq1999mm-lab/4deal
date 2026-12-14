@@ -3,7 +3,9 @@
 namespace Modules\Ads\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Catalog\Models\Category;
 
 /**
  * A batch move of ads to another category (D29).
@@ -27,5 +29,13 @@ class AdMoveBatch extends Model
     protected function casts(): array
     {
         return ['ad_ids' => 'array', 'failures' => 'array', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function targetCategory(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'target_category_id');
     }
 }
