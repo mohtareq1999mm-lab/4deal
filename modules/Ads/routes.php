@@ -5,6 +5,7 @@ use Modules\Ads\Http\AdController;
 use Modules\Ads\Http\AdEditController;
 use Modules\Ads\Http\AdminAdController;
 use Modules\Ads\Http\AdminAdMoveController;
+use Modules\Ads\Http\AdminAdSuspensionController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
 use Modules\Ads\Http\PublicAdController;
@@ -32,6 +33,11 @@ Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'a
     Route::post('move-batches', [AdminAdMoveController::class, 'startBatch']);
     Route::get('move-batches/{batch}', [AdminAdMoveController::class, 'showBatch'])->whereNumber('batch');
     Route::post('{ad}/move', [AdminAdMoveController::class, 'move'])->whereNumber('ad');
+});
+
+Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:ads.suspend'])->group(function (): void {
+    Route::post('{ad}/suspend', [AdminAdSuspensionController::class, 'suspend'])->whereNumber('ad');
+    Route::post('{ad}/reinstate', [AdminAdSuspensionController::class, 'reinstate'])->whereNumber('ad');
 });
 
 // `{ad}` is the number or `{number}-{anything}` (D35); the controller takes the number.

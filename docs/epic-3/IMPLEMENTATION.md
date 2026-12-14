@@ -110,7 +110,7 @@ Spec issue: TBD. Tickets are its sub-issues with native blocked-by edges.
 - `ads:expire` and `ads:purge` daily, scheduled, `AdExpired`, `AdPurged`.
 - Tests: TC-E3-05-01 to 10, TC-E3-03-06 to 14, TC-E2-01-29, TC-E2-01-31 (pause, renew).
 
-### [ ] S9 Suspension (E3-08)
+### [x] S9 Suspension (E3-08)
 - `POST /api/v1/admin/ads/{ad}/suspend` (`reason`, `mode`), `/reinstate`; corrections through `PUT /api/v1/me/ads/{ad}` as `correction` revisions; third rejection makes it final; final slot rule.
 - Mails, events, audit.
 - Tests: TC-E3-08-01 to 11.

@@ -351,7 +351,7 @@ class EditAdTest extends TestCase
     public function test_edit_is_refused_for_other_users_suspended_and_invalid_input(): void
     {
         $foreign = Ad::factory()->live()->create(['category_id' => $this->category->id]);
-        $suspended = $this->publishedAd('suspended');
+        $suspended = $this->publishedAd('suspended', ['suspension_mode' => 'final']);
         $ad = $this->publishedAd();
 
         $this->edit($foreign)->assertStatus(404);

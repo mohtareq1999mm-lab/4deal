@@ -39,4 +39,14 @@ return [
         'subject' => 'Your ad was rejected',
         'body' => 'Your ad ":title" was rejected. Reason:',
     ],
+    'ad_suspended' => [
+        'subject' => 'Your ad was suspended',
+        'body' => 'Your ad ":title" was suspended. Reason:',
+        'mode_correction' => 'You can correct the ad and send it for review again (up to 3 times).',
+        'mode_final' => 'This suspension is final.',
+    ],
+    'ad_reinstated' => [
+        'subject' => 'Your ad was reinstated',
+        'body' => 'The suspension of your ad ":title" was lifted.',
+    ],
 ];

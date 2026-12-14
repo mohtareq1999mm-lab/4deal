@@ -62,7 +62,7 @@ class AdEditService
             $this->posting->assertCanKeepAd($category->id);
 
             if ($locked->published_at !== null) {
-                $this->submitRevision($locked, 'edit', $clean, $all);
+                $this->submitRevision($locked, $locked->status === AdStatus::Suspended ? 'correction' : 'edit', $clean, $all);
 
                 return [];
             }
@@ -118,13 +118,21 @@ class AdEditService
     }
 
     /**
-     * A pending ad, a rejected ad that was never approved, or a published ad (D18, D21). A suspended ad is corrected
-     * through its own path.
+     * A pending ad, a rejected ad that was never approved, a published ad (D18, D21), or an ad suspended with
+     * "correction allowed" (D26; the change is a `correction` revision). A final suspension refuses.
      *
      * @throws ApiException
      */
     private function assertCanEdit(Ad $ad): void
     {
+        if ($ad->status === AdStatus::Suspended) {
+            if ($ad->suspension_mode !== 'correction') {
+                throw new ApiException(ErrorCode::AdsInvalidState);
+            }
+
+            return;
+        }
+
         $neverApproved = $ad->published_at === null && in_array($ad->status, [AdStatus::Pending, AdStatus::Rejected], true);
 
         if (! $neverApproved) {

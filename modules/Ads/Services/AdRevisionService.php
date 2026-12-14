@@ -44,12 +44,15 @@ class AdRevisionService
      */
     public function approve(Admin $actor, Ad $ad, AdRevision $revision): array
     {
-        if (! in_array($ad->status, [AdStatus::Live, AdStatus::Paused, AdStatus::Expired], true)) {
+        $statuses = $revision->type === 'correction' ? [AdStatus::Suspended] : [AdStatus::Live, AdStatus::Paused, AdStatus::Expired];
+
+        if (! in_array($ad->status, $statuses, true)) {
             throw new ApiException(ErrorCode::AdsInvalidState);
         }
 
         $outcome = match ($revision->type) {
             'edit' => $this->applyEdit($ad, $revision),
+            'correction' => $this->applyCorrection($ad, $revision),
             'replace' => $this->applyReplacement($ad, $revision),
             default => throw new ApiException(ErrorCode::AdsInvalidState),
         };
@@ -68,6 +71,21 @@ class AdRevisionService
         $this->ads->update($ad, Arr::only($payload, self::ATTRIBUTES));
 
         return ['ad' => $ad, 'dropped' => $this->writeContent($ad, $category, $payload)];
+    }
+
+    /**
+     * Applies the corrected content and lifts the suspension (D27).
+     *
+     * @return array{ad: Ad, dropped: list<int>}
+     */
+    private function applyCorrection(Ad $ad, AdRevision $revision): array
+    {
+        $outcome = $this->applyEdit($ad, $revision);
+        $lifted = $ad->suspensionLifted();
+        $ad->status->assertCanMoveTo($lifted['status']);
+        $this->ads->update($ad, $lifted);
+
+        return $outcome;
     }
 
     /**

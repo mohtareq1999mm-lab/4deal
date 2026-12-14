@@ -28,6 +28,8 @@ use Modules\Settings\Settings;
  */
 class AdReviewService
 {
+    public const MAX_CORRECTIONS = 3;
+
     public function __construct(
         private AdRepository $ads,
         private CategoryRepository $categories,
@@ -152,6 +154,10 @@ class AdReviewService
             } else {
                 $revision = $this->ads->openRevisionForUpdate($ad) ?? throw new ApiException(ErrorCode::AdsInvalidState);
                 $this->ads->updateRevision($revision, ['status' => 'rejected', 'reason' => $reason, 'decided_at' => now(), 'decided_by_admin_id' => $actor->id]);
+
+                if ($revision->type === 'correction') {
+                    $this->countRejectedCorrection($ad);
+                }
             }
 
             $this->audit->log('ad.rejected', $ad, new: ['status' => $revision === null ? AdStatus::Rejected->value : $ad->status->value], reason: $reason, actor: $actor);
@@ -161,6 +167,15 @@ class AdReviewService
         });
 
         return $this->show($adId);
+    }
+
+    /**
+     * The third rejected correction makes the suspension final (D26).
+     */
+    private function countRejectedCorrection(Ad $ad): void
+    {
+        $count = $ad->correction_count + 1;
+        $this->ads->update($ad, ['correction_count' => $count] + ($count >= self::MAX_CORRECTIONS ? ['suspension_mode' => 'final'] : []));
     }
 
     /**

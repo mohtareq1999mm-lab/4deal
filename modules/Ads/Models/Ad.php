@@ -64,6 +64,34 @@ class Ad extends Model
     }
 
     /**
+     * The status a suspended ad returns to (D27): the one it had before, or `expired` when its date has passed.
+     */
+    public function statusAfterSuspension(): AdStatus
+    {
+        if ($this->expires_at !== null && $this->expires_at->isPast()) {
+            return AdStatus::Expired;
+        }
+
+        return $this->status_before_suspension ?? AdStatus::Live;
+    }
+
+    /**
+     * The attributes that lift a suspension and return the ad to `statusAfterSuspension()`.
+     *
+     * @return array<string, mixed>
+     */
+    public function suspensionLifted(): array
+    {
+        return [
+            'status' => $this->statusAfterSuspension(),
+            'status_before_suspension' => null,
+            'suspension_mode' => null,
+            'suspension_reason' => null,
+            'correction_count' => 0,
+        ];
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
