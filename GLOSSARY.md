@@ -144,7 +144,7 @@ A live ad that its owner has hidden from visitors. Its time keeps running.
 An ad the Admin refused at its first review, with a reason the owner sees. It has never been published.
 
 **Expired**
-An ad whose time has run out. It keeps its slot and comes back only when the owner renews it.
+An ad whose time has run out. A free ad keeps its slot and comes back only when the owner renews it. A paid ad expires when its subscription ends and comes back only through a new subscription during its grace period.
 
 **Publication**
 The moment an ad goes live through its first approval or a renewal. An edit, a replacement, a move or a reinstatement is not a publication.
@@ -178,3 +178,30 @@ The phone and WhatsApp numbers set on one ad, each shown or hidden by the owner.
 
 **Upload**
 A file the owner sends straight to storage before saving the ad. An upload never attached to an ad is deleted after 24 hours.
+
+**Package**
+A paid offer the Admin sells: a number of ads, a period, and rights (where its ads may appear and which restricted categories they may enter). The free allowance is not a package.
+
+**Subscription**
+One User's copy of a package, from a purchase or an Admin gift. It is approved (not started), active or ended. Later changes to the package do not change it. A User may hold several at once.
+
+**Gift**
+A subscription the Admin gives a User, running exactly from the start date to the end date the Admin chose. No payment is involved.
+
+**Paid ad**
+An ad placed under a subscription instead of a free slot. It uses one of the subscription's places and ends when the subscription ends.
+
+**Place**
+One of a subscription's ads, numbered 1, 2, 3. A rejected paid ad, or one deleted before it was ever approved, gives its place back. Not the same as a Slot, which belongs to the free allowance.
+
+**Restricted category**
+A category, with everything under it, where free ads cannot be posted. A package can unlock it.
+
+**Grace period**
+The 7 days after a subscription ends. Its stopped ads wait; if no new subscription brings them back, they are deleted.
+
+**Choice window**
+The 2 days a User has to choose which stopped ads come back when a new subscription has fewer places than the ads waiting. Without a choice, the oldest ads that fit come back.
+
+**Free resubmit**
+Sending a rejected paid ad back for review as a free ad, because its own subscription has ended or is full. The User chooses it; it never happens by itself.
