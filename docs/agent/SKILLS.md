@@ -1,4 +1,4 @@
-# Skills
+﻿# Skills
 
 Installed plugin versions (checked with `claude plugin list` on 2026-12-03): caveman 5.1.0, ponytail 5.3.3, mattpocock-skills 1.3.2. Every skill name below was checked against the installed plugin folders (`~/.claude/plugins/cache`) on the same date and exists.
 
@@ -29,7 +29,7 @@ Invoke by exact installed name. Not every on-disk skill is invocable in every se
 | Break work into issues | `to-tickets` |
 | Terms and decisions | `domain-modeling` |
 
-Do not run a full spec workflow for a trivial change. Issue tracker and label config live in `docs/agents/`.
+`implement-spec` always follows `IMPLEMENT_SPEC.md` in this folder. Do not run a full spec workflow for a trivial change. Issue tracker and label config live in `docs/agents/`.
 
 ## Selection rule
 

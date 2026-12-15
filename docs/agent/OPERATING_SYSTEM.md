@@ -1,4 +1,4 @@
-# Agent Operating System
+﻿# Agent Operating System
 
 Source of truth for every AI agent working in this repo. `CLAUDE.md` and `AGENTS.md` point here. Keep them in sync with this file.
 
@@ -43,6 +43,10 @@ On every deploy, after `php artisan migrate --force`, run `php artisan permissio
 ## Agent compatibility
 
 Plugin commands (`/caveman`, `/ponytail`, Matt skills) exist only in agents that load those plugins. If a command is missing, follow the written rule instead of the command. Do not assume other agents share Claude Code's syntax.
+
+## Implementing a spec
+
+When running the `implement-spec` skill, follow `docs/agent/IMPLEMENT_SPEC.md` as well as the skill. Where they differ, that file wins.
 
 ## Project log
 
