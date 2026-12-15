@@ -59,6 +59,14 @@ class CategoryPostingRules
     }
 
     /**
+     * Read-only form of the restricted part of `assertCanReceiveAd` for a free ad (no unlocked categories).
+     */
+    public function isRestrictedForFree(Category $category): bool
+    {
+        return $this->categories->isRestricted($category);
+    }
+
+    /**
      * For editing, pausing, resuming, resubmitting and approving an ad already there: a leaf subcategory, hidden allowed.
      *
      * @throws ValidationException

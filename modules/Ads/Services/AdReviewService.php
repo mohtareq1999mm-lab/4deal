@@ -181,11 +181,25 @@ class AdReviewService
 
             $this->audit->log('ad.rejected', $ad, new: ['status' => $revision === null ? AdStatus::Rejected->value : $ad->status->value], reason: $reason, actor: $actor);
 
-            $ad->user->notify($revision === null ? new AdRejectedNotification($ad->id, $ad->title, $reason) : new AdRevisionRejectedNotification($ad->id, $ad->title, $reason, $revision->type, $final));
+            $ad->user->notify($revision === null ? $this->rejectedNotification($ad, $reason) : new AdRevisionRejectedNotification($ad->id, $ad->title, $reason, $revision->type, $final));
             AdRejected::dispatch($ad->id, $ad->user_id, $reason, $revision?->id);
         });
 
         return $this->show($adId);
+    }
+
+    /**
+     * A rejected paid ad says where its place went and how many are left (D29); call after the place was cleared.
+     */
+    private function rejectedNotification(Ad $ad, string $reason): AdRejectedNotification
+    {
+        if ($ad->subscription_id === null) {
+            return new AdRejectedNotification($ad->id, $ad->title, $reason);
+        }
+
+        $subscription = $ad->subscription;
+
+        return new AdRejectedNotification($ad->id, $ad->title, $reason, $subscription->name, $this->subscriptions->placesLeft($subscription));
     }
 
     /**
