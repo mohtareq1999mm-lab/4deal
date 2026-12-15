@@ -151,6 +151,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 Shared agent rules live in `docs/agent/`. Read `docs/agent/OPERATING_SYSTEM.md` first. Related files: `SKILLS.md`, `TESTING.md`, `LARAVEL_BOOST.md`, `LARAVEL_PACKAGES.md`, `IMPLEMENT_SPEC.md` (rules for every `implement-spec` run).
 
+- Read `docs/agent/IMPLEMENT_SPEC.md` at the start of every session, and follow it on every `implement-spec` run (branches, worktrees, implementer rules, CI checks, ticket closing, epic close). It wins over the skill where they differ.
 - Discover before changing files. Ask for approval before non-trivial changes.
 - Assess Caveman, Ponytail and Matt Pocock skills each request. Use only what helps. If a command does not exist in your agent, follow the written rule.
 - Use Laravel Boost tools (or Artisan if they are down) for docs, schema and errors. Never guess an API.
