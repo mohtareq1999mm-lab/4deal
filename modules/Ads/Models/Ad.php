@@ -39,6 +39,7 @@ use Modules\Subscriptions\Models\Subscription;
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
  * @property Carbon|null $stopped_at
+ * @property array<string, list<string>>|null $needs_edit
  * @property AdStatus|null $status_before_suspension
  * @property string|null $suspension_mode
  * @property string|null $suspension_reason
@@ -78,6 +79,7 @@ class Ad extends Model
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
             'stopped_at' => 'datetime',
+            'needs_edit' => 'array',
             'submitted_at' => 'datetime',
         ];
     }

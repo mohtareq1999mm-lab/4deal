@@ -61,6 +61,13 @@ interface SubscriptionRepository
      */
     public function idsEndingBetween(CarbonInterface $now, CarbonInterface $until): array;
 
+    /**
+     * Subscriptions whose choice window is open (D18), oldest first.
+     *
+     * @return Collection<int, Subscription>
+     */
+    public function withOpenChoice(): Collection;
+
     public function find(int $subscriptionId): ?Subscription;
 
     /**

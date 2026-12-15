@@ -16,6 +16,7 @@ use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
+use Modules\Subscriptions\Events\SubscriptionGranted;
 use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Models\Subscription;
 use Modules\Subscriptions\Notifications\GiftReceivedNotification;
@@ -51,7 +52,7 @@ class SubscriptionService
         $package = $this->packages->findForUpdate($package->id) ?? $package;
         $isRunning = $source === SubscriptionSource::AdminGift && $startsAt <= now();
 
-        return $this->subscriptions->create([
+        $subscription = $this->subscriptions->create([
             'user_id' => $user->id,
             'package_id' => $package->id,
             'source' => $source,
@@ -60,6 +61,42 @@ class SubscriptionService
             'ends_at' => $endsAt?->utc(),
             'name' => $package->getTranslations('name'),
         ] + $package->only(['price', 'ads_count', 'period_days', 'home_page_slots', 'top_of_category', 'related_ads', 'unlocked_category_ids', 'max_images_per_ad', 'max_videos_per_ad', 'ad_limits']));
+        SubscriptionGranted::dispatch($subscription);
+
+        return $subscription;
+    }
+
+    /**
+     * The places of the subscription no ad holds, lowest first.
+     *
+     * @return list<int>
+     */
+    public function freePositions(Subscription $subscription): array
+    {
+        return $subscription->ads_count > 0 ? array_values(array_diff(range(1, $subscription->ads_count), $this->subscriptions->takenPositions($subscription->id))) : [];
+    }
+
+    /**
+     * Opens the owner's choice window (D18) that ends at `$endsAt`.
+     */
+    public function openChoice(Subscription $subscription, CarbonInterface $endsAt): Subscription
+    {
+        return $this->subscriptions->update($subscription, ['choice_ends_at' => $endsAt->utc()]);
+    }
+
+    public function closeChoice(Subscription $subscription): Subscription
+    {
+        return $this->subscriptions->update($subscription, ['choice_ends_at' => null]);
+    }
+
+    /**
+     * Subscriptions whose choice window is open, oldest first.
+     *
+     * @return Collection<int, Subscription>
+     */
+    public function withOpenChoice(): Collection
+    {
+        return $this->subscriptions->withOpenChoice();
     }
 
     /**

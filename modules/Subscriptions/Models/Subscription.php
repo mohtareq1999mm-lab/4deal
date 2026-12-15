@@ -36,6 +36,7 @@ use Modules\Subscriptions\Enums\SubscriptionStatus;
  * @property int|null $max_images_per_ad
  * @property int|null $max_videos_per_ad
  * @property list<array{ad_number: int, max_images_per_ad: int|null, max_videos_per_ad: int|null}>|null $ad_limits
+ * @property Carbon|null $choice_ends_at
  * @property int|null $ads_used Set by `withCount` on the repository reads that show a card.
  */
 #[UseFactory(SubscriptionFactory::class)]
@@ -53,6 +54,7 @@ class Subscription extends Model
             'status' => SubscriptionStatus::class,
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'choice_ends_at' => 'datetime',
             'name' => 'array',
             'top_of_category' => 'boolean',
             'related_ads' => 'boolean',

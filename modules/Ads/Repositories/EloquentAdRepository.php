@@ -2,6 +2,7 @@
 
 namespace Modules\Ads\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -171,5 +172,20 @@ class EloquentAdRepository implements AdRepository
     public function publishedInSubscriptionForUpdate(int $subscriptionId): Collection
     {
         return Ad::query()->where('subscription_id', $subscriptionId)->whereIn('status', [AdStatus::Live->value, AdStatus::Paused->value])->lockForUpdate()->get();
+    }
+
+    public function pendingInSubscriptionForUpdate(int $subscriptionId): Collection
+    {
+        return Ad::query()->where('subscription_id', $subscriptionId)->where('status', AdStatus::Pending->value)->lockForUpdate()->get();
+    }
+
+    public function stoppedOfUserForUpdate(int $userId): Collection
+    {
+        return Ad::query()->where('user_id', $userId)->whereNotNull('stopped_at')->orderByRaw('COALESCE(published_at, submitted_at)')->orderBy('id')->lockForUpdate()->get();
+    }
+
+    public function stoppedSinceForUpdate(CarbonInterface $at): Collection
+    {
+        return Ad::query()->where('stopped_at', '<=', $at)->orderBy('id')->lockForUpdate()->get();
     }
 }

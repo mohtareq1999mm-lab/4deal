@@ -16,7 +16,10 @@ Route::prefix('admin/packages')->middleware(['auth:admin', 'account.active:admin
     Route::post('{package}/put-on-sale', [PackageController::class, 'putOnSale']);
 });
 
-Route::middleware(['auth:api', 'account.active:api'])->get('me/subscriptions', [SubscriptionController::class, 'mine']);
+Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
+    Route::get('me/subscriptions', [SubscriptionController::class, 'mine']);
+    Route::post('me/subscriptions/{subscription}/choice', [SubscriptionController::class, 'choose'])->whereNumber('subscription');
+});
 
 Route::prefix('admin/users/{user}')->whereNumber('user')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {
     Route::get('subscriptions', [SubscriptionController::class, 'index'])->middleware('permission:subscriptions.view');

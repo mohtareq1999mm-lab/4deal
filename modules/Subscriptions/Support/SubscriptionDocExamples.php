@@ -60,6 +60,7 @@ final class SubscriptionDocExamples
         'home_page_used' => 0,
         'home_page_left' => 3,
         'card_text' => 'Gift from 4Deal: Gold. Starts 2026-12-20, ends 2027-01-18.',
+        'choice_ends_at' => null,
     ];
 
     public const DASHBOARD_OK = ['success' => true, 'data' => ['free_allowance' => ['slots' => 3, 'used' => 1, 'free' => 2, 'renews_monthly' => true, 'duration_days' => 30], 'subscriptions' => [self::CARD]], 'request_id' => self::REQUEST_ID];

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdExpired;
 use Modules\Ads\Repositories\AdRepository;
+use Modules\Ads\Services\StoppedAdService;
 use Modules\Notification\Services\ReminderService;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
@@ -18,7 +19,7 @@ use Modules\Subscriptions\Repositories\SubscriptionRepository;
 /**
  * The hourly `subscriptions:tick` (D25): starts, ending reminders, ends. Every step reads the clock and the stored
  * state only, so a second run, or a run after a missed hour, finds nothing left to do. Each subscription runs in its
- * own transaction with its row locked. The grace and choice-window steps join it in #67.
+ * own transaction with its row locked. After them: the choice windows (warnings, then the automatic pick), the soft delete after day 7 and the day-5 reminder for the ads an ended subscription stopped (E4-09).
  */
 class SubscriptionTickService
 {
@@ -34,14 +35,22 @@ class SubscriptionTickService
         private SubscriptionService $service,
         private ReminderService $reminders,
         private BusinessTime $time,
+        private StoppedAdService $stopped,
     ) {}
 
     /**
-     * @return array{started: int, reminded: int, ended: int}
+     * @return array{started: int, reminded: int, ended: int, chosen: int, deleted: int, graced: int}
      */
     public function run(): array
     {
-        return ['started' => $this->start(), 'reminded' => $this->remind(), 'ended' => $this->end()];
+        return [
+            'started' => $this->start(),
+            'reminded' => $this->remind(),
+            'ended' => $this->end(),
+            'chosen' => $this->closeChoices(),
+            'deleted' => DB::transaction(fn (): int => $this->stopped->deleteAfterGrace()),
+            'graced' => DB::transaction(fn (): int => $this->stopped->remindAboutGrace()),
+        ];
     }
 
     /**
@@ -70,6 +79,10 @@ class SubscriptionTickService
                 }
 
                 $this->service->start($subscription, $startsAt);
+
+                if ($subscription->source === SubscriptionSource::AdminGift) {
+                    $this->stopped->returnAfterGrant($subscription);
+                }
 
                 return true;
             });
@@ -102,8 +115,8 @@ class SubscriptionTickService
     }
 
     /**
-     * The subscription becomes `ended`; its published ads become `expired` with `stopped_at` (D14). Pending ads are
-     * left as they are: the review queue and approval refuse them (D15). Paused and live ads stop; a suspended ad
+     * The subscription becomes `ended`; its published ads become `expired` with `stopped_at` (D14). Pending ads keep their status and
+     * get `stopped_at` (the start of their grace period): the review queue and approval refuse them (D15). Paused and live ads stop; a suspended ad
      * already carries the subscription's end as its `expires_at`, so lifting the suspension returns it as expired.
      */
     private function end(): int
@@ -129,12 +142,46 @@ class SubscriptionTickService
         return $ended;
     }
 
+    /**
+     * Applies the automatic pick of every window that ran out and warns the owners of the ones still open (D18).
+     */
+    private function closeChoices(): int
+    {
+        $closed = 0;
+
+        foreach ($this->service->withOpenChoice() as $candidate) {
+            $closed += (int) DB::transaction(function () use ($candidate): bool {
+                $subscription = $this->subscriptions->findForUpdate($candidate->id);
+
+                if ($subscription === null || $subscription->choice_ends_at === null) {
+                    return false;
+                }
+
+                if ($subscription->choice_ends_at->isFuture()) {
+                    $this->stopped->warnAboutChoice($subscription);
+
+                    return false;
+                }
+
+                $this->stopped->applyAutomaticChoice($subscription);
+
+                return true;
+            });
+        }
+
+        return $closed;
+    }
+
     private function stopAds(Subscription $subscription): void
     {
         foreach ($this->ads->publishedInSubscriptionForUpdate($subscription->id) as $ad) {
             $ad->status->assertCanMoveTo(AdStatus::Expired);
             $this->ads->update($ad, ['status' => AdStatus::Expired, 'stopped_at' => now()]);
             AdExpired::dispatch($ad->id, $ad->user_id);
+        }
+
+        foreach ($this->ads->pendingInSubscriptionForUpdate($subscription->id) as $ad) {
+            $this->ads->update($ad, ['stopped_at' => now()]);
         }
     }
 }

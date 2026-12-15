@@ -120,7 +120,7 @@ class OwnerAdLifecycleController extends Controller
     /**
      * Move my free ad into a package
      *
-     * Moves a free ad into one of your started subscriptions without rewriting it. A live, paused or expired ad keeps its approved content and needs no review: it leaves its free slot at once (a new free ad can take it) and takes the lowest free place; its `expires_at` becomes the subscription's end. A live or expired ad is published now, which starts an `approved` purchase; a paused ad stays paused. A pending ad stays pending, and if it is rejected later its place returns to the subscription. An open revision stays open. There is no way back to free.
+     * Moves a free ad into one of your started subscriptions without rewriting it. A live, paused or expired ad keeps its approved content and needs no review: it leaves its free slot at once (a new free ad can take it) and takes the lowest free place; its `expires_at` becomes the subscription's end. A live or expired ad is published now, which starts an `approved` purchase; a paused ad stays paused. A pending ad stays pending, and if it is rejected later its place returns to the subscription. An open revision stays open. There is no way back to free. The same call moves an ad that the end of its subscription stopped (`stopped_at` is set, status `expired` or `pending`) into another subscription of yours that is started and has room: it is published now with no review and runs until the new end (a pending ad stays pending), and its old place is released.
      *
      * **Permission:** signed-in user (user bearer token); no Admin permission.
      *

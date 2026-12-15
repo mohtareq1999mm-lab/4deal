@@ -2,6 +2,7 @@
 
 namespace Modules\Ads\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Models\Ad;
@@ -130,4 +131,26 @@ interface AdRepository
      * @return Collection<int, Ad>
      */
     public function publishedInSubscriptionForUpdate(int $subscriptionId): Collection;
+
+    /**
+     * The pending ads of a subscription, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function pendingInSubscriptionForUpdate(int $subscriptionId): Collection;
+
+    /**
+     * The ads the end of a subscription stopped (`stopped_at` set, not deleted) that belong to the user, oldest first by
+     * first publication (a never published ad by its submission), then id; locked. Call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function stoppedOfUserForUpdate(int $userId): Collection;
+
+    /**
+     * Every stopped ad of every user whose clock started at or before `$at`, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function stoppedSinceForUpdate(CarbonInterface $at): Collection;
 }

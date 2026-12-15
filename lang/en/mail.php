@@ -87,4 +87,32 @@ return [
         'subject' => 'Your subscription ended',
         'body' => 'Your subscription to :package ended and your live ads were stopped.',
     ],
+    'ads_grace_reminder' => [
+        'subject' => 'Your stopped ads are deleted in 2 days',
+        'body' => ':count of your stopped ads are deleted in 2 days. Get a package or move them to another subscription.',
+    ],
+    'ads_deleted_after_grace' => [
+        'subject' => 'Your stopped ads were deleted',
+        'body' => 'The 7 days are over: :count of your stopped ads were deleted.',
+    ],
+    'ads_returned' => [
+        'subject' => 'Your ads are back',
+        'body' => ':count of your stopped ads are back in :package. Places left for new ads: :left.',
+    ],
+    'ads_choice_open' => [
+        'subject' => 'Choose which ads come back',
+        'body' => 'You have :count stopped ads but :package has :places places. Choose which come back before :ends, or we keep the oldest.',
+    ],
+    'ads_choice_24h' => [
+        'subject' => '1 day left to choose your ads',
+        'body' => '1 day left to choose which ads come back in :package (:count ads, :places places). The choice closes :ends.',
+    ],
+    'ads_choice_6h' => [
+        'subject' => '6 hours left to choose your ads',
+        'body' => '6 hours left to choose which ads come back in :package (:count ads, :places places). The choice closes :ends.',
+    ],
+    'ads_choice_applied' => [
+        'subject' => 'Your choice was applied automatically',
+        'body' => 'The choice time in :package ended: your :kept oldest ads came back and :removed were deleted.',
+    ],
 ];

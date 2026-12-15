@@ -11,6 +11,7 @@ use Modules\Ads\Models\AdMedia;
 use Modules\Ads\Services\AdEditService;
 use Modules\Ads\Services\AdReviewService;
 use Modules\Ads\Services\AllowanceService;
+use Modules\Ads\Services\StoppedAdService;
 use Modules\Ads\Support\AdFieldValues;
 use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Locations\Services\LocationRules;
@@ -57,6 +58,9 @@ class OwnerAdResource extends JsonResource
             'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
             'published_at' => $ad->published_at?->toIso8601String(),
             'expires_at' => $ad->expires_at?->toIso8601String(),
+            'stopped_at' => $ad->stopped_at?->toIso8601String(),
+            'grace_ends_at' => $ad->stopped_at?->copy()->addDays(StoppedAdService::GRACE_DAYS)->toIso8601String(),
+            'needs_edit' => $ad->needs_edit === null ? null : (object) $ad->needs_edit,
             'renewable_at' => $renewableAt?->toIso8601String(),
             'open_revision' => $revision === null ? null : ['id' => $revision->id, 'type' => $revision->type, 'status' => $revision->status, 'submitted_at' => $revision->submitted_at?->toIso8601String(), 'proposed' => (object) $revision->payload, 'reason' => $revision->reason],
             'rejection_reason' => $ad->status === AdStatus::Rejected ? $ad->rejection_reason : null,

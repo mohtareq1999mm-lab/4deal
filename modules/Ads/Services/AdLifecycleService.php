@@ -17,6 +17,7 @@ use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Identity\Models\User;
 use Modules\Settings\Settings;
+use Modules\Subscriptions\Models\Subscription;
 use Modules\Subscriptions\Services\SubscriptionService;
 
 /**
@@ -169,7 +170,7 @@ class AdLifecycleService
         return $this->change($user, $adId, function (Ad $ad) use ($user, $subscriptionId): void {
             $movable = [AdStatus::Live, AdStatus::Paused, AdStatus::Expired, AdStatus::Pending];
 
-            if ($ad->subscription_id !== null || ! in_array($ad->status, $movable, true)) {
+            if (($ad->subscription_id !== null && $ad->stopped_at === null) || ! in_array($ad->status, $movable, true)) {
                 throw new ApiException(ErrorCode::AdsInvalidState);
             }
 
@@ -177,17 +178,27 @@ class AdLifecycleService
             [$subscription, $position] = $this->subscriptions->claimPlace($user, $subscriptionId);
             $this->assertStillValid($ad, $category, $subscription->mediaCaps($position));
 
-            $attributes = ['source' => 'subscription', 'subscription_id' => $subscription->id, 'subscription_position' => $position];
-
-            if ($ad->status === AdStatus::Live || $ad->status === AdStatus::Expired) {
-                $subscription = $this->subscriptions->startOnFirstPublication($subscription);
-                $attributes += ['status' => AdStatus::Live, 'published_at' => now(), 'expires_at' => $subscription->ends_at];
-            } elseif ($ad->status === AdStatus::Paused) {
-                $attributes += ['expires_at' => $subscription->ends_at];
-            }
-
-            $this->ads->update($ad, $attributes);
+            $this->placeInSubscription($ad, $subscription, $position);
         });
+    }
+
+    /**
+     * Puts an ad with approved content into a place of a locked subscription (D24; and the return of a stopped ad, D12).
+     * A live or expired ad is published now, which starts an `approved` purchase; a paused or pending ad keeps its
+     * status. The ad leaves the stopped state and its `needs_edit` list. The caller checked the content and the room.
+     */
+    public function placeInSubscription(Ad $ad, Subscription $subscription, int $position): void
+    {
+        $attributes = ['source' => 'subscription', 'subscription_id' => $subscription->id, 'subscription_position' => $position, 'stopped_at' => null, 'needs_edit' => null];
+
+        if ($ad->status === AdStatus::Live || $ad->status === AdStatus::Expired) {
+            $subscription = $this->subscriptions->startOnFirstPublication($subscription);
+            $attributes += ['status' => AdStatus::Live, 'published_at' => now(), 'expires_at' => $subscription->ends_at];
+        } elseif ($ad->status === AdStatus::Paused) {
+            $attributes += ['expires_at' => $subscription->ends_at];
+        }
+
+        $this->ads->update($ad, $attributes);
     }
 
     /**
@@ -210,7 +221,7 @@ class AdLifecycleService
      *
      * @throws ApiException
      */
-    private function assertStillValid(Ad $ad, Category $category, ?array $caps = null): void
+    public function assertStillValid(Ad $ad, Category $category, ?array $caps = null): void
     {
         $types = $this->fields->fieldTypes($category);
         $values = AdFieldValues::fromRows($ad->fieldValues, $types);

@@ -66,6 +66,11 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
         return Subscription::query()->where('status', SubscriptionStatus::Active->value)->where('ends_at', '>', $now)->where('ends_at', '<=', $until)->orderBy('id')->pluck('id')->all();
     }
 
+    public function withOpenChoice(): Collection
+    {
+        return Subscription::query()->whereNotNull('choice_ends_at')->orderBy('id')->get();
+    }
+
     public function find(int $subscriptionId): ?Subscription
     {
         return Subscription::query()->find($subscriptionId);

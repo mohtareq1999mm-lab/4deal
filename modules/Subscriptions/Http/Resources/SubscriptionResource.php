@@ -41,6 +41,7 @@ class SubscriptionResource extends JsonResource
             'home_page_slots' => $subscription->home_page_slots,
             'home_page_used' => $placesUsed,
             'home_page_left' => max(0, $subscription->home_page_slots - $placesUsed),
+            'choice_ends_at' => $subscription->choice_ends_at?->toIso8601String(),
             'card_text' => $isGiftNotStarted ? __('subscriptions.gift_card', ['package' => $name, 'starts' => $subscription->startsOn(), 'ends' => $subscription->endsOn()]) : null,
         ];
     }
