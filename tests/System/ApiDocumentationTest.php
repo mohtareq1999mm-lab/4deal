@@ -188,12 +188,12 @@ class ApiDocumentationTest extends TestCase
             }
         }
 
-        $this->assertCount(24, $operations, 'Epic 3 added 24 operations: update this number when one is added or removed.');
+        $this->assertCount(25, $operations, 'Epic 3 added 24 operations and Epic 4 added move-to-subscription: update this number when one is added or removed.');
 
         foreach ($operations as $key => $operation) {
             $this->assertNotSame('', trim($operation['summary'] ?? ''), "$key has no summary");
             $this->assertStringContainsString('**Permission:**', $operation['description'] ?? '', "$key does not state its permission");
-            $this->assertMatchesRegularExpression('/\*\*Tests:\*\* TC-E3-\d\d-\d\d/', $operation['description'] ?? '', "$key does not list its covering test cases");
+            $this->assertMatchesRegularExpression('/\*\*Tests:\*\* TC-E[34]-\d\d-\d\d/', $operation['description'] ?? '', "$key does not list its covering test cases");
             $this->assertStringContainsString('**Errors', $operation['description'] ?? '', "$key has no error list");
         }
     }

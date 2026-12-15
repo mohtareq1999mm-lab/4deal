@@ -21,6 +21,7 @@ Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
     Route::post('me/ads/{ad}/pause', [OwnerAdLifecycleController::class, 'pause'])->whereNumber('ad');
     Route::post('me/ads/{ad}/resume', [OwnerAdLifecycleController::class, 'resume'])->whereNumber('ad');
     Route::post('me/ads/{ad}/renew', [OwnerAdLifecycleController::class, 'renew'])->whereNumber('ad');
+    Route::post('me/ads/{ad}/move-to-subscription', [OwnerAdLifecycleController::class, 'moveToSubscription'])->whereNumber('ad');
     Route::delete('me/ads/{ad}', [OwnerAdLifecycleController::class, 'destroy'])->whereNumber('ad');
     Route::put('me/ads/{ad}', [AdEditController::class, 'update'])->whereNumber('ad');
     Route::post('me/ads/{ad}/replace', [AdEditController::class, 'replace'])->whereNumber('ad');
