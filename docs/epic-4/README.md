@@ -4,7 +4,7 @@ ClickUp: https://app.clickup.com/t/123nktk116z (pulled 2026-12-15). Wave 3, prio
 
 A package is a counter plus rights: how many ads, for how long, and where those ads may appear.
 
-Status: grilled 2026-12-15, decisions D1 to D31 in [PLAN.md](PLAN.md). Depends on Epic 11 (Notifications foundation, [docs/epic-11](../epic-11/README.md)). Stories E4-01 to E4-08 changed; each spec lists the criteria as decided. E4-09 is new. ClickUp is rewritten only after confirmation.
+Status: grilled 2026-12-15, decisions D1 to D31 in [PLAN.md](PLAN.md). Depends on Epic 11 (Notifications foundation, [docs/epic-11](../epic-11/README.md)). Stories E4-01 to E4-08 changed; each spec lists the criteria as decided. E4-09 is new. ClickUp rewritten 2026-12-15; Epic 4 waits on [Epic 11](https://app.clickup.com/t/123nktk2w0e).
 
 ## Stories
 

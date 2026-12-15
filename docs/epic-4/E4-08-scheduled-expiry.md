@@ -20,7 +20,7 @@ User story: As the platform, we want expiry to happen by itself, so that nobody 
 TEST subtasks are peer tests: run by someone other than the author. Write test cases first (TC-E4-08-01 ...), attach evidence, record result.
 
 
-## Criteria as decided 2026-12-15 (ClickUp to be rewritten)
+## Criteria as decided 2026-12-15 (ClickUp rewritten 2026-12-15)
 
 Decisions: D11, D18, D19, D25 in [PLAN.md](PLAN.md).
 

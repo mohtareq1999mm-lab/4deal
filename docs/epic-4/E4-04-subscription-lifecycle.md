@@ -23,7 +23,7 @@ User story: As an advertiser, I want my subscription to start when my first paid
 TEST subtasks are peer tests: run by someone other than the author. Write test cases first (TC-E4-04-01 ...), attach evidence, record result.
 
 
-## Criteria as decided 2026-12-15 (ClickUp to be rewritten)
+## Criteria as decided 2026-12-15 (ClickUp rewritten 2026-12-15)
 
 Decisions: D4, D6, D8, D14, D15, D20 in [PLAN.md](PLAN.md).
 

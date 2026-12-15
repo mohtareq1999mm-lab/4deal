@@ -20,7 +20,7 @@ User story: As an advertiser, I want to see how many ads I have left, so that I 
 TEST subtasks are peer tests: run by someone other than the author. Write test cases first (TC-E4-05-01 ...), attach evidence, record result.
 
 
-## Criteria as decided 2026-12-15 (ClickUp to be rewritten)
+## Criteria as decided 2026-12-15 (ClickUp rewritten 2026-12-15)
 
 Decisions: D3, D23 in [PLAN.md](PLAN.md).
 

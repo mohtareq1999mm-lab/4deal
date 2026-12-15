@@ -22,7 +22,7 @@ User story: As an Admin, I want to create packages, so that I can sell more ads 
 TEST subtasks are peer tests: run by someone other than the author. Write test cases first (TC-E4-01-01 ...), attach evidence, record result.
 
 
-## Criteria as decided 2026-12-15 (ClickUp to be rewritten)
+## Criteria as decided 2026-12-15 (ClickUp rewritten 2026-12-15)
 
 Decisions: D1, D2, D9, D16, D26, D28 in [PLAN.md](PLAN.md).
 
