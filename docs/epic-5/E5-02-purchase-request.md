@@ -2,6 +2,8 @@
 
 ClickUp: [E5-02 Purchase request](https://app.clickup.com/t/123nktk1189) (pulled 2026-12-15). Priority: P0. Teams: BE, FE, UI. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #74 (TC-E5-02-13 in #76).
+
 User story: As an advertiser, I want to request a package and send my payment proof, so that my subscription can be approved.
 
 ## Acceptance criteria (word for word)

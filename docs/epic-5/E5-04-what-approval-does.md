@@ -2,6 +2,8 @@
 
 ClickUp: [E5-04 What approval does](https://app.clickup.com/t/123nktk118b) (pulled 2026-12-15). Priority: P0. Teams: BE. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #72 (`grant` terms), #77 (approval), #78 (PDF and notification).
+
 User story: As an Admin, I want one approval to do everything needed, so that nothing is left half done.
 
 ## Acceptance criteria (word for word)

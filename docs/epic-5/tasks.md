@@ -1,6 +1,6 @@
 # Epic 5: Payments and invoices
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-15. 6 stories, 21 sub-tasks, all status Open, all stories tagged `confirmed`, wave 3, sprint-6. No assignees yet. GitHub: not created yet. ClickUp rewritten 2026-12-15: epic and story descriptions follow PLAN.md; five sub-tasks renamed (below).
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-15. 6 stories, 21 sub-tasks, all status Open, all stories tagged `confirmed`, wave 3, sprint-6. No assignees yet. GitHub: spec #71, tickets #72 to #79 (see [README.md](README.md)). ClickUp rewritten 2026-12-15: epic and story descriptions follow PLAN.md; five sub-tasks renamed (below).
 
 Epic task: [Epic 5: Payments and invoices](https://app.clickup.com/t/123nktk1170), priority high, tags `epic-5`, `wave-3`.
 

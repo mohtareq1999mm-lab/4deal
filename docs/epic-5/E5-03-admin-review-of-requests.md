@@ -2,6 +2,8 @@
 
 ClickUp: [E5-03 Admin review of requests](https://app.clickup.com/t/123nktk118a) (pulled 2026-12-15). Priority: P0. Teams: BE, FE. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #75 (Admin notifications), #76 (review).
+
 User story: As an Admin, I want to review payment requests, so that I only activate paid ones.
 
 ## Acceptance criteria (word for word)

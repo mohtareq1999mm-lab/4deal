@@ -2,6 +2,8 @@
 
 ClickUp: [E5-01 Payment methods](https://app.clickup.com/t/123nktk1188) (pulled 2026-12-15). Priority: P0. Teams: BE, FE. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #73 (TC-E5-01-08 in #74).
+
 User story: As an Admin, I want to manage payment methods, so that users know where to pay.
 
 ## Acceptance criteria (word for word)

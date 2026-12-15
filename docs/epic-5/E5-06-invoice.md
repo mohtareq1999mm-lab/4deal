@@ -2,6 +2,8 @@
 
 ClickUp: [E5-06 Invoice](https://app.clickup.com/t/123nktk118d) (pulled 2026-12-15). Priority: P0. Teams: BE, FE, UI. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #77 (row and number), #78 (PDF and endpoints).
+
 User story: As an advertiser, I want an invoice after approval, so that I have a record of the payment.
 
 ## Acceptance criteria (word for word)

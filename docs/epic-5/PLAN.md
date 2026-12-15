@@ -1,6 +1,6 @@
 # Epic 5 (Payments and invoices): Plan
 
-Status: **confirmed 2026-12-15**. No code until the user says to start the build. GitHub spec and tickets: not created yet (wait for the user's go-ahead; the spec is blocked by Epic 4 spec #60).
+Status: **confirmed 2026-12-15**. No code until the user says to start the build. GitHub spec #71, tickets #72 to #79 (spec blocked by Epic 4 spec #60; #72 blocked by #63).
 
 Story specs: `docs/epic-5/E5-NN-*.md`. Task list and links: `docs/epic-5/tasks.md`. Build runbook: `IMPLEMENTATION.md` (written when the build starts).
 

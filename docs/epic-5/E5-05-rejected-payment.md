@@ -2,6 +2,8 @@
 
 ClickUp: [E5-05 Rejected payment](https://app.clickup.com/t/123nktk118c) (pulled 2026-12-15). Priority: P0. Teams: BE, FE. Sprint: sprint-6. Decision status: Confirmed.
 
+GitHub: #74 (cancel), #76 (reject).
+
 User story: As an advertiser, I want to know why my payment was rejected, so that I can send it again.
 
 ## Acceptance criteria (word for word)
