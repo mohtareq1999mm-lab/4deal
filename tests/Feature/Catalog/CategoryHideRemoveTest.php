@@ -202,11 +202,11 @@ class CategoryHideRemoveTest extends TestCase
         $this->assertTrue($flags[$leaf->id]);
 
         $rules = app(CategoryPostingRules::class);
-        $rules->assertCanReceiveNewAd($leaf);
+        $this->assertSame($leaf->id, $rules->assertCanReceiveNewAd($leaf->id)->id);
 
         foreach ([$emptyMain, $main, $sub] as $category) {
-            $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($category));
-            $this->assertNotPostable(fn () => $rules->assertCanKeepAd($category));
+            $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($category->id));
+            $this->assertNotPostable(fn () => $rules->assertCanKeepAd($category->id));
         }
     }
 
@@ -242,10 +242,10 @@ class CategoryHideRemoveTest extends TestCase
         $underHidden = Category::factory()->childOf(Category::factory()->childOf(Category::factory()->hidden()->create())->create())->create();
         $rules = app(CategoryPostingRules::class);
 
-        $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($hiddenLeaf));
-        $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($underHidden));
-        $rules->assertCanKeepAd($hiddenLeaf);
-        $rules->assertCanKeepAd($underHidden);
+        $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($hiddenLeaf->id));
+        $this->assertNotPostable(fn () => $rules->assertCanReceiveNewAd($underHidden->id));
+        $rules->assertCanKeepAd($hiddenLeaf->id);
+        $rules->assertCanKeepAd($underHidden->id);
     }
 
     /**

@@ -63,6 +63,23 @@ class CategoryFieldValidator
     }
 
     /**
+     * The field type key (`short_text`, `number`, `multi_choice`, `images` ...) of every field `rules()` covers, by field
+     * id, so a writer or reader of stored values knows which column or table a value belongs to.
+     *
+     * @return array<int, string>
+     */
+    public function fieldTypes(Category $category): array
+    {
+        $types = [];
+
+        foreach ($this->visibleFields($category) as ['field' => $field, 'type' => $type]) {
+            $types[(int) $field['id']] = $type->key();
+        }
+
+        return $types;
+    }
+
+    /**
      * Rules for the ad gallery of the category's main category (E2-04), under the request key `$attribute`.
      *
      * @return array<string, list<mixed>>

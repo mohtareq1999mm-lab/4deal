@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'ad_moved' => [
+        'subject' => 'Your ad was moved to another category',
+        'body' => 'Your ad ":title" was moved to the category ":category". Open it to fill in the fields of the new category the next time you edit it.',
+    ],
+    'ad_move_summary' => [
+        'subject' => 'Your ads were moved to another category',
+        'body' => ':count of your ads were moved to the category ":category". Open them to fill in the fields of the new category the next time you edit them.',
+    ],
     'verification_code' => [
         'subject' => 'Your verification code',
         'body' => 'Your verification code is valid for :minutes minutes. Do not share it with anyone.',
@@ -22,5 +30,23 @@ return [
     'payment_methods_changed' => [
         'subject' => 'Payment methods changed',
         'body' => 'Payment method details were changed by :name. Review the change in the audit log.',
+    ],
+    'ad_approved' => [
+        'subject' => 'Your ad was approved',
+        'body' => 'Your ad ":title" was approved and is now live.',
+    ],
+    'ad_rejected' => [
+        'subject' => 'Your ad was rejected',
+        'body' => 'Your ad ":title" was rejected. Reason:',
+    ],
+    'ad_suspended' => [
+        'subject' => 'Your ad was suspended',
+        'body' => 'Your ad ":title" was suspended. Reason:',
+        'mode_correction' => 'You can correct the ad and send it for review again (up to 3 times).',
+        'mode_final' => 'This suspension is final.',
+    ],
+    'ad_reinstated' => [
+        'subject' => 'Your ad was reinstated',
+        'body' => 'The suspension of your ad ":title" was lifted.',
     ],
 ];

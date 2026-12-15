@@ -40,6 +40,9 @@ class SettingsSeeder extends Seeder
         $defaults = [
             'support_email' => 'support@4deal.test',
             'support_whatsapp' => '+201001234567',
+            'free_ad_slots' => 2,
+            'free_ad_duration_days' => 10,
+            'free_allowance_renews_monthly' => true,
             'payment_methods' => [
                 ['name' => 'فودافون كاش', 'details' => '01001234567', 'enabled' => true],
                 ['name' => 'أورنج كاش', 'details' => '01201234567', 'enabled' => false],

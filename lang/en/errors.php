@@ -71,6 +71,19 @@ return [
         'system_field' => 'This is a system field and cannot be hidden.',
         'category_not_postable' => 'Ads cannot be posted in this category. Choose a visible subcategory with no subcategories of its own.',
     ],
+    'ads' => [
+        'invalid_state' => 'This action is not allowed for the ad in its current state.',
+        'no_free_slot' => 'You have no free ad slot left. Wait for an ad to be rejected or delete an ad that was never approved.',
+        'delete_not_allowed' => 'A published ad cannot be deleted. You can edit it or pause it.',
+        'renewal_disabled' => 'Free renewal is off. A package is needed to publish again.',
+        'renew_not_yet' => 'This ad cannot be renewed yet. Check the renewal date.',
+        'revision_pending' => 'This ad has changes waiting for review. Wait for the decision before renewing.',
+        'needs_edit' => 'Edit the ad and fill in the missing fields before renewing it.',
+        'contact_required' => 'Add at least one phone or WhatsApp number and choose to show it.',
+    ],
+    'media' => [
+        'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

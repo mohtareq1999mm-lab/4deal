@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Admin\Database\Seeders\AdminSeeder;
+use Modules\Ads\Database\Seeders\AdsSeeder;
 use Modules\Audit\Database\Seeders\AuditSeeder;
 use Modules\Authorization\Database\Seeders\AuthorizationSeeder;
 use Modules\Catalog\Database\Seeders\CatalogSeeder;
@@ -42,6 +43,7 @@ class DatabaseSeeder extends Seeder
             IdentitySeeder::class,
             AuditSeeder::class,
             CatalogSeeder::class,
+            AdsSeeder::class,
         ]);
     }
 }

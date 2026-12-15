@@ -42,7 +42,7 @@ The state of a User who has no mobile number, after a release or after a Google 
 A calendar day in the Africa/Cairo time zone. Every expiry ends at 23:59:59 on its Cairo day.
 
 **Monthly cycle**
-A calendar month counted from the day the account was activated. When that day does not exist in a month, the last day of the month is used.
+A calendar month counted from a starting date, such as the date a slot's ad was last published. When that day does not exist in a month, the last day of the month is used. There is no account-wide cycle.
 
 **Legal document**
 The Terms of Use or the Privacy Policy. Each has locked, published versions.
@@ -127,3 +127,54 @@ A top-level location.
 
 **Area**
 A location inside a governorate. A User's account and each ad point to an area.
+
+**Ad**
+One offer posted by a User in a leaf category. It is always in exactly one state: pending, live, paused, rejected, expired or suspended. A deleted ad is gone for visitors and the owner.
+
+**Pending**
+An ad waiting for its first review by the Admin. Visitors never see it.
+
+**Live**
+An approved ad that visitors can see.
+
+**Paused**
+A live ad that its owner has hidden from visitors. Its time keeps running.
+
+**Rejected**
+An ad the Admin refused at its first review, with a reason the owner sees. It has never been published.
+
+**Expired**
+An ad whose time has run out. It keeps its slot and comes back only when the owner renews it.
+
+**Publication**
+The moment an ad goes live through its first approval or a renewal. An edit, a replacement, a move or a reinstatement is not a publication.
+
+**Slot**
+One place in a User's free allowance. An ad holds its slot from submission. It gives the slot back only when it is rejected or deleted before ever being approved. A published ad keeps its slot, even when expired.
+
+**Free allowance**
+The fixed number of slots every User has for free ads. It is not a number of new ads per month.
+
+**Renew**
+The owner's action that publishes an expired ad again. It is possible one month after the ad's last publication, and only while the Admin has renewal turned on.
+
+**Revision**
+A change the owner proposes to an ad that has already been reviewed. The Admin must approve it before visitors see it. An ad has at most one open revision. A revision never changes the ad's category.
+
+**Replace**
+The owner's action that puts a completely new ad, possibly in another category, into the slot of an existing ad. The new ad starts with no reviews, views or contact counts. It keeps the old ad's publication date and end date, and the old ad is deleted when the new one is approved.
+
+**Suspension**
+The Admin's action that removes a harmful ad from visitors, with a reason. With "correction allowed" the owner may send up to three corrections. A "final" suspension allows none. Not the same as Suspend (a User).
+
+**Reinstate**
+The Admin's action that ends a suspension. The ad returns to its previous state, or becomes expired if its time ran out meanwhile.
+
+**Move (an ad)**
+The Admin's action that puts an ad into another leaf category. Values of fields the new category does not have are kept but not shown. Not the same as Move (a category).
+
+**Contact details**
+The phone and WhatsApp numbers set on one ad, each shown or hidden by the owner. Only signed-in Users can see them.
+
+**Upload**
+A file the owner sends straight to storage before saving the ad. An upload never attached to an ad is deleted after 24 hours.

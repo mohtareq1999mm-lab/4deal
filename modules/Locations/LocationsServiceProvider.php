@@ -7,14 +7,15 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Locations\Contracts\LocationUsage;
 use Modules\Locations\Repositories\EloquentLocationRepository;
 use Modules\Locations\Repositories\LocationRepository;
-use Modules\Locations\Support\NoLocationUsage;
+use Modules\Locations\Support\AnyLocationUsage;
 
 class LocationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->bind(LocationRepository::class, EloquentLocationRepository::class);
-        $this->app->bind(LocationUsage::class, NoLocationUsage::class);
+        $this->app->when(AnyLocationUsage::class)->needs('$adapters')->giveTagged('location.usage');
+        $this->app->bind(LocationUsage::class, AnyLocationUsage::class);
     }
 
     public function boot(): void

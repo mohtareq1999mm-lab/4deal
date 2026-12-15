@@ -1,0 +1,67 @@
+<?php
+
+namespace Modules\Ads\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdMedia;
+use Modules\Ads\Support\AdFieldValues;
+use Modules\Ads\Support\AdSlug;
+use Modules\Catalog\Services\CategoryFieldValidator;
+use Modules\Locations\Services\LocationRules;
+
+/**
+ * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
+ * The category name is the real one, also for a hidden category.
+ *
+ * @property Ad $resource
+ */
+class PublicAdResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $ad = $this->resource;
+        $language = app()->getLocale();
+        $types = app(CategoryFieldValidator::class)->fieldTypes($ad->category);
+        $media = $ad->media->groupBy(fn (AdMedia $item): int => (int) $item->category_field_id)->all();
+
+        return [
+            'id' => $ad->id,
+            'path' => AdSlug::pathFor($ad->id, $ad->title),
+            'title' => $ad->title,
+            'description' => $ad->description,
+            'price' => $ad->price,
+            'category' => ['id' => $ad->category_id, 'name' => $ad->category->getTranslation('name', $language) ?: $ad->category->getTranslation('name', 'ar')],
+            'area' => app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'contact' => [
+                'has_phone' => $ad->show_phone && $ad->phone !== null,
+                'has_whatsapp' => $ad->show_whatsapp && $ad->whatsapp !== null,
+            ],
+            'values' => (object) AdFieldValues::fromRows($ad->fieldValues, $types),
+            'gallery' => $this->files($media[0] ?? null),
+            'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
+            'published_at' => $ad->published_at?->toIso8601String(),
+            'expires_at' => $ad->expires_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @param  iterable<AdMedia>|null  $items
+     * @return list<array<string, mixed>>
+     */
+    private function files(?iterable $items): array
+    {
+        $files = [];
+
+        foreach ($items ?? [] as $item) {
+            $files[] = ['id' => $item->id, 'kind' => $item->kind, 'url' => $item->path === null ? $item->link : Storage::disk('media')->url($item->path)];
+        }
+
+        return $files;
+    }
+}

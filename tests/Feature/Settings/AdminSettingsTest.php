@@ -191,7 +191,7 @@ class AdminSettingsTest extends TestCase
     public function test_changed_value_changes_web_behavior_without_restart(): void
     {
         $admin = $this->adminWith(['settings.update']);
-        $this->getJson('/api/v1/settings/public')->assertJsonPath('data.default_max_images_per_ad', 10);
+        $this->getJson('/api/v1/settings/public')->assertJsonPath('data.default_max_images_per_ad', 4);
 
         $this->actingAsAdmin($admin)->putJson('/api/v1/admin/settings/default_max_images_per_ad', ['value' => 20])->assertOk();
 
