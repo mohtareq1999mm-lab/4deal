@@ -144,13 +144,23 @@ class SubscriptionService
     }
 
     /**
+     * Locks a subscription row; call inside a transaction.
+     *
+     * @throws ApiException 404
+     */
+    public function lock(int $subscriptionId): Subscription
+    {
+        return $this->subscriptions->findForUpdate($subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
      * Locks a subscription for the approval of one of its ads; call inside a transaction.
      *
      * @throws ApiException 404, 409 `subscriptions.ended` (D15: an ad of an ended subscription cannot be approved)
      */
     public function lockForApproval(int $subscriptionId): Subscription
     {
-        $subscription = $this->subscriptions->findForUpdate($subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+        $subscription = $this->lock($subscriptionId);
 
         if ($subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast())) {
             throw new ApiException(ErrorCode::SubscriptionsEnded);
