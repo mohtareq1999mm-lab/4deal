@@ -205,3 +205,9 @@ The 2 days a User has to choose which stopped ads come back when a new subscript
 
 **Free resubmit**
 Sending a rejected paid ad back for review as a free ad, because its own subscription has ended or is full. The User chooses it; it never happens by itself.
+
+**Notification**
+A message about a change that concerns a User, shown in the app and sent by email in the User's language. The User sees a list, an unread count, and can mark one or all as read. Account and security emails (codes, password changes) are email only and are not notifications.
+
+**Reminder**
+A Notification sent at a set point before or after a date, such as seven days before a subscription ends. Each reminder is sent once for its subject and point, even if the schedule runs twice.
