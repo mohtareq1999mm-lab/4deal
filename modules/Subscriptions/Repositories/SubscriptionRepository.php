@@ -18,4 +18,23 @@ interface SubscriptionRepository
      * @return Collection<int, Subscription>
      */
     public function forUser(int $userId): Collection;
+
+    public function findOwned(int $userId, int $subscriptionId): ?Subscription;
+
+    /**
+     * Locks the subscription row; call inside a transaction.
+     */
+    public function findForUpdate(int $subscriptionId): ?Subscription;
+
+    /**
+     * The places of the subscription that an ad holds, deleted ads included (the unique index counts them).
+     *
+     * @return list<int>
+     */
+    public function takenPositions(int $subscriptionId): array;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(Subscription $subscription, array $attributes): Subscription;
 }

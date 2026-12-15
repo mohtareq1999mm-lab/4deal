@@ -15,6 +15,7 @@ use Modules\Ads\Enums\AdStatus;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Locations\Models\Location;
+use Modules\Subscriptions\Models\Subscription;
 
 /**
  * An ad (D16 to D23). Deletion is a soft delete; `published_at` not null means it was approved at least once.
@@ -25,6 +26,8 @@ use Modules\Locations\Models\Location;
  * @property int $area_id
  * @property AdStatus $status
  * @property string $source
+ * @property int|null $subscription_id
+ * @property int|null $subscription_position
  * @property string $title
  * @property string $description
  * @property int|null $price
@@ -97,6 +100,34 @@ class Ad extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The restricted categories the ad's subscription unlocks; none for a free ad.
+     *
+     * @return list<int>
+     */
+    public function unlockedCategoryIds(): array
+    {
+        return $this->subscription_id === null ? [] : $this->subscription->unlocked_category_ids;
+    }
+
+    /**
+     * The media counts of the ad's place in its subscription; null for a free ad or an ad that holds no place.
+     *
+     * @return array{images: int|null, videos: int|null}|null
+     */
+    public function mediaCaps(): ?array
+    {
+        return $this->subscription_id === null || $this->subscription_position === null ? null : $this->subscription->mediaCaps($this->subscription_position);
+    }
+
+    /**
+     * @return BelongsTo<Subscription, $this>
+     */
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
     }
 
     /**

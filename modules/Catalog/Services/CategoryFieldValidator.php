@@ -19,18 +19,20 @@ class CategoryFieldValidator
 
     /**
      * Rules for `values.{field_id}` (and `values.{field_id}.*` for lists) of every visible field. Optional fields are
-     * `nullable`, required ones `required`. A field whose stored type has no class is skipped and reported.
+     * `nullable`, required ones `required`. A field whose stored type has no class is skipped and reported. `$caps` are the
+     * media counts of a paid ad (`MediaRules::withCap`).
      *
+     * @param  array{images: int|null, videos: int|null}|null  $caps
      * @return array<string, list<mixed>>
      */
-    public function rules(Category $category): array
+    public function rules(Category $category, ?array $caps = null): array
     {
         $rules = [];
 
         foreach ($this->visibleFields($category) as ['field' => $field, 'type' => $type]) {
             $attribute = 'values.'.$field['id'];
             $optionIds = collect($field['options'])->reject(fn (array $option) => $option['is_hidden'])->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
-            $fieldRules = $type->valueRules($attribute, (array) $field['settings'], $optionIds, $this->media);
+            $fieldRules = $type->valueRules($attribute, $this->media->withCap($type->key(), (array) $field['settings'], $caps), $optionIds, $this->media);
 
             array_unshift($fieldRules[$attribute], $field['is_required'] ? 'required' : 'nullable');
             $rules += $fieldRules;
@@ -82,11 +84,12 @@ class CategoryFieldValidator
     /**
      * Rules for the ad gallery of the category's main category (E2-04), under the request key `$attribute`.
      *
+     * @param  array{images: int|null, videos: int|null}|null  $caps
      * @return array<string, list<mixed>>
      */
-    public function galleryRules(Category $category, string $attribute = 'gallery'): array
+    public function galleryRules(Category $category, string $attribute = 'gallery', ?array $caps = null): array
     {
-        return $this->media->forGallery($category, $attribute);
+        return $this->media->forGallery($category, $attribute, $caps);
     }
 
     /**

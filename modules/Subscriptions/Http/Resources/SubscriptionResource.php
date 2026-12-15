@@ -23,8 +23,8 @@ class SubscriptionResource extends JsonResource
         $subscription = $this->resource;
         $locale = app()->getLocale();
         $name = $subscription->nameIn($locale);
-        // shortcut: no ad or home page place is linked to a subscription yet, so both counts are 0; #64 and Epic 7 fill them.
-        $adsUsed = 0;
+        $adsUsed = $subscription->ads_used ?? $subscription->ads()->whereNotNull('subscription_position')->count();
+        // shortcut: the home page switch per ad arrives with #69, so no place is used yet; count the switched ads there.
         $placesUsed = 0;
         $isGiftNotStarted = $subscription->source === SubscriptionSource::AdminGift && $subscription->status === SubscriptionStatus::Approved;
 

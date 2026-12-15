@@ -74,6 +74,12 @@ class CreateAdRequest extends FormRequest
              */
             'media' => AdInput::commonRules()['media'],
             /**
+             * One of your own subscriptions to post a paid ad in it, taking its lowest free place. Leave it out to post a free ad on the free allowance.
+             *
+             * @example 7
+             */
+            'subscription_id' => ['nullable', 'integer', 'min:1'],
+            /**
              * `upload_id`s for the ad gallery, in display order.
              *
              * @example [101, 102]

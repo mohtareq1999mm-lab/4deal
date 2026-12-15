@@ -86,13 +86,14 @@ class AdEditService
     {
         $ad = $this->owned($user, $adId);
         $this->assertIsPublished($ad);
-        $category = $this->posting->assertCanReceiveFreeAd((int) $input['category_id']);
+        $unlocked = $ad->unlockedCategoryIds();
+        $category = $this->posting->assertCanReceiveAd((int) $input['category_id'], $unlocked);
         [$clean, , $all] = $this->prepare($user, $ad, $category, $input);
 
-        DB::transaction(function () use ($user, $ad, $category, $clean, $all): void {
+        DB::transaction(function () use ($user, $ad, $category, $clean, $all, $unlocked): void {
             $locked = $this->lock($user, $ad->id);
             $this->assertIsPublished($locked);
-            $this->posting->assertCanReceiveFreeAd($category->id);
+            $this->posting->assertCanReceiveAd($category->id, $unlocked);
             $this->submitRevision($locked, 'replace', ['category_id' => $category->id] + $clean, $all);
         });
 
@@ -161,7 +162,7 @@ class AdEditService
      */
     private function prepare(User $user, Ad $ad, Category $category, array $input): array
     {
-        $clean = $this->input->validateFor($category, $input);
+        $clean = $this->input->validateFor($category, $input, $ad->mediaCaps());
         $plan = AdMediaPlan::of($clean, $this->fields->fieldTypes($category));
         $found = $this->uploadRows->findMany(array_keys($plan['uploads']))->keyBy('id');
         $openRevisionId = $ad->openRevision?->id;

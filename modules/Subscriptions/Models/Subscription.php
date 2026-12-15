@@ -5,7 +5,11 @@ namespace Modules\Subscriptions\Models;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Modules\Ads\Models\Ad;
+use Modules\Identity\Models\User;
 use Modules\Subscriptions\Database\Factories\SubscriptionFactory;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
@@ -32,6 +36,7 @@ use Modules\Subscriptions\Enums\SubscriptionStatus;
  * @property int|null $max_images_per_ad
  * @property int|null $max_videos_per_ad
  * @property list<array{ad_number: int, max_images_per_ad: int|null, max_videos_per_ad: int|null}>|null $ad_limits
+ * @property int|null $ads_used Set by `withCount` on the repository reads that show a card.
  */
 #[UseFactory(SubscriptionFactory::class)]
 class Subscription extends Model
@@ -53,6 +58,38 @@ class Subscription extends Model
             'related_ads' => 'boolean',
             'unlocked_category_ids' => 'array',
             'ad_limits' => 'array',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<Ad, $this>
+     */
+    public function ads(): HasMany
+    {
+        return $this->hasMany(Ad::class);
+    }
+
+    /**
+     * The media counts this subscription sets for the ad in a place (D3): the limit of that ad number, else the package
+     * default, per kind; null means the category field and the settings decide.
+     *
+     * @return array{images: int|null, videos: int|null}
+     */
+    public function mediaCaps(int $position): array
+    {
+        $own = collect($this->ad_limits ?? [])->firstWhere('ad_number', $position) ?? [];
+
+        return [
+            'images' => $own['max_images_per_ad'] ?? $this->max_images_per_ad,
+            'videos' => $own['max_videos_per_ad'] ?? $this->max_videos_per_ad,
         ];
     }
 

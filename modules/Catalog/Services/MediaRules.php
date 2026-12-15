@@ -66,14 +66,15 @@ class MediaRules
 
     /**
      * Rules for the ad gallery of a category: the limits of its main category's system Images field, or the settings
-     * alone when that category has none.
+     * alone when that category has none. `$caps` are the counts of a paid ad (see `withCap`).
      *
+     * @param  array{images: int|null, videos: int|null}|null  $caps
      * @return array<string, list<mixed>>
      */
-    public function forGallery(Category $category, string $attribute = 'gallery'): array
+    public function forGallery(Category $category, string $attribute = 'gallery', ?array $caps = null): array
     {
         $field = $this->galleryField($category);
-        $rules = $this->rules('images', (array) ($field['settings'] ?? []), $attribute);
+        $rules = $this->rules('images', $this->withCap('images', (array) ($field['settings'] ?? []), $caps), $attribute);
 
         if ($field['is_required'] ?? false) {
             array_unshift($rules[$attribute], 'required');
@@ -81,6 +82,22 @@ class MediaRules
         }
 
         return $rules;
+    }
+
+    /**
+     * The count limit of a paid ad (PLAN D3): the subscription's cap for this kind (its ad number, else its package default)
+     * replaces the field's own `max_files`, so the order is ad number, package, category field, settings. A null cap, or a
+     * free ad (`$caps` null), leaves the field and settings order alone. Size and formats are never changed.
+     *
+     * @param  array<string, mixed>  $settings  The field's own settings.
+     * @param  array{images: int|null, videos: int|null}|null  $caps
+     * @return array<string, mixed>
+     */
+    public function withCap(string $typeKey, array $settings, ?array $caps): array
+    {
+        $cap = in_array($typeKey, ['images', 'video'], true) ? ($caps[$this->isVideo($typeKey) ? 'videos' : 'images'] ?? null) : null;
+
+        return $cap === null ? $settings : ['max_files' => $cap] + $settings;
     }
 
     /**

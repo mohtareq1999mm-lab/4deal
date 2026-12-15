@@ -37,6 +37,8 @@ class OwnerAdResource extends JsonResource
             'id' => $ad->id,
             'status' => $ad->status->value,
             'source' => $ad->source,
+            'subscription_id' => $ad->subscription_id,
+            'subscription_position' => $ad->subscription_position,
             'title' => $ad->title,
             'description' => $ad->description,
             'price' => $ad->price,

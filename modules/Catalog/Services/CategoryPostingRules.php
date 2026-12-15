@@ -37,18 +37,21 @@ class CategoryPostingRules
     }
 
     /**
-     * For a free ad: `assertCanReceiveNewAd`, and the category must not be restricted, nor sit under a restricted one (PLAN D5, D10).
-     * Call it for a new ad and a replacement, never for a free renew, a normal resubmit or an Admin move. The subscription
-     * unlock (a package that lists the category) is added here by the subscription ticket.
+     * For a new ad or a replacement: `assertCanReceiveNewAd`, and the category must not be restricted, nor sit under a
+     * restricted one (PLAN D5, D10), unless the subscription unlocks it or one of its ancestors (`$unlockedCategoryIds`,
+     * the ids copied into the subscription; empty for a free ad). Never call it for a free renew, a normal resubmit or an
+     * Admin move.
+     *
+     * @param  list<int>  $unlockedCategoryIds
      *
      * @throws ValidationException
      * @throws ApiException
      */
-    public function assertCanReceiveFreeAd(int $categoryId): Category
+    public function assertCanReceiveAd(int $categoryId, array $unlockedCategoryIds = []): Category
     {
         $category = $this->assertCanReceiveNewAd($categoryId);
 
-        if ($this->categories->isRestricted($category)) {
+        if ($this->categories->isRestricted($category) && ! $this->categories->isInSubtreeOf($category, $unlockedCategoryIds)) {
             throw new ApiException(ErrorCode::CatalogCategoryNotPostable);
         }
 

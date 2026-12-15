@@ -91,6 +91,21 @@ class EloquentCategoryRepository implements CategoryRepository
         return false;
     }
 
+    public function isInSubtreeOf(Category $category, array $categoryIds): bool
+    {
+        $next = $category;
+
+        while ($next !== null) {
+            if (in_array($next->id, $categoryIds, true)) {
+                return true;
+            }
+
+            $next = $next->parent_id === null ? null : Category::find($next->parent_id);
+        }
+
+        return false;
+    }
+
     public function hasChildren(Category $category): bool
     {
         return Category::where('parent_id', $category->id)->exists();

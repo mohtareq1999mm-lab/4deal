@@ -18,6 +18,7 @@ class EloquentAdLifecycleRepository implements AdLifecycleRepository
 
     public function softDelete(Ad $ad): void
     {
+        $ad->update(['subscription_position' => null]);
         $ad->delete();
     }
 

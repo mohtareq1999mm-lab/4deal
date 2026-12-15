@@ -2,6 +2,8 @@
 
 namespace Modules\Subscriptions\Services;
 
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
 use App\Support\Time\BusinessTime;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,6 +19,7 @@ use Modules\Subscriptions\Enums\SubscriptionStatus;
 use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Models\Subscription;
 use Modules\Subscriptions\Notifications\GiftReceivedNotification;
+use Modules\Subscriptions\Notifications\SubscriptionStartedNotification;
 use Modules\Subscriptions\Repositories\PackageRepository;
 use Modules\Subscriptions\Repositories\SubscriptionRepository;
 
@@ -57,6 +60,109 @@ class SubscriptionService
             'ends_at' => $endsAt?->utc(),
             'name' => $package->getTranslations('name'),
         ] + $package->only(['price', 'ads_count', 'period_days', 'home_page_slots', 'top_of_category', 'related_ads', 'unlocked_category_ids', 'max_images_per_ad', 'max_videos_per_ad', 'ad_limits']));
+    }
+
+    /**
+     * The subscription a new paid ad is posted in (D6): the user's own, started and not ended. Cheap checks before the
+     * content is validated; `claimPlace` repeats them under the lock.
+     *
+     * @throws ApiException 404 another user's or an unknown subscription; 409 `subscriptions.not_started`, `subscriptions.ended`
+     */
+    public function findForNewAd(User $user, int $subscriptionId): Subscription
+    {
+        $subscription = $this->subscriptions->findOwned($user->id, $subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+        $this->assertTakesAds($subscription);
+
+        return $subscription;
+    }
+
+    /**
+     * Takes the lowest free place of the subscription for a new ad (D3). Call inside the ad-write transaction: the
+     * subscription row is locked, so parallel creates never place more ads than `ads_count`.
+     *
+     * @return array{0: Subscription, 1: int} The locked subscription and the place.
+     *
+     * @throws ApiException 404, 409 `subscriptions.not_started`, `subscriptions.ended`, `subscriptions.no_ads_left`
+     */
+    public function claimPlace(User $user, int $subscriptionId): array
+    {
+        $subscription = $this->subscriptions->findForUpdate($subscriptionId);
+
+        if ($subscription === null || $subscription->user_id !== $user->id) {
+            throw new ApiException(ErrorCode::NotFound);
+        }
+
+        $this->assertTakesAds($subscription);
+        $position = $this->lowestFreePosition($subscription);
+
+        return [$subscription, $position ?? throw new ApiException(ErrorCode::SubscriptionsNoAdsLeft)];
+    }
+
+    /**
+     * The place the next ad would get, or null when the subscription is full. Read without a lock: it only picks the
+     * media limits to validate against.
+     */
+    public function nextPosition(Subscription $subscription): ?int
+    {
+        return $this->lowestFreePosition($subscription);
+    }
+
+    /**
+     * The end of a subscription that starts at `$start`: the end of the Cairo day `period_days` later (D4).
+     */
+    public function endFor(CarbonInterface $start, int $periodDays): CarbonInterface
+    {
+        return $this->time->endOfDay($this->time->startOfDay($start)->addDays($periodDays))->utc();
+    }
+
+    /**
+     * The first published ad starts an `approved` purchase now (D4); a running subscription is left alone. Call inside
+     * the approval transaction with the subscription locked.
+     */
+    public function startOnFirstPublication(Subscription $subscription): Subscription
+    {
+        if ($subscription->status !== SubscriptionStatus::Approved || $subscription->starts_at !== null) {
+            return $subscription;
+        }
+
+        $subscription = $this->subscriptions->update($subscription, [
+            'status' => SubscriptionStatus::Active,
+            'starts_at' => now()->utc(),
+            'ends_at' => $this->endFor(now(), $subscription->period_days),
+        ]);
+        $subscription->user->notify(new SubscriptionStartedNotification($subscription->name, $subscription->endsOn() ?? ''));
+
+        return $subscription;
+    }
+
+    /**
+     * Locks a subscription for the approval of one of its ads; call inside a transaction.
+     */
+    public function lock(int $subscriptionId): Subscription
+    {
+        return $this->subscriptions->findForUpdate($subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * @throws ApiException
+     */
+    private function assertTakesAds(Subscription $subscription): void
+    {
+        if ($subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast())) {
+            throw new ApiException(ErrorCode::SubscriptionsEnded);
+        }
+
+        if ($subscription->starts_at !== null && $subscription->starts_at->isFuture()) {
+            throw new ApiException(ErrorCode::SubscriptionsNotStarted);
+        }
+    }
+
+    private function lowestFreePosition(Subscription $subscription): ?int
+    {
+        $taken = $this->subscriptions->takenPositions($subscription->id);
+        $free = array_diff(range(1, max(1, $subscription->ads_count)), $taken);
+
+        return $subscription->ads_count > 0 && $free !== [] ? min($free) : null;
     }
 
     /**

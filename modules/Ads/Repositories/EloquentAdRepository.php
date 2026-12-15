@@ -51,6 +51,7 @@ class EloquentAdRepository implements AdRepository
     {
         return Ad::query()
             ->where('user_id', $userId)
+            ->where('source', 'free')
             ->where('status', '!=', AdStatus::Rejected->value)
             ->get(['id', 'user_id', 'status', 'suspension_mode', 'published_at']);
     }

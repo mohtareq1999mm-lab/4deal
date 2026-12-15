@@ -66,6 +66,13 @@ interface CategoryRepository
      */
     public function isRestricted(Category $category): bool;
 
+    /**
+     * True when the category or any ancestor is one of `$categoryIds` (an unlock covers its subtree).
+     *
+     * @param  list<int>  $categoryIds
+     */
+    public function isInSubtreeOf(Category $category, array $categoryIds): bool;
+
     public function hasChildren(Category $category): bool;
 
     public function delete(Category $category): void;

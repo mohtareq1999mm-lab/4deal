@@ -20,7 +20,7 @@ use Tests\TestCase;
 
 /**
  * TC-E4-03-01, 02, 04, 05, 06, 07: the restricted flag and the free-ad refusal. TC-E4-03-03 (a package unlocks the
- * category) belongs to the subscription ticket.
+ * category) is in `Tests\Feature\Ads\PaidAdTest`.
  */
 class RestrictedCategoryTest extends TestCase
 {

@@ -35,7 +35,7 @@ interface AdRepository
     public function addMedia(Ad $ad, array $rows): void;
 
     /**
-     * The ads of a user that can hold a slot: not soft-deleted and not rejected (D7). Only the columns the slot rule
+     * The free ads of a user that can hold a slot: not soft-deleted, not rejected and not paid (D7; a paid ad holds a place in its subscription). Only the columns the slot rule
      * reads are loaded; AllowanceService decides which of them really hold one.
      *
      * @return Collection<int, Ad>
