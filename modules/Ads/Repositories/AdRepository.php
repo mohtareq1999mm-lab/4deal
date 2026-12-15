@@ -120,7 +120,14 @@ interface AdRepository
     public function createRevision(Ad $ad, array $attributes): AdRevision;
 
     /**
-     * Soft deletes the ad.
+     * Soft deletes the ad. A paid ad gives up its place in the subscription first (the unique index counts deleted rows).
      */
     public function delete(Ad $ad): void;
+
+    /**
+     * The live and paused ads of a subscription, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function publishedInSubscriptionForUpdate(int $subscriptionId): Collection;
 }

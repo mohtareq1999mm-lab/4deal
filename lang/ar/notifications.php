@@ -20,4 +20,6 @@ return [
     'ad_expired' => 'انتهت مدة إعلانك ":title".',
     'subscription_gift_received' => 'هدية من 4Deal: :package. تبدأ :starts وتنتهي :ends.',
     'subscription_started' => 'بدأ اشتراكك في باقة :package وينتهي :ends.',
+    'subscription_ending' => 'ينتهي اشتراكك في باقة :package بعد :days يوم (:ends).',
+    'subscription_ended' => 'انتهى اشتراكك في باقة :package وتم إيقاف إعلاناتك المنشورة.',
 ];

@@ -37,6 +37,7 @@ use Modules\Subscriptions\Models\Subscription;
  * @property bool $show_whatsapp
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
+ * @property Carbon|null $stopped_at
  * @property AdStatus|null $status_before_suspension
  * @property string|null $suspension_mode
  * @property string|null $suspension_reason
@@ -62,6 +63,7 @@ class Ad extends Model
             'show_whatsapp' => 'boolean',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'stopped_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }

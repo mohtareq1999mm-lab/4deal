@@ -2,6 +2,7 @@
 
 namespace Modules\Subscriptions\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Subscriptions\Models\Subscription;
 
@@ -32,6 +33,30 @@ interface SubscriptionRepository
      * @return list<int>
      */
     public function takenPositions(int $subscriptionId): array;
+
+    /**
+     * Ids of `approved` subscriptions whose start has come: a gift whose start date passed, or a purchase with no start
+     * yet that was granted before `$grantedBefore` (day 8 reached, D4).
+     *
+     * @return list<int>
+     */
+    public function idsDueToStart(CarbonInterface $now, CarbonInterface $grantedBefore): array;
+
+    /**
+     * Ids of `active` subscriptions whose `ends_at` is at or before `$now`.
+     *
+     * @return list<int>
+     */
+    public function idsDueToEnd(CarbonInterface $now): array;
+
+    /**
+     * Ids of `active` subscriptions that end after `$now` and no later than `$until`: the ones a reminder may be due for.
+     *
+     * @return list<int>
+     */
+    public function idsEndingBetween(CarbonInterface $now, CarbonInterface $until): array;
+
+    public function find(int $subscriptionId): ?Subscription;
 
     /**
      * @param  array<string, mixed>  $attributes
