@@ -38,5 +38,9 @@ return [
         'max_images_per_ad' => 'Most images per ad',
         'max_videos_per_ad' => 'Most videos per ad',
         'ad_limits' => 'Limits by ad number',
+        'user' => 'User',
+        'package' => 'Package',
+        'starts_at' => 'Start date',
+        'ends_at' => 'End date',
     ],
 ];

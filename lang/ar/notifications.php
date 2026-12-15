@@ -18,4 +18,6 @@ return [
     'ad_moved' => 'تم نقل إعلانك ":title" إلى القسم ":category".',
     'ad_move_summary' => 'تم نقل :count من إعلاناتك إلى القسم ":category".',
     'ad_expired' => 'انتهت مدة إعلانك ":title".',
+    'subscription_gift_received' => 'هدية من 4Deal: :package. تبدأ :starts وتنتهي :ends.',
+    'subscription_started' => 'بدأ اشتراكك في باقة :package وينتهي :ends.',
 ];

@@ -18,4 +18,6 @@ return [
     'ad_moved' => 'Your ad ":title" was moved to the category ":category".',
     'ad_move_summary' => ':count of your ads were moved to the category ":category".',
     'ad_expired' => 'Your ad ":title" expired.',
+    'subscription_gift_received' => 'Gift from 4Deal: :package. Starts :starts, ends :ends.',
+    'subscription_started' => 'Your subscription to :package started. It ends :ends.',
 ];

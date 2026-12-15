@@ -18,6 +18,8 @@ use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
+use Modules\Subscriptions\Mail\GiftReceivedMail;
+use Modules\Subscriptions\Mail\SubscriptionStartedMail;
 use Tests\TestCase;
 
 class EmailLayoutTest extends TestCase
@@ -44,6 +46,8 @@ class EmailLayoutTest extends TestCase
             'ad suspended' => new AdSuspendedMail('Ad', 'reason', 'manual', $locale),
             'ad reinstated' => new AdReinstatedMail('Ad', $locale),
             'ad expired' => new AdExpiredMail('Ad', $locale),
+            'gift received' => new GiftReceivedMail('Gold', '2026-12-25', '2027-01-18', $locale),
+            'subscription started' => new SubscriptionStartedMail('Gold', '2027-01-18', $locale),
             'failed job alert' => new FailedJobAlertMail('Job', 'boom', 2),
         ];
     }

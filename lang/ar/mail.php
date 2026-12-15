@@ -70,4 +70,12 @@ return [
         'subject' => 'تمت إعادة تفعيل إعلانك',
         'body' => 'تم رفع الإيقاف عن إعلانك ":title".',
     ],
+    'subscription_gift_received' => [
+        'subject' => 'وصلتك هدية من 4Deal',
+        'body' => 'أهدتك 4Deal باقة :package. تبدأ :starts وتنتهي :ends.',
+    ],
+    'subscription_started' => [
+        'subject' => 'بدأ اشتراكك',
+        'body' => 'بدأ اشتراكك في باقة :package وينتهي :ends.',
+    ],
 ];

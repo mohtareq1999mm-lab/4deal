@@ -17,6 +17,11 @@ class EloquentPackageRepository implements PackageRepository
         return Package::query()->where('is_on_sale', true)->orderBy('price')->orderBy('id')->get();
     }
 
+    public function find(int $id): Package
+    {
+        return Package::query()->findOrFail($id);
+    }
+
     public function findForUpdate(int $id): ?Package
     {
         return Package::query()->lockForUpdate()->find($id);

@@ -70,4 +70,12 @@ return [
         'subject' => 'Your ad was reinstated',
         'body' => 'The suspension of your ad ":title" was lifted.',
     ],
+    'subscription_gift_received' => [
+        'subject' => 'You received a gift from 4Deal',
+        'body' => '4Deal gave you the package :package. It starts :starts and ends :ends.',
+    ],
+    'subscription_started' => [
+        'subject' => 'Your subscription started',
+        'body' => 'Your subscription to :package started. It ends :ends.',
+    ],
 ];
