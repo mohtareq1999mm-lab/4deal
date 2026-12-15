@@ -1,10 +1,10 @@
-# Epic 4 (Packages and subscriptions): Plan
+﻿# Epic 4 (Packages and subscriptions): Plan
 
-Status: **waiting for confirmation**. No code or dependency changes until the user says to start.
+Status: **confirmed 2026-12-15**. GitHub spec #60, tickets #61 to #70 (blocked by Epic 11, spec #54). No code until the user says to start the build.
 
 Story specs: `docs/epic-4/E4-NN-*.md`. Task list and links: `docs/epic-4/tasks.md`. Build runbook: `IMPLEMENTATION.md` (written when the build starts).
 
-Source: [Epic 4: Packages and subscriptions](https://app.clickup.com/t/123nktk116z) in ClickUp (8 stories, 25 sub-tasks, all tagged `confirmed`), pulled into `docs/epic-4/` on 2026-12-15. Decisions D1 to D31 were settled with the user in a grilling session on 2026-12-15 (questions Q1 to Q31; decision Dn answers question Qn). Several stories no longer match ClickUp word for word; each spec lists the criteria as decided. ClickUp is rewritten only after the user confirms.
+Source: [Epic 4: Packages and subscriptions](https://app.clickup.com/t/123nktk116z) in ClickUp (8 stories, 25 sub-tasks, all tagged `confirmed`), pulled into `docs/epic-4/` on 2026-12-15. Decisions D1 to D31 were settled with the user in a grilling session on 2026-12-15 (questions Q1 to Q31; decision Dn answers question Qn). Several stories no longer match ClickUp word for word; each spec lists the criteria as decided. ClickUp was rewritten on 2026-12-15.
 
 The Epic 3 hand-over (`docs/epic-3/IMPLEMENTATION.md`, section "Packages epic") is part of this plan. Its items are settled here: the `subscription` source (D6), choosing free or subscription at submission (D6), per-package media limits (D3) and deleting package ads after a subscription ends (D6, D11).
 

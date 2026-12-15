@@ -15,6 +15,10 @@ Users are told when something changes, in the app and by email, in their languag
 | [E11-03](https://app.clickup.com/t/123nktk2w0k) | Email layout redesign | E10-04-UI (email part) | [N3-email-layout.md](N3-email-layout.md) |
 | [E11-04](https://app.clickup.com/t/123nktk2w0m) | Reminder schedule | E10-05 | [N4-reminder-schedule.md](N4-reminder-schedule.md) |
 
+## GitHub
+
+Spec #54. Tickets: #55 store and API (N1), #56 email layout (N3), #57 notifications from events (N2), #58 reminders (N4), #59 epic close.
+
 ## Decisions
 
 - Laravel database notifications (built into the framework): no new dependency.
