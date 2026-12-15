@@ -11,7 +11,7 @@ use Modules\Ads\Models\AdRevision;
 
 class EloquentAdRepository implements AdRepository
 {
-    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision', 'latestRevision'];
+    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision', 'latestRevision', 'subscription'];
 
     private const ADMIN_VIEW = [...self::OWNER_VIEW, 'user'];
 

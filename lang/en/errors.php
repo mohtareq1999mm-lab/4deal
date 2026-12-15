@@ -86,6 +86,7 @@ return [
         'no_ads_left' => 'This subscription has no ads left. Choose another subscription or wait for an ad to be rejected.',
         'not_started' => 'This subscription has not started yet. You can post ads in it from its start date.',
         'ended' => 'This subscription has ended.',
+        'no_home_page_left' => 'All the home page places of this subscription are in use. Switch another ad off first.',
     ],
     'media' => [
         'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',

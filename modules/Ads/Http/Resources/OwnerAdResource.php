@@ -15,7 +15,7 @@ use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Locations\Services\LocationRules;
 
 /**
- * An ad as its owner sees it (E3-01 frontend contract). Load `category`, `fieldValues`, `media`, `openRevision` and `latestRevision` first.
+ * An ad as its owner sees it (E3-01 frontend contract). Load `category`, `fieldValues`, `media`, `openRevision`, `latestRevision` and `subscription` first.
  *
  * @property Ad $resource
  */
@@ -39,6 +39,12 @@ class OwnerAdResource extends JsonResource
             'source' => $ad->source,
             'subscription_id' => $ad->subscription_id,
             'subscription_position' => $ad->subscription_position,
+            'show_on_home_page' => $ad->show_on_home_page,
+            'rights' => $ad->subscription === null ? null : [
+                'top_of_category' => $ad->subscription->top_of_category,
+                'related_ads' => $ad->subscription->related_ads,
+                'home_page' => $ad->show_on_home_page,
+            ],
             'title' => $ad->title,
             'description' => $ad->description,
             'price' => $ad->price,
