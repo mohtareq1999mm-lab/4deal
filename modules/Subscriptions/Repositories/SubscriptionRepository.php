@@ -34,6 +34,11 @@ interface SubscriptionRepository
     public function takenPositions(int $subscriptionId): array;
 
     /**
+     * The ads of the subscription that are on the home page now.
+     */
+    public function homePageUsed(int $subscriptionId): int;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function update(Subscription $subscription, array $attributes): Subscription;

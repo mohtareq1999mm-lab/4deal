@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace Modules\Ads\Http;
 
@@ -8,6 +8,8 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
+use Modules\Ads\Http\Requests\HomePageSwitchRequest;
+use Modules\Ads\Http\Requests\MoveToSubscriptionRequest;
 use Modules\Ads\Http\Resources\OwnerAdResource;
 use Modules\Ads\Services\AdLifecycleService;
 use Modules\Identity\Models\User;
@@ -63,6 +65,32 @@ class OwnerAdLifecycleController extends Controller
     }
 
     /**
+     * Show my ad on the home page
+     *
+     * The owner's switch on a paid ad (D21). `true` needs a live ad, a subscription that is running and a free place: the subscription gives `home_page_slots` places and the dashboard card shows `home_page_used` and `home_page_left`. `false` frees the place at once. An ad that stops (paused, expired, suspended, rejected) frees its place by itself and does not return when it is live again. Placement on the home page itself is Epic 7.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is not live, or it is a free ad.
+     * - 409 `subscriptions.ended`: the subscription has ended.
+     * - 409 `subscriptions.not_started`: the subscription has not started.
+     * - 409 `subscriptions.no_home_page_left`: every place of the subscription is in use.
+     * - 404 `http.not_found`: no such ad, or it is not yours.
+     * - 422 `validation.failed`: `show_on_home_page` is missing or not a boolean.
+     *
+     * **Tests:** TC-E4-02-01, TC-E4-02-02, TC-E4-02-03.
+     *
+     * @errors validation.failed ads.invalid_state subscriptions.ended subscriptions.not_started subscriptions.no_home_page_left http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, with `show_on_home_page` set.')]
+    public function homePage(HomePageSwitchRequest $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->setHomePage($this->user($request), $ad, $request->boolean('show_on_home_page'))));
+    }
+
+    /**
      * Renew my expired ad
      *
      * Puts an expired ad live again from `renewable_at` (one month after its last publication) while `free_allowance_renews_monthly` is on. An unchanged ad that is still valid for its category form goes live without review and uses no new slot; `published_at` and `expires_at` restart. Checks run in this order: status, renewal on, month reached, no open revision, category accepts new ads, content valid.
@@ -87,6 +115,33 @@ class OwnerAdLifecycleController extends Controller
     public function renew(Request $request, int $ad): JsonResponse
     {
         return ApiResponse::success(new OwnerAdResource($this->lifecycle->renew($this->user($request), $ad)));
+    }
+
+    /**
+     * Move my free ad into a package
+     *
+     * Moves a free ad into one of your started subscriptions without rewriting it. A live, paused or expired ad keeps its approved content and needs no review: it leaves its free slot at once (a new free ad can take it) and takes the lowest free place; its `expires_at` becomes the subscription's end. A live or expired ad is published now, which starts an `approved` purchase; a paused ad stays paused. A pending ad stays pending, and if it is rejected later its place returns to the subscription. An open revision stays open. There is no way back to free.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is suspended, rejected, or already in a package.
+     * - 422 `catalog.category_not_postable`: the category is hidden, not a leaf, or restricted and not unlocked by the package.
+     * - 422 `ads.needs_edit`: the content or media does not fit the package limits; `errors.fields` marks what to fix.
+     * - 409 `subscriptions.no_ads_left`: the subscription has no free place.
+     * - 409 `subscriptions.not_started`: a gift before its start date.
+     * - 409 `subscriptions.ended`: the subscription has ended.
+     * - 404 `http.not_found`: no such ad or subscription, or it is not yours.
+     *
+     * **Tests:** TC-E4-06-01 to TC-E4-06-11.
+     *
+     * @errors validation.failed ads.invalid_state catalog.category_not_postable ads.needs_edit subscriptions.no_ads_left subscriptions.not_started subscriptions.ended http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, with its `subscription_id` and place.')]
+    public function moveToSubscription(MoveToSubscriptionRequest $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->moveToSubscription($this->user($request), $ad, (int) $request->validated('subscription_id'))));
     }
 
     /**

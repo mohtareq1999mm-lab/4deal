@@ -15,7 +15,10 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
 
     public function forUser(int $userId): Collection
     {
-        return Subscription::query()->withCount(['ads as ads_used' => fn ($ads) => $ads->whereNotNull('subscription_position')])->where('user_id', $userId)->orderByDesc('id')->get();
+        return Subscription::query()->withCount([
+            'ads as ads_used' => fn ($ads) => $ads->whereNotNull('subscription_position'),
+            'ads as home_page_used' => fn ($ads) => $ads->where('show_on_home_page', true),
+        ])->where('user_id', $userId)->orderByDesc('id')->get();
     }
 
     public function findOwned(int $userId, int $subscriptionId): ?Subscription
@@ -31,6 +34,11 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     public function takenPositions(int $subscriptionId): array
     {
         return Ad::withTrashed()->where('subscription_id', $subscriptionId)->whereNotNull('subscription_position')->pluck('subscription_position')->map(fn ($position): int => (int) $position)->all();
+    }
+
+    public function homePageUsed(int $subscriptionId): int
+    {
+        return Ad::query()->where('subscription_id', $subscriptionId)->where('show_on_home_page', true)->count();
     }
 
     public function update(Subscription $subscription, array $attributes): Subscription

@@ -17,6 +17,7 @@ use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Identity\Models\User;
 use Modules\Settings\Settings;
+use Modules\Subscriptions\Services\SubscriptionService;
 
 /**
  * What an owner does with an ad after it was posted (E3-05, E3-03): pause, resume, delete and renew. Every action locks
@@ -33,6 +34,7 @@ class AdLifecycleService
         private AdInput $input,
         private Settings $settings,
         private BusinessTime $time,
+        private SubscriptionService $subscriptions,
     ) {}
 
     /**
@@ -66,6 +68,27 @@ class AdLifecycleService
 
             $this->posting->assertCanKeepAd($ad->category_id);
             $this->ads->update($ad, ['status' => AdStatus::Live]);
+        });
+    }
+
+    /**
+     * Switches "show on home page" for a paid ad (D21). On needs a live ad, a running subscription and a free place;
+     * off is always allowed.
+     *
+     * @throws ApiException 404 not the owner's ad; 409 `ads.invalid_state` (not live, or a free ad), `subscriptions.ended`, `subscriptions.no_home_page_left`
+     */
+    public function setHomePage(User $user, int $adId, bool $show): Ad
+    {
+        return $this->change($user, $adId, function (Ad $ad) use ($show): void {
+            if ($show && ! $ad->show_on_home_page) {
+                if ($ad->status !== AdStatus::Live || $ad->subscription_id === null) {
+                    throw new ApiException(ErrorCode::AdsInvalidState);
+                }
+
+                $this->subscriptions->assertHomePageRoom($ad->subscription_id);
+            }
+
+            $this->ads->update($ad, ['show_on_home_page' => $show]);
         });
     }
 
@@ -129,6 +152,45 @@ class AdLifecycleService
     }
 
     /**
+     * Moves a free ad into one of the owner's subscriptions with no review (Epic 4 D24). Live, paused and expired ads
+     * (approved content) and pending ads move; suspended, rejected and paid ads are 409 `ads.invalid_state`. The ad takes
+     * the lowest free place (so its free slot is free at once: free slots count only free ads) after the unlocked
+     * category check and the package media limits. A live or expired ad is published now, which starts an `approved`
+     * purchase; a paused ad stays paused; a pending ad stays pending. `expires_at` follows the subscription's end. An
+     * open revision is untouched.
+     *
+     * shortcut: a paused ad moved into a purchase that has not started gets a null `expires_at`, the first publication
+     * of #66 sets the end for ads placed before it.
+     *
+     * @throws ApiException 404, 409 `ads.invalid_state`, `subscriptions.no_ads_left`, `subscriptions.not_started`, `subscriptions.ended`; 422 `catalog.category_not_postable`, `ads.needs_edit`
+     */
+    public function moveToSubscription(User $user, int $adId, int $subscriptionId): Ad
+    {
+        return $this->change($user, $adId, function (Ad $ad) use ($user, $subscriptionId): void {
+            $movable = [AdStatus::Live, AdStatus::Paused, AdStatus::Expired, AdStatus::Pending];
+
+            if ($ad->subscription_id !== null || ! in_array($ad->status, $movable, true)) {
+                throw new ApiException(ErrorCode::AdsInvalidState);
+            }
+
+            $category = $this->posting->assertCanReceiveAd($ad->category_id, $this->subscriptions->findForNewAd($user, $subscriptionId)->unlocked_category_ids);
+            [$subscription, $position] = $this->subscriptions->claimPlace($user, $subscriptionId);
+            $this->assertStillValid($ad, $category, $subscription->mediaCaps($position));
+
+            $attributes = ['source' => 'subscription', 'subscription_id' => $subscription->id, 'subscription_position' => $position];
+
+            if ($ad->status === AdStatus::Live || $ad->status === AdStatus::Expired) {
+                $subscription = $this->subscriptions->startOnFirstPublication($subscription);
+                $attributes += ['status' => AdStatus::Live, 'published_at' => now(), 'expires_at' => $subscription->ends_at];
+            } elseif ($ad->status === AdStatus::Paused) {
+                $attributes += ['expires_at' => $subscription->ends_at];
+            }
+
+            $this->ads->update($ad, $attributes);
+        });
+    }
+
+    /**
      * Locks the owner's ad, runs `$change` on it and returns the ad as the owner sees it.
      *
      * @param  callable(Ad): void  $change
@@ -144,12 +206,11 @@ class AdLifecycleService
     }
 
     /**
-     * Runs the stored content through the one ad validator against the category's current form. Any failure is a
-     * 422 `ads.needs_edit` whose `errors.fields` marks what to fix.
+     * Runs the stored content through the one ad validator against the category's current form (and, for a paid ad,\n     * the media counts $caps of its place). Any failure is a 422 `ads.needs_edit` whose `errors.fields` marks what to fix.
      *
      * @throws ApiException
      */
-    private function assertStillValid(Ad $ad, Category $category): void
+    private function assertStillValid(Ad $ad, Category $category, ?array $caps = null): void
     {
         $types = $this->fields->fieldTypes($category);
         $values = AdFieldValues::fromRows($ad->fieldValues, $types);
@@ -177,7 +238,7 @@ class AdLifecycleService
                 'show_whatsapp' => $ad->show_whatsapp,
                 'values' => $values,
                 'gallery' => $gallery,
-            ]);
+            ], $caps);
         } catch (ValidationException $exception) {
             throw new ApiException(ErrorCode::AdsNeedsEdit, ['fields' => $exception->errors()]);
         } catch (ApiException $exception) {

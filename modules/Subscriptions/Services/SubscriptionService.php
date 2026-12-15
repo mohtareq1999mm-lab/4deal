@@ -166,6 +166,22 @@ class SubscriptionService
     }
 
     /**
+     * Checks that one more of the subscription's ads may go on the home page (D21). Locks the subscription, so two
+     * parallel switches never pass the limit. Call inside a transaction.
+     *
+     * @throws ApiException 409 `subscriptions.ended`, `subscriptions.not_started`, `subscriptions.no_home_page_left`
+     */
+    public function assertHomePageRoom(int $subscriptionId): void
+    {
+        $subscription = $this->lock($subscriptionId);
+        $this->assertTakesAds($subscription);
+
+        if ($this->subscriptions->homePageUsed($subscription->id) >= $subscription->home_page_slots) {
+            throw new ApiException(ErrorCode::SubscriptionsNoHomePageLeft);
+        }
+    }
+
+    /**
      * @throws ApiException
      */
     private function assertTakesAds(Subscription $subscription): void

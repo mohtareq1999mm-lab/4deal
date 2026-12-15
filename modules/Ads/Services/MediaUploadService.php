@@ -16,6 +16,7 @@ use Modules\Catalog\Models\Category;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Catalog\Services\MediaRules;
 use Modules\Identity\Models\User;
+use Modules\Subscriptions\Services\SubscriptionService;
 
 /**
  * Presigned uploads (D37, D38): plan a file and get a URL, then check the stored object before it is attached. A
@@ -31,6 +32,7 @@ class MediaUploadService
         private MediaUploadRepository $uploads,
         private MediaRules $media,
         private CategoryPostingRules $posting,
+        private SubscriptionService $subscriptions,
     ) {}
 
     /**
@@ -43,14 +45,23 @@ class MediaUploadService
      * @throws ValidationException
      * @throws ApiException
      */
-    public function issue(User $user, int $categoryId, ?int $fieldId, array $files): array
+    public function issue(User $user, int $categoryId, ?int $fieldId, array $files, ?int $subscriptionId = null): array
     {
         $category = $this->posting->assertCanKeepAd($categoryId);
 
         $target = $this->media->target($category, $fieldId)
             ?? throw ValidationException::withMessages(['field_id' => [__('validation.exists', ['attribute' => 'field id'])]]);
 
-        Validator::make(['files' => $files], $this->media->plannedFileRules($target['type'], $target['settings']))->validate();
+        // shortcut: a paid ad's count is planned only for a new ad (its next place); an edit or a move is checked when the ad is written.
+        $caps = null;
+
+        if ($subscriptionId !== null) {
+            $subscription = $this->subscriptions->findForNewAd($user, $subscriptionId);
+            $position = $this->subscriptions->nextPosition($subscription);
+            $caps = $position === null ? null : $subscription->mediaCaps($position);
+        }
+
+        Validator::make(['files' => $files], $this->media->plannedFileRules($target['type'], $this->media->withCap($target['type'], $target['settings'], $caps)))->validate();
 
         $expiresAt = now()->addMinutes(self::URL_MINUTES);
         $issued = [];

@@ -24,8 +24,7 @@ class SubscriptionResource extends JsonResource
         $locale = app()->getLocale();
         $name = $subscription->nameIn($locale);
         $adsUsed = $subscription->ads_used ?? $subscription->ads()->whereNotNull('subscription_position')->count();
-        // shortcut: the home page switch per ad arrives with #69, so no place is used yet; count the switched ads there.
-        $placesUsed = 0;
+        $placesUsed = $subscription->home_page_used ?? $subscription->ads()->where('show_on_home_page', true)->count();
         $isGiftNotStarted = $subscription->source === SubscriptionSource::AdminGift && $subscription->status === SubscriptionStatus::Approved;
 
         return [
