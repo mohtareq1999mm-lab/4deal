@@ -14,7 +14,7 @@ User story: As an Admin, I want to create packages, so that I can sell more ads 
 
 | Id | ClickUp | Work |
 |---|---|---|
-| E4-01-BE | [123nktk11ch](https://app.clickup.com/t/123nktk11ch) | Packages API, free package as a price 0 package |
+| E4-01-BE | [123nktk11ch](https://app.clickup.com/t/123nktk11ch) | Packages API: Admin create, edit, stop selling; public list of packages on sale |
 | E4-01-FE | [123nktk11cj](https://app.clickup.com/t/123nktk11cj) | Package management screens and the package list for users |
 | E4-01-UI | [123nktk11ck](https://app.clickup.com/t/123nktk11ck) | Package cards and Admin screens |
 | E4-01-TEST | [123nktk11cm](https://app.clickup.com/t/123nktk11cm) | Create, edit, stop selling; current subscriptions are unaffected |
@@ -31,3 +31,19 @@ Decisions: D1, D2, D9, D16, D26, D28 in [PLAN.md](PLAN.md).
 - Editing a package never changes running subscriptions (values copied at grant). A package is never hard-deleted, only stopped.
 - `GET /api/v1/packages` is public: packages on sale, ordered by price then id.
 - Permission `packages.manage`. Audit: create, edit, stop selling.
+
+## Test cases
+
+Criterion numbers refer to the bullets of "Criteria as decided", in order. Write each test before its code.
+
+| Id | Criterion | Suite | Test name |
+|---|---|---|---|
+| TC-E4-01-01 | 2 | Feature | `test_TC_E4_01_01_admin_creates_a_package_with_arabic_name_price_ads_and_period` |
+| TC-E4-01-02 | 2 | Feature | `test_TC_E4_01_02_price_ads_count_and_period_below_one_are_refused` |
+| TC-E4-01-03 | 1 | Feature | `test_TC_E4_01_03_packages_list_never_contains_a_free_package` |
+| TC-E4-01-04 | 3 | Feature | `test_TC_E4_01_04_editing_a_package_does_not_change_a_running_subscription` |
+| TC-E4-01-05 | 3 | Feature | `test_TC_E4_01_05_stopped_package_is_hidden_from_the_public_list_and_can_be_put_on_sale_again` |
+| TC-E4-01-06 | 3 | Feature | `test_TC_E4_01_06_package_cannot_be_deleted` |
+| TC-E4-01-07 | 4 | Feature | `test_TC_E4_01_07_public_list_shows_packages_on_sale_ordered_by_price_then_id` |
+| TC-E4-01-08 | 5 | Feature | `test_TC_E4_01_08_admin_without_packages_manage_gets_403` |
+| TC-E4-01-09 | 5 | Feature | `test_TC_E4_01_09_create_edit_and_stop_selling_are_audited` |

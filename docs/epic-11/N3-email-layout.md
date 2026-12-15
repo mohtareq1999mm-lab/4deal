@@ -9,3 +9,13 @@ User story: As a user, I want emails that look professional and read well in my 
 3. The layout renders correctly in the main mail clients (manual check).
 
 Teams: UI (design), BE (layout and moving the mails). Old id: E10-04-UI (email part).
+
+## Test cases
+
+Criterion numbers refer to the numbered criteria above. Write each test before its code.
+
+| Id | Criterion | Suite | Test name |
+|---|---|---|---|
+| TC-E11-03-01 | 1 | Feature | `test_TC_E11_03_01_arabic_mail_renders_rtl_through_the_shared_layout` |
+| TC-E11-03-02 | 1 | Feature | `test_TC_E11_03_02_english_mail_renders_ltr_through_the_shared_layout` |
+| TC-E11-03-03 | 2 | Feature | `test_TC_E11_03_03_every_mailable_uses_the_shared_layout` |

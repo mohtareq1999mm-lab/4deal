@@ -28,3 +28,17 @@ Decisions: D5, D10, D30 in [PLAN.md](PLAN.md).
 - A package unlocks a category by id, covering its subtree.
 - The check runs for new ads, replacements, moves into a package, returns after a renewal and the free resubmit of a paid ad. It never runs for a free renew or a normal resubmit of an ad already in the category. Refusal: 422 `catalog.category_not_postable`.
 - Existing ads stay live. An Admin move may put an ad into a restricted category without a subscription.
+
+## Test cases
+
+Criterion numbers refer to the bullets of "Criteria as decided", in order. Write each test before its code.
+
+| Id | Criterion | Suite | Test name |
+|---|---|---|---|
+| TC-E4-03-01 | 1 | Feature | `test_TC_E4_03_01_admin_sets_restricted_on_category_create_and_edit` |
+| TC-E4-03-02 | 1 | Feature | `test_TC_E4_03_02_free_ad_under_a_restricted_parent_is_refused_with_422` |
+| TC-E4-03-03 | 2 | Feature | `test_TC_E4_03_03_subscription_that_unlocks_the_category_can_post` |
+| TC-E4-03-04 | 3 | Feature | `test_TC_E4_03_04_replacement_and_move_into_a_package_are_checked` |
+| TC-E4-03-05 | 3 | Feature | `test_TC_E4_03_05_free_renew_and_normal_resubmit_are_not_checked` |
+| TC-E4-03-06 | 4 | Feature | `test_TC_E4_03_06_existing_ads_stay_live_after_the_category_becomes_restricted` |
+| TC-E4-03-07 | 4 | Feature | `test_TC_E4_03_07_admin_moves_an_ad_into_a_restricted_category` |

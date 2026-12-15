@@ -1,4 +1,4 @@
-# Epic 3: Ads and moderation
+﻿# Epic 3: Ads and moderation
 
 Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-08, checked unchanged 2026-12-13. 10 stories, 35 sub-tasks, all status Open, all tagged `confirmed`, wave 2.
 
@@ -134,3 +134,5 @@ Spec: [E3-10-ad-address.md](E3-10-ad-address.md). Priority: normal (P1). Sprint:
 | [E3-10-BE Slug generation with ad number, redirect from old addresses](https://app.clickup.com/t/123nktk11ce) | 4 |
 | [E3-10-FE Ad routes by slug](https://app.clickup.com/t/123nktk11cf) | 4 |
 | [E3-10-TEST Title change keeps the old link working; Arabic titles produce valid links](https://app.clickup.com/t/123nktk11cg) | 4 |
+
+Status 2026-12-15: the 20 BE and TEST sub-tasks are `completed` in ClickUp (PR #52 merged, CI green). The epic and its 10 stories are `in progress` until the FE and UI sub-tasks are done.
