@@ -61,14 +61,14 @@ class CategoryService
     /**
      * @param  array<string, string|null>  $name  Language code to text; Arabic is required.
      */
-    public function create(Admin $actor, array $name, ?int $parentId, UploadedFile $image): Category
+    public function create(Admin $actor, array $name, ?int $parentId, UploadedFile $image, bool $restricted = false): Category
     {
         $name = $this->cleanName($name);
         $path = null;
 
         try {
             $path = $this->storeImage($image);
-            $category = DB::transaction(function () use ($actor, $name, $parentId, $path): Category {
+            $category = DB::transaction(function () use ($actor, $name, $parentId, $path, $restricted): Category {
                 if ($parentId !== null) {
                     $this->categories->lockTree();
                     $this->assertParentAcceptsChild($this->categories->findForUpdate($parentId));
@@ -79,8 +79,9 @@ class CategoryService
                     'name' => $name,
                     'image_path' => $path,
                     'position' => $this->categories->nextPosition($parentId),
+                    'restricted' => $restricted,
                 ]);
-                $this->audit->log('category.created', $category, new: ['name' => $name, 'parent_category' => $parentId, 'image' => $path], actor: $actor);
+                $this->audit->log('category.created', $category, new: ['name' => $name, 'parent_category' => $parentId, 'image' => $path, 'restricted' => $restricted], actor: $actor);
 
                 if ($parentId === null) {
                     $this->ensureGalleryField($actor, $category);
@@ -101,16 +102,18 @@ class CategoryService
 
     /**
      * @param  array<string, string|null>  $name
+     * @param  bool|null  $restricted  Null keeps the current flag.
      */
-    public function rename(Admin $actor, Category $category, array $name): Category
+    public function rename(Admin $actor, Category $category, array $name, ?bool $restricted = null): Category
     {
         $name = $this->cleanName($name);
 
-        DB::transaction(function () use ($actor, &$category, $name): void {
+        DB::transaction(function () use ($actor, &$category, $name, $restricted): void {
             $category = $this->categories->findForUpdate($category->id) ?? $category;
-            $old = $category->getTranslations('name');
-            $this->categories->update($category, ['name' => $name]);
-            $this->audit->log('category.updated', $category, ['name' => $old], ['name' => $name], actor: $actor);
+            $old = ['name' => $category->getTranslations('name'), 'restricted' => $category->restricted];
+            $new = ['name' => $name, 'restricted' => $restricted ?? $category->restricted];
+            $this->categories->update($category, $new);
+            $this->audit->log('category.updated', $category, $old, $new, actor: $actor);
         });
 
         $this->tree->forget();

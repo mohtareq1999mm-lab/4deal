@@ -61,6 +61,11 @@ interface CategoryRepository
      */
     public function hasHiddenAncestor(Category $category): bool;
 
+    /**
+     * True when the category or any ancestor is restricted (the flag covers the subtree).
+     */
+    public function isRestricted(Category $category): bool;
+
     public function hasChildren(Category $category): bool;
 
     public function delete(Category $category): void;

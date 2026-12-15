@@ -33,7 +33,7 @@ class CategoryWritesTest extends TestCase
     public function test_t_c_e2_01_01_categories_table_has_the_tree_columns(): void
     {
         $this->assertSame(
-            ['id', 'parent_id', 'name', 'image_path', 'position', 'hidden_at', 'created_at', 'updated_at'],
+            ['id', 'parent_id', 'name', 'image_path', 'position', 'hidden_at', 'restricted', 'created_at', 'updated_at'],
             Schema::getColumnListing('categories'),
         );
     }

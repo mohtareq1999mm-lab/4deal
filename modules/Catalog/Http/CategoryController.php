@@ -25,7 +25,7 @@ class CategoryController extends Controller
     /**
      * List the category tree
      *
-     * Every category with its children at every depth, hidden ones included. `is_hidden` says the Admin hid this category, `is_hidden_by_parent` says an ancestor is hidden, and `can_hold_ads` is true only for a visible leaf under a main category (leaf rule: only leaf subcategories hold ads). `depth` is 1 for a main category. Names carry `ar` and `en` (`en` is null when missing). The tree is read from a cache that every write clears.
+     * Every category with its children at every depth, hidden ones included. `is_hidden` says the Admin hid this category, `is_hidden_by_parent` says an ancestor is hidden, `is_restricted` is the restricted flag (also true under a restricted parent, which closes the subtree to free ads), and `can_hold_ads` is true only for a visible leaf under a main category (leaf rule: only leaf subcategories hold ads). `depth` is 1 for a main category. Names carry `ar` and `en` (`en` is null when missing). The tree is read from a cache that every write clears.
      *
      * **Permission:** `categories.manage` (Admin bearer token).
      *
@@ -42,7 +42,7 @@ class CategoryController extends Controller
     /**
      * Add a category
      *
-     * Multipart request. Without `parent_id` it is a main category (it also gets its system Images field); with it, a child of that category at any depth up to `catalog.max_depth` (no limit when the setting is null). Arabic name and `image` (JPG, PNG or WebP by content, up to 2 MB) are required, English name is optional. The new category goes last among its siblings. Audited as `category.created`.
+     * Multipart request. Without `parent_id` it is a main category (it also gets its system Images field); with it, a child of that category at any depth up to `catalog.max_depth` (no limit when the setting is null). Arabic name and `image` (JPG, PNG or WebP by content, up to 2 MB) are required, English name is optional. The new category goes last among its siblings. `restricted` (default false) makes it, and everything under it, closed to free ads (422 `catalog.category_not_postable`). Audited as `category.created`.
      *
      * **Permission:** `categories.manage` (Admin bearer token).
      *
@@ -54,14 +54,14 @@ class CategoryController extends Controller
      * - 409 `catalog.category_has_ads`: the parent holds ads, so it cannot get subcategories.
      * - 500 `server.error`: the image file could not be stored.
      *
-     * **Tests:** TC-E2-01-01, TC-E2-01-02, TC-E2-01-03, TC-E2-01-11, TC-E2-01-13, TC-E2-04-05.
+     * **Tests:** TC-E2-01-01, TC-E2-01-02, TC-E2-01-03, TC-E2-01-11, TC-E2-01-13, TC-E2-04-05, TC-E4-03-01.
      *
      * @errors validation.failed validation.arabic_required catalog.max_depth_exceeded catalog.category_has_ads server.error
      */
     #[Response(201, 'The new category (without children).', examples: [CatalogDocExamples::CATEGORY_OK])]
     public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $category = $this->categories->create($this->admin($request), $request->validated('name'), $request->validated('parent_id'), $request->file('image'));
+        $category = $this->categories->create($this->admin($request), $request->validated('name'), $request->validated('parent_id'), $request->file('image'), $request->boolean('restricted'));
 
         return ApiResponse::success(new CategoryResource($category), status: 201);
     }
@@ -69,7 +69,7 @@ class CategoryController extends Controller
     /**
      * Rename a category
      *
-     * Replaces the Arabic and English names (send both; an empty English name falls back to Arabic in public lists). Parent, position, image and visibility do not change. Audited as `category.updated`.
+     * Replaces the Arabic and English names (send both; an empty English name falls back to Arabic in public lists). Send `restricted` to change the restricted flag (it covers the subtree; missing keeps it). Parent, position, image and visibility do not change. Existing ads stay live. Audited as `category.updated`.
      *
      * **Permission:** `categories.manage` (Admin bearer token).
      *
@@ -79,14 +79,14 @@ class CategoryController extends Controller
      * - 422 `validation.failed`: `name` is not an object or a name is over 100 characters.
      * - 404 `http.not_found`: unknown category id.
      *
-     * **Tests:** TC-E2-01-05, TC-E2-01-13.
+     * **Tests:** TC-E2-01-05, TC-E2-01-13, TC-E4-03-01, TC-E4-03-06.
      *
      * @errors validation.arabic_required
      */
     #[Response(200, 'The renamed category (without children).', examples: [CatalogDocExamples::CATEGORY_OK])]
     public function update(RenameCategoryRequest $request, Category $category): JsonResponse
     {
-        return ApiResponse::success(new CategoryResource($this->categories->rename($this->admin($request), $category, $request->validated('name'))));
+        return ApiResponse::success(new CategoryResource($this->categories->rename($this->admin($request), $category, $request->validated('name'), $request->has('restricted') ? $request->boolean('restricted') : null)));
     }
 
     /**

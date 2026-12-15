@@ -86,13 +86,13 @@ class AdEditService
     {
         $ad = $this->owned($user, $adId);
         $this->assertIsPublished($ad);
-        $category = $this->posting->assertCanReceiveNewAd((int) $input['category_id']);
+        $category = $this->posting->assertCanReceiveFreeAd((int) $input['category_id']);
         [$clean, , $all] = $this->prepare($user, $ad, $category, $input);
 
         DB::transaction(function () use ($user, $ad, $category, $clean, $all): void {
             $locked = $this->lock($user, $ad->id);
             $this->assertIsPublished($locked);
-            $this->posting->assertCanReceiveNewAd($category->id);
+            $this->posting->assertCanReceiveFreeAd($category->id);
             $this->submitRevision($locked, 'replace', ['category_id' => $category->id] + $clean, $all);
         });
 

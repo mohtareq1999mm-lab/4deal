@@ -29,6 +29,8 @@ class RenameCategoryRequest extends FormRequest
              * @example Smartphones
              */
             'name.en' => ['nullable', 'string', 'max:100'],
+            /** Restricted category: free ads are refused in it and under it. Missing keeps the current value (false for a new category). */
+            'restricted' => ['sometimes', 'boolean'],
         ];
     }
 }
