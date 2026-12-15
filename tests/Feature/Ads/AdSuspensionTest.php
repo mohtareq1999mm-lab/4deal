@@ -207,7 +207,7 @@ class AdSuspensionTest extends TestCase
         $fresh = $live->fresh();
         $this->assertNull($fresh->suspension_mode);
         $this->assertNull($fresh->status_before_suspension);
-        Notification::assertSentToTimes($live->user, AdReinstatedNotification::class, 1);
+        Notification::assertSentToTimes($this->user, AdReinstatedNotification::class, 2);
         Notification::assertCount(2);
         Event::assertDispatched(AdReinstated::class, fn (AdReinstated $event): bool => $event->adId === $live->id);
         $this->assertSame(2, AuditEntry::query()->where('event', 'ad.reinstated')->count());
