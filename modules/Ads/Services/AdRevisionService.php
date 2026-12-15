@@ -94,7 +94,7 @@ class AdRevisionService
     private function applyReplacement(Ad $ad, AdRevision $revision): array
     {
         $payload = $revision->payload;
-        $category = $this->posting->assertCanReceiveNewAd((int) $payload['category_id']);
+        $category = $this->posting->assertCanReceiveFreeAd((int) $payload['category_id']);
         $hasExpired = $ad->status === AdStatus::Expired || ($ad->expires_at !== null && $ad->expires_at->isPast());
 
         $new = $this->ads->create(Arr::only($payload, self::ATTRIBUTES) + [

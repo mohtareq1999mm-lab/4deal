@@ -16,7 +16,7 @@ class PublicCategoryController extends Controller
     /**
      * List categories
      *
-     * The visible category tree with children at every depth. A hidden category is left out together with everything under it. `name` is plain text in the request language (`Accept-Language`), Arabic when the English name is missing. `can_hold_ads` is true only for a leaf subcategory (leaf rule), so the new-ad flow offers only those; `depth` is 1 for a main category. Hidden categories never show here; the form endpoint still answers for them.
+     * The visible category tree with children at every depth. A hidden category is left out together with everything under it. `name` is plain text in the request language (`Accept-Language`), Arabic when the English name is missing. `is_restricted` is true when free ads are refused there (own flag or a parent's), so the new-ad flow can show a lock. `can_hold_ads` is true only for a leaf subcategory (leaf rule), so the new-ad flow offers only those; `depth` is 1 for a main category. Hidden categories never show here; the form endpoint still answers for them.
      *
      * **Permission:** public, no token needed.
      *

@@ -16,7 +16,7 @@ use Throwable;
  * with every category's own fields in the Admin shape (options included, hidden ones flagged). forget() clears both,
  * so the merged forms (E2-05) read current fields and never copy them.
  *
- * @phpstan-type Node array{id: int, parent_id: int|null, name: array{ar: string|null, en: string|null}, image_url: string, position: int, is_hidden: bool, is_hidden_by_parent: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}
+ * @phpstan-type Node array{id: int, parent_id: int|null, name: array{ar: string|null, en: string|null}, image_url: string, position: int, is_hidden: bool, is_hidden_by_parent: bool, is_restricted: bool, is_restricted_by_parent: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}
  */
 class CategoryTree
 {
@@ -160,6 +160,7 @@ class CategoryTree
                 'name' => $this->pickText($node['name'], $language),
                 'image_url' => $node['image_url'],
                 'position' => $node['position'],
+                'is_restricted' => $node['is_restricted'] || $node['is_restricted_by_parent'],
                 'can_hold_ads' => $node['can_hold_ads'],
                 'depth' => $node['depth'],
                 'children' => $this->cutVisible($node['children'], $language),
@@ -177,7 +178,7 @@ class CategoryTree
         $byParent = $this->categories->all()->groupBy(fn (Category $category) => $category->parent_id ?? 0);
         $media = Storage::disk('media');
 
-        $node = function (Category $category, int $depth, bool $parentHidden) use (&$node, $byParent, $media): array {
+        $node = function (Category $category, int $depth, bool $parentHidden, bool $parentRestricted) use (&$node, $byParent, $media): array {
             $children = $byParent->get($category->id, collect());
             $hidden = $category->hidden_at !== null;
             $hiddenByParent = $parentHidden;
@@ -191,12 +192,14 @@ class CategoryTree
                 'position' => $category->position,
                 'is_hidden' => $hidden,
                 'is_hidden_by_parent' => $hiddenByParent,
+                'is_restricted' => $category->restricted,
+                'is_restricted_by_parent' => $parentRestricted,
                 'can_hold_ads' => $hasParent && $children->isEmpty() && ! $hidden && ! $hiddenByParent,
                 'depth' => $depth,
-                'children' => $children->map(fn (Category $child) => $node($child, $depth + 1, $hidden || $hiddenByParent))->values()->all(),
+                'children' => $children->map(fn (Category $child) => $node($child, $depth + 1, $hidden || $hiddenByParent, $category->restricted || $parentRestricted))->values()->all(),
             ];
         };
 
-        return $byParent->get(0, collect())->map(fn (Category $category) => $node($category, 1, false))->values()->all();
+        return $byParent->get(0, collect())->map(fn (Category $category) => $node($category, 1, false, false))->values()->all();
     }
 }

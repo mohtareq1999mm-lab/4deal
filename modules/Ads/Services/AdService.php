@@ -46,7 +46,7 @@ class AdService
      */
     public function create(User $user, array $input): Ad
     {
-        $category = $this->posting->assertCanReceiveNewAd((int) $input['category_id']);
+        $category = $this->posting->assertCanReceiveFreeAd((int) $input['category_id']);
         $clean = $this->input->validateFor($category, $input);
         $types = $this->fields->fieldTypes($category);
         $media = AdMediaPlan::of($clean, $types);
@@ -54,7 +54,7 @@ class AdService
         $this->assertUploadsMatchTheirFields($uploads, $media['uploads']);
 
         return DB::transaction(function () use ($user, $category, $clean, $types, $media, $uploads): Ad {
-            $this->posting->assertCanReceiveNewAd($category->id);
+            $this->posting->assertCanReceiveFreeAd($category->id);
             $this->allowance->takeSlot($user);
 
             $ad = $this->ads->create([

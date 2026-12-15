@@ -1,4 +1,4 @@
-# Project Log
+﻿# Project Log
 
 Running record of what happened in this project. Read this file first in a new session instead of scanning the whole repo.
 
@@ -225,3 +225,6 @@ Integration branch `epic-11` (from `epic-4`). Tickets #55 notification store and
 
 ## 2026-12-15 - Epic 4 ticket #61 packages (E4-01, E4-02 storage)
 New module `modules/Subscriptions` (provider in `bootstrap/providers.php`, migration path in `phpstan.neon`). Table `packages` (name JSON ar/en, price, ads_count, period_days, is_on_sale, home_page_slots, top_of_category, related_ads, unlocked_category_ids, max_images_per_ad, max_videos_per_ad, ad_limits as a list of `{ad_number, max_images_per_ad, max_videos_per_ad}`), `Package` model, factory, `PackageRepository` + Eloquent, `PackageService` (audit `package.created`, `.updated` with changed fields only, `.stopped`, `.put_on_sale`; no-op stop or put on sale writes nothing). Admin: `GET/POST /api/v1/admin/packages`, `PUT {package}` (full replace), `POST {package}/stop-selling`, `POST {package}/put-on-sale`, all behind new permission `packages.manage` (Arabic label in Authorization lang). Public `GET /api/v1/packages`: on sale, price then id, name in request language, with rights. No delete route. Audit field names added in `lang/{ar,en}/audit.php`. Tests: `tests/Feature/Subscriptions/PackagesEndpointTest.php` (TC-E4-01-01, 02, 03, 05, 06, 07, 08, 09). TC-E4-01-04 and TC-E4-02-10 need the subscriptions table (next ticket) and are not written yet. No new error codes.
+
+## 2026-12-15 - Epic 4 ticket #62 restricted categories
+`categories.restricted` boolean (migration in modules/Catalog), set on `POST /admin/categories` and `PATCH /admin/categories/{id}` (optional; missing keeps it), shown as `is_restricted` on the category resource and trees (`is_restricted_by_parent` on the admin tree; public tree `is_restricted` is own or inherited). New `CategoryPostingRules::assertCanReceiveFreeAd` (= `assertCanReceiveNewAd` plus the restricted check up the ancestors, via `CategoryRepository::isRestricted`) is called for create, replace (submit) and replacement approval. Renew, edit, resubmit and Admin move still use the old checks. Seam for #64: the subscription unlock goes inside `assertCanReceiveFreeAd`. Tests: tests/Feature/Catalog/RestrictedCategoryTest.php (TC-E4-03-01, 02, 04 to 07; TC-E4-03-03 is for #64).

@@ -27,6 +27,7 @@ class CategoryResource extends JsonResource
             'image_url' => Storage::disk('media')->url($this->resource->image_path),
             'position' => $this->resource->position,
             'is_hidden' => $this->resource->hidden_at !== null,
+            'is_restricted' => $this->resource->restricted,
             'is_hidden_by_parent' => app(CategoryRepository::class)->hasHiddenAncestor($this->resource),
         ];
     }

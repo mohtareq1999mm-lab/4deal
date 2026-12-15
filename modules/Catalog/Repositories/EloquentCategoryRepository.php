@@ -76,6 +76,21 @@ class EloquentCategoryRepository implements CategoryRepository
         return false;
     }
 
+    public function isRestricted(Category $category): bool
+    {
+        $next = $category;
+
+        while ($next !== null) {
+            if ($next->restricted) {
+                return true;
+            }
+
+            $next = $next->parent_id === null ? null : Category::find($next->parent_id);
+        }
+
+        return false;
+    }
+
     public function hasChildren(Category $category): bool
     {
         return Category::where('parent_id', $category->id)->exists();
