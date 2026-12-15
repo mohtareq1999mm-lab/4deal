@@ -1,4 +1,4 @@
-﻿# Project Log
+# Project Log
 
 Running record of what happened in this project. Read this file first in a new session instead of scanning the whole repo.
 

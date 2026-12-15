@@ -1,4 +1,4 @@
-﻿# Agent Operating System
+# Agent Operating System
 
 Source of truth for every AI agent working in this repo. `CLAUDE.md` and `AGENTS.md` point here. Keep them in sync with this file.
 

@@ -1,4 +1,4 @@
-﻿# Implementing a spec
+# Implementing a spec
 
 These are the rules for every run of the `implement-spec` skill in this repo (`/mattpocock-skills:implement-spec #<spec>`). They come from Epic 3 (spec #41), Epic 11 (spec #54) and Epic 4 (spec #60), and from the mistakes made on the way. The project log (`PROJECT_LOG.md`) holds the history; this file holds the rules. An agent that runs the skill follows both the skill and this file. Where they differ, this file wins.
 
