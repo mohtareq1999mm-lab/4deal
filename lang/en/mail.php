@@ -38,6 +38,7 @@ return [
     'ad_rejected' => [
         'subject' => 'Your ad was rejected',
         'body' => 'Your ad ":title" was rejected. Reason:',
+        'paid_note' => 'Its place is back in :package (:left places left). The place is not reserved: a new ad can take it. If the package is full or has ended, you can resubmit this ad as a free ad.',
     ],
     'revision_approved' => [
         'subject' => 'The change to your ad was approved',

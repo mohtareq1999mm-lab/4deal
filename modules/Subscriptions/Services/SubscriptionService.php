@@ -144,6 +144,28 @@ class SubscriptionService
     }
 
     /**
+     * Places not held by an ad (deleted ads included).
+     */
+    public function placesLeft(Subscription $subscription): int
+    {
+        return max(0, $subscription->ads_count - count($this->subscriptions->takenPositions($subscription->id)));
+    }
+
+    /**
+     * True while the subscription has not ended and has a free place: the free resubmit of a rejected ad is allowed
+     * only when this is false (D29). Read without a lock.
+     */
+    public function hasRoomForAd(Subscription $subscription): bool
+    {
+        return ! $this->hasEnded($subscription) && $this->lowestFreePosition($subscription) !== null;
+    }
+
+    private function hasEnded(Subscription $subscription): bool
+    {
+        return $subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast());
+    }
+
+    /**
      * Checks that one more of the subscription's ads may go on the home page (D21). Locks the subscription, so two
      * parallel switches never pass the limit. Call inside a transaction.
      *
@@ -164,7 +186,7 @@ class SubscriptionService
      */
     private function assertTakesAds(Subscription $subscription): void
     {
-        if ($subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast())) {
+        if ($this->hasEnded($subscription)) {
             throw new ApiException(ErrorCode::SubscriptionsEnded);
         }
 

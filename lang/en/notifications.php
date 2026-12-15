@@ -3,6 +3,7 @@
 return [
     'ad_approved' => 'Your ad ":title" was approved.',
     'ad_rejected' => 'Your ad ":title" was rejected. Reason: :reason',
+    'paid_ad_rejected' => 'Your ad ":title" was rejected: :reason. Its place is back in :package (:left places left). The place is not reserved: a new ad can take it. If the package is full or has ended, you can resubmit this ad as a free ad.',
     'revision_approved' => [
         'edit' => 'The edit of your ad ":title" was approved. The ad is live with the new details.',
         'replace' => 'The replacement for your ad ":title" was approved and is now live.',

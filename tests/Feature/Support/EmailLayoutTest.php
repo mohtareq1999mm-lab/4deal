@@ -76,6 +76,18 @@ class EmailLayoutTest extends TestCase
         }
     }
 
+    public function test_the_paid_ad_rejected_mail_uses_the_shared_layout_and_says_where_the_place_went(): void
+    {
+        foreach (['ar' => 'dir="rtl"', 'en' => 'dir="ltr"'] as $locale => $direction) {
+            $html = (new AdRejectedMail('Ad', 'reason', $locale, 'Gold', 2))->render();
+
+            $this->assertStringContainsString($direction, $html);
+            $this->assertStringContainsString('data-layout="4deal"', $html);
+            $this->assertStringContainsString('Gold', $html);
+            $this->assertStringContainsString('2', $html);
+        }
+    }
+
     public function test_t_c_e11_03_03_every_mailable_uses_the_shared_layout(): void
     {
         $found = [];

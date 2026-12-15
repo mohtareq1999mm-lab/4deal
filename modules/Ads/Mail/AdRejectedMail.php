@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class AdRejectedMail extends Mailable
 {
-    public function __construct(public string $adTitle, public string $reason, string $locale = 'ar')
+    public function __construct(public string $adTitle, public string $reason, string $locale = 'ar', public ?string $packageName = null, public int $placesLeft = 0)
     {
         $this->locale($locale);
     }
@@ -23,6 +23,6 @@ class AdRejectedMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'ads::ad-rejected', with: ['adTitle' => $this->adTitle, 'reason' => $this->reason, 'locale' => $this->locale]);
+        return new Content(view: 'ads::ad-rejected', with: ['adTitle' => $this->adTitle, 'reason' => $this->reason, 'packageName' => $this->packageName, 'placesLeft' => $this->placesLeft, 'locale' => $this->locale]);
     }
 }
