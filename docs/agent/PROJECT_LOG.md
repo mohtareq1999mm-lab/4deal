@@ -236,3 +236,6 @@ Added `docs/agent/IMPLEMENT_SPEC.md`: the rules used on Epic 3, 11 and 4 so ever
 
 ## 2026-12-15 - IMPLEMENT_SPEC.md made a read-every-session rule
 `CLAUDE.md` and `AGENTS.md` now say: read `docs/agent/IMPLEMENT_SPEC.md` at the start of every session and follow it on every `implement-spec` run. Before this it was only listed as a related file.
+
+## 2026-12-15 - Epic 4 tickets #61, #62, #63 merged and closed
+CI green on `d9faa49` (#61 and #62; the run on `6e7ffed` was cancelled by the newer push, not a failure) and on `cb55813` (#63). #61: modules/Subscriptions, packages table, Admin routes under `packages.manage`, public list; `ad_limits` stored as a list of `{ad_number, max_images_per_ad, max_videos_per_ad}`. #62: `categories.restricted`, `assertCanReceiveFreeAd` (check runs on create, replacement submit and replacement approval; not on renew, edit, resubmit, Admin move). #63: subscriptions table, `SubscriptionService::grant`, gift preview and confirm, Admin list, dashboard, gift and started notifications. Deferred and now done in #63: TC-E4-01-04, TC-E4-02-10. Open for #64: TC-E4-03-03, fill `ads_used` and `home_page_used`, error codes. Open for #65: move into a package must use the unlock-aware check. Weak test until Epic 5: TC-E4-07-06 (no payment request) because the `payment_requests` table does not exist.
