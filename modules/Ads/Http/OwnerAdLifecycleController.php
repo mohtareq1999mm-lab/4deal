@@ -8,6 +8,7 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
+use Modules\Ads\Http\Requests\MoveToSubscriptionRequest;
 use Modules\Ads\Http\Resources\OwnerAdResource;
 use Modules\Ads\Services\AdLifecycleService;
 use Modules\Identity\Models\User;
@@ -87,6 +88,33 @@ class OwnerAdLifecycleController extends Controller
     public function renew(Request $request, int $ad): JsonResponse
     {
         return ApiResponse::success(new OwnerAdResource($this->lifecycle->renew($this->user($request), $ad)));
+    }
+
+    /**
+     * Move my free ad into a package
+     *
+     * Moves a free ad into one of your started subscriptions without rewriting it. A live, paused or expired ad keeps its approved content and needs no review: it leaves its free slot at once (a new free ad can take it) and takes the lowest free place; its `expires_at` becomes the subscription's end. A live or expired ad is published now, which starts an `approved` purchase; a paused ad stays paused. A pending ad stays pending, and if it is rejected later its place returns to the subscription. An open revision stays open. There is no way back to free.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is suspended, rejected, or already in a package.
+     * - 422 `catalog.category_not_postable`: the category is hidden, not a leaf, or restricted and not unlocked by the package.
+     * - 422 `ads.needs_edit`: the content or media does not fit the package limits; `errors.fields` marks what to fix.
+     * - 409 `subscriptions.no_ads_left`: the subscription has no free place.
+     * - 409 `subscriptions.not_started`: a gift before its start date.
+     * - 409 `subscriptions.ended`: the subscription has ended.
+     * - 404 `http.not_found`: no such ad or subscription, or it is not yours.
+     *
+     * **Tests:** TC-E4-06-01 to TC-E4-06-11.
+     *
+     * @errors validation.failed ads.invalid_state catalog.category_not_postable ads.needs_edit subscriptions.no_ads_left subscriptions.not_started subscriptions.ended http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, with its `subscription_id` and place.')]
+    public function moveToSubscription(MoveToSubscriptionRequest $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->moveToSubscription($this->user($request), $ad, (int) $request->validated('subscription_id'))));
     }
 
     /**
