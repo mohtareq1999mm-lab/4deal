@@ -4,7 +4,7 @@ ClickUp: [Epic 5: Payments and invoices](https://app.clickup.com/t/123nktk1170) 
 
 Payment is manual: the user pays outside the platform and uploads proof, and the Admin's approval creates the subscription and the invoice in one step.
 
-Status: grilled 2026-12-15, decisions D1 to D30 in [PLAN.md](PLAN.md). Depends on Epic 4 ([docs/epic-4](../epic-4/README.md)) and Epic 11 ([docs/epic-11](../epic-11/README.md)). Coupons are out (Epic 6). Each spec lists the criteria as decided. ClickUp not rewritten yet.
+Status: grilled 2026-12-15, decisions D1 to D30 in [PLAN.md](PLAN.md). Depends on Epic 4 ([docs/epic-4](../epic-4/README.md)) and Epic 11 ([docs/epic-11](../epic-11/README.md)). Coupons are out (Epic 6). Each spec lists the criteria as decided. ClickUp rewritten 2026-12-15 (three sub-task renames left, see [tasks.md](tasks.md)).
 
 ## Stories
 
