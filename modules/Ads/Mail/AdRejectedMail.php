@@ -21,7 +21,7 @@ class AdRejectedMail extends Mailable implements ShouldQueue
     /** @var list<int> */
     public array $backoff = [30, 120];
 
-    public function __construct(public string $adTitle, public string $reason, string $locale = 'ar')
+    public function __construct(public string $adTitle, public string $reason, string $locale = 'ar', public bool $suspensionFinal = false)
     {
         $this->locale($locale);
         $this->onQueue('default');
@@ -35,6 +35,6 @@ class AdRejectedMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        return new Content(view: 'ads::ad-rejected', with: ['adTitle' => $this->adTitle, 'reason' => $this->reason, 'locale' => $this->locale]);
+        return new Content(view: 'ads::ad-rejected', with: ['adTitle' => $this->adTitle, 'reason' => $this->reason, 'suspensionFinal' => $this->suspensionFinal, 'locale' => $this->locale]);
     }
 }

@@ -38,12 +38,17 @@ return [
     'ad_rejected' => [
         'subject' => 'Your ad was rejected',
         'body' => 'Your ad ":title" was rejected. Reason:',
+        'suspension_final' => 'This was your third rejected correction: the suspension is now final.',
     ],
     'ad_suspended' => [
         'subject' => 'Your ad was suspended',
         'body' => 'Your ad ":title" was suspended. Reason:',
         'mode_correction' => 'You can correct the ad and send it for review again (up to 3 times).',
         'mode_final' => 'This suspension is final.',
+    ],
+    'ad_expired' => [
+        'subject' => 'Your ad expired',
+        'body' => 'Your ad ":title" expired and is no longer live.',
     ],
     'ad_reinstated' => [
         'subject' => 'Your ad was reinstated',

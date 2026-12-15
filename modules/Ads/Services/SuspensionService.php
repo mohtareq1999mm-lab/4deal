@@ -5,14 +5,13 @@ namespace Modules\Ads\Services;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdReinstated;
 use Modules\Ads\Events\AdSuspended;
-use Modules\Ads\Mail\AdReinstatedMail;
-use Modules\Ads\Mail\AdSuspendedMail;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Notifications\AdReinstatedNotification;
+use Modules\Ads\Notifications\AdSuspendedNotification;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Audit\Actions\AuditLogger;
 
@@ -48,7 +47,7 @@ class SuspensionService
             ]);
             $this->audit->log('ad.suspended', $ad, ['status' => $before->value], ['status' => AdStatus::Suspended->value, 'mode' => $mode], $reason, $actor);
 
-            Mail::to($ad->user->email)->send(new AdSuspendedMail($ad->title, $reason, $mode, $ad->user->locale));
+            $ad->user->notify(new AdSuspendedNotification($ad->id, $ad->title, $reason, $mode));
             AdSuspended::dispatch($ad->id, $ad->user_id, $mode, $reason);
         });
 
@@ -73,7 +72,7 @@ class SuspensionService
             $this->ads->update($ad, $lifted);
             $this->audit->log('ad.reinstated', $ad, ['status' => AdStatus::Suspended->value], ['status' => $lifted['status']->value], actor: $actor);
 
-            Mail::to($ad->user->email)->send(new AdReinstatedMail($ad->title, $ad->user->locale));
+            $ad->user->notify(new AdReinstatedNotification($ad->id, $ad->title));
             AdReinstated::dispatch($ad->id, $ad->user_id);
         });
 

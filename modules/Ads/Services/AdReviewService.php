@@ -7,14 +7,13 @@ use App\Support\Api\ErrorCode;
 use App\Support\Time\BusinessTime;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdApproved;
 use Modules\Ads\Events\AdRejected;
-use Modules\Ads\Mail\AdApprovedMail;
-use Modules\Ads\Mail\AdRejectedMail;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Notifications\AdApprovedNotification;
+use Modules\Ads\Notifications\AdRejectedNotification;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Catalog\Repositories\CategoryRepository;
@@ -103,7 +102,7 @@ class AdReviewService
             ]);
             $this->audit->log('ad.approved', $ad, ['status' => AdStatus::Pending->value], ['status' => AdStatus::Live->value], actor: $actor);
 
-            Mail::to($ad->user->email)->send(new AdApprovedMail($ad->title, $ad->user->locale));
+            $ad->user->notify(new AdApprovedNotification($ad->id, $ad->title));
             AdApproved::dispatch($ad->id, $ad->user_id);
 
             return ['ad' => $ad, 'dropped' => []];
@@ -130,7 +129,7 @@ class AdReviewService
 
         $this->audit->log('ad.approved', $current, new: ['type' => $reviewed], actor: $actor);
 
-        Mail::to($ad->user->email)->send(new AdApprovedMail($current->title, $ad->user->locale));
+        $ad->user->notify(new AdApprovedNotification($current->id, $current->title));
         AdApproved::dispatch($current->id, $current->user_id);
 
         return $outcome;
@@ -147,6 +146,7 @@ class AdReviewService
         DB::transaction(function () use ($actor, $adId, $reason): void {
             $ad = $this->lock($adId);
             $revision = null;
+            $final = false;
 
             if ($ad->status === AdStatus::Pending) {
                 $ad->status->assertCanMoveTo(AdStatus::Rejected);
@@ -156,13 +156,13 @@ class AdReviewService
                 $this->ads->updateRevision($revision, ['status' => 'rejected', 'reason' => $reason, 'decided_at' => now(), 'decided_by_admin_id' => $actor->id]);
 
                 if ($revision->type === 'correction') {
-                    $this->countRejectedCorrection($ad);
+                    $final = $this->countRejectedCorrection($ad);
                 }
             }
 
             $this->audit->log('ad.rejected', $ad, new: ['status' => $revision === null ? AdStatus::Rejected->value : $ad->status->value], reason: $reason, actor: $actor);
 
-            Mail::to($ad->user->email)->send(new AdRejectedMail($ad->title, $reason, $ad->user->locale));
+            $ad->user->notify(new AdRejectedNotification($ad->id, $ad->title, $reason, $final));
             AdRejected::dispatch($ad->id, $ad->user_id, $reason, $revision?->id);
         });
 
@@ -172,10 +172,12 @@ class AdReviewService
     /**
      * The third rejected correction makes the suspension final (D26).
      */
-    private function countRejectedCorrection(Ad $ad): void
+    private function countRejectedCorrection(Ad $ad): bool
     {
         $count = $ad->correction_count + 1;
         $this->ads->update($ad, ['correction_count' => $count] + ($count >= self::MAX_CORRECTIONS ? ['suspension_mode' => 'final'] : []));
+
+        return $count >= self::MAX_CORRECTIONS;
     }
 
     /**

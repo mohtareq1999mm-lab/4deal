@@ -5,15 +5,14 @@ namespace Modules\Ads\Services;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Events\AdMoved;
 use Modules\Ads\Jobs\MoveAdBatch;
-use Modules\Ads\Mail\AdMovedMail;
-use Modules\Ads\Mail\AdMoveSummaryMail;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMoveBatch;
+use Modules\Ads\Notifications\AdMovedNotification;
+use Modules\Ads\Notifications\AdMoveSummaryNotification;
 use Modules\Ads\Repositories\AdMoveRepository;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Audit\Actions\AuditLogger;
@@ -42,7 +41,7 @@ class AdMoveService
         $ad = $this->apply($actor, $adId, $categoryId);
 
         if ($ad !== null) {
-            Mail::to($ad->user->email)->send(new AdMovedMail($ad->title, $this->categoryName($ad->category, $ad->user->locale), $ad->user->locale));
+            $ad->user->notify(new AdMovedNotification($ad->id, $ad->title, $this->categoryNames($ad->category)));
         }
 
         return $this->ads->findForAdmin($adId) ?? throw new ApiException(ErrorCode::NotFound);
@@ -122,7 +121,7 @@ class AdMoveService
         $this->moves->updateBatch($batch, ['status' => 'done', 'total' => count($adIds), 'moved' => $moved, 'failures' => $failures, 'finished_at' => now()]);
 
         foreach ($owners as ['ad' => $ad, 'count' => $count]) {
-            Mail::to($ad->user->email)->send(new AdMoveSummaryMail($count, $this->categoryName($ad->category, $ad->user->locale), $ad->user->locale));
+            $ad->user->notify(new AdMoveSummaryNotification($count, $this->categoryNames($ad->category)));
         }
     }
 
@@ -161,8 +160,13 @@ class AdMoveService
         });
     }
 
-    private function categoryName(Category $category, string $locale): string
+    /**
+     * @return array<string, string> Name by locale, with the Arabic name where a locale has none.
+     */
+    private function categoryNames(Category $category): array
     {
-        return $category->getTranslation('name', $locale) ?: $category->getTranslation('name', 'ar');
+        $ar = $category->getTranslation('name', 'ar');
+
+        return ['ar' => $ar, 'en' => $category->getTranslation('name', 'en') ?: $ar];
     }
 }

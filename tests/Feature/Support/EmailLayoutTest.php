@@ -6,6 +6,7 @@ use App\Support\Mail\FailedJobAlertMail;
 use Illuminate\Mail\Mailable;
 use Modules\Admin\Mail\AdminInvitationMail;
 use Modules\Ads\Mail\AdApprovedMail;
+use Modules\Ads\Mail\AdExpiredMail;
 use Modules\Ads\Mail\AdMovedMail;
 use Modules\Ads\Mail\AdMoveSummaryMail;
 use Modules\Ads\Mail\AdReinstatedMail;
@@ -38,6 +39,7 @@ class EmailLayoutTest extends TestCase
             'ad move summary' => new AdMoveSummaryMail(2, 'Cars', $locale),
             'ad suspended' => new AdSuspendedMail('Ad', 'reason', 'manual', $locale),
             'ad reinstated' => new AdReinstatedMail('Ad', $locale),
+            'ad expired' => new AdExpiredMail('Ad', $locale),
             'failed job alert' => new FailedJobAlertMail('Job', 'boom', 2),
         ];
     }
