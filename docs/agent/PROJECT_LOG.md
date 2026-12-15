@@ -205,3 +205,6 @@ Epic 3 ClickUp already had the slot model (2026-12-14). Added a "Changed by Epic
 
 ## 2026-12-15 - Planning loose ends closed
 ClickUp: renamed 9 stale Epic 4 sub-tasks (E4-01-BE, E4-02-BE, E4-02-TEST, E4-04-BE, E4-04-TEST, E4-06-BE, E4-07-TEST, E4-08-BE, E4-08-TEST) to match PLAN.md; Epic 3 BE and TEST sub-tasks (20) set to `completed`, Epic 3 and its 10 stories set to `in progress` (FE and UI still open). Repo: test-case tables (TC ids, criterion, suite, test name) added to E4-01 to E4-09 and Epic 11 N1 to N4; `docs/epic-4/tasks.md` updated (E4-09 rows, assignees, renamed titles); new `docs/epic-11/tasks.md`; Epic 3 tasks.md status note. `.ai/` holds only an empty `.ai/mcp/mcp.json` (Laravel Boost output); left untracked. Docs PR to `dev` skipped on the user's request.
+
+## 2026-12-15 - Epic 11 ticket #56: shared email layout
+Layout emails.layout gets a data-layout marker and an optional main button (ctionUrl, ctionLabel); dir/lang already followed the mail locale and all 11 module mails already extended it. Moved FailedJobAlertMail onto the layout (emails.failed-job-alert). Added 	ests/Feature/Support/EmailLayoutTest.php (TC-E11-03-01 to 03; test 03 fails if a new *Mail class is not listed). Gmail and Outlook screenshots still to do by hand.
