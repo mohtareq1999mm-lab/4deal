@@ -84,7 +84,7 @@ class AdReviewService
      * Publishes a pending ad, or applies its open revision (see AdRevisionService). A pending ad: `published_at` is now, `expires_at` the end of the Cairo day the free duration later (D10), or for a paid ad the end of its subscription.
      * A pending ad in a category hidden after it was submitted is approved normally (D25).
      *
-     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending
+     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending; 409 `subscriptions.ended` when its subscription ended (D15)
      */
     public function approve(Admin $actor, int $adId): Ad
     {
@@ -126,7 +126,7 @@ class AdReviewService
             return $this->time->endOfDay($this->time->now()->addDays((int) $this->settings->get('free_ad_duration_days')))->utc();
         }
 
-        $subscription = $this->subscriptions->startOnFirstPublication($this->subscriptions->lock($ad->subscription_id));
+        $subscription = $this->subscriptions->startOnFirstPublication($this->subscriptions->lockForApproval($ad->subscription_id));
 
         return $subscription->ends_at;
     }

@@ -121,15 +121,23 @@ class SubscriptionService
      */
     public function startOnFirstPublication(Subscription $subscription): Subscription
     {
-        if ($subscription->status !== SubscriptionStatus::Approved || $subscription->starts_at !== null) {
+        return $subscription->starts_at === null ? $this->start($subscription, now()) : $subscription;
+    }
+
+    /**
+     * Starts an `approved` subscription and tells the owner. A purchase (no dates yet) runs from `$startsAt`; a gift
+     * keeps the dates the Admin set. The first ad, the day-8 start and the gift start all come through here (D4).
+     */
+    public function start(Subscription $subscription, CarbonInterface $startsAt): Subscription
+    {
+        if ($subscription->status !== SubscriptionStatus::Approved) {
             return $subscription;
         }
 
-        $subscription = $this->subscriptions->update($subscription, [
-            'status' => SubscriptionStatus::Active,
-            'starts_at' => now()->utc(),
-            'ends_at' => $this->endFor(now(), $subscription->period_days),
-        ]);
+        $subscription = $this->subscriptions->update($subscription, ['status' => SubscriptionStatus::Active] + ($subscription->starts_at === null ? [
+            'starts_at' => $startsAt->utc(),
+            'ends_at' => $this->endFor($startsAt, $subscription->period_days),
+        ] : []));
         $subscription->user->notify(new SubscriptionStartedNotification($subscription->name, $subscription->endsOn() ?? ''));
 
         return $subscription;
@@ -137,10 +145,18 @@ class SubscriptionService
 
     /**
      * Locks a subscription for the approval of one of its ads; call inside a transaction.
+     *
+     * @throws ApiException 404, 409 `subscriptions.ended` (D15: an ad of an ended subscription cannot be approved)
      */
-    public function lock(int $subscriptionId): Subscription
+    public function lockForApproval(int $subscriptionId): Subscription
     {
-        return $this->subscriptions->findForUpdate($subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+        $subscription = $this->subscriptions->findForUpdate($subscriptionId) ?? throw new ApiException(ErrorCode::NotFound);
+
+        if ($subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast())) {
+            throw new ApiException(ErrorCode::SubscriptionsEnded);
+        }
+
+        return $subscription;
     }
 
     /**

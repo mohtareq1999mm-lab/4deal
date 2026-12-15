@@ -21,4 +21,6 @@ return [
     'ad_expired' => 'Your ad ":title" expired.',
     'subscription_gift_received' => 'Gift from 4Deal: :package. Starts :starts, ends :ends.',
     'subscription_started' => 'Your subscription to :package started. It ends :ends.',
+    'subscription_ending' => 'Your subscription to :package ends in :days days (:ends).',
+    'subscription_ended' => 'Your subscription to :package ended and its live ads were stopped.',
 ];

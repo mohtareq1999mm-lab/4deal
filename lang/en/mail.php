@@ -79,4 +79,12 @@ return [
         'subject' => 'Your subscription started',
         'body' => 'Your subscription to :package started. It ends :ends.',
     ],
+    'subscription_ending' => [
+        'subject' => 'Your subscription is ending soon',
+        'body' => 'Your subscription to :package ends in :days days (:ends). Your ads stop when it ends.',
+    ],
+    'subscription_ended' => [
+        'subject' => 'Your subscription ended',
+        'body' => 'Your subscription to :package ended and your live ads were stopped.',
+    ],
 ];
