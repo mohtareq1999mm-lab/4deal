@@ -6,27 +6,27 @@ use Illuminate\Mail\Mailable;
 use Modules\Ads\Mail\AdRejectedMail;
 
 /**
- * The ad or one of its revisions was rejected. `$suspensionFinal` is set when this was the third rejected correction.
+ * A pending ad was rejected.
  */
 class AdRejectedNotification extends AdNotification
 {
-    public function __construct(int $adId, string $adTitle, public string $reason, public bool $suspensionFinal = false)
+    public function __construct(int $adId, string $adTitle, public string $reason)
     {
         parent::__construct($adId, $adTitle);
     }
 
     protected function event(): string
     {
-        return $this->suspensionFinal ? 'ad_rejected_final' : 'ad_rejected';
+        return 'ad_rejected';
     }
 
     protected function mailable(string $locale): Mailable
     {
-        return new AdRejectedMail($this->adTitle, $this->reason, $locale, $this->suspensionFinal);
+        return new AdRejectedMail($this->adTitle, $this->reason, $locale);
     }
 
-    protected function params(string $locale): array
+    protected function params(): array
     {
-        return parent::params($locale) + ['reason' => $this->reason];
+        return parent::params() + ['reason' => $this->reason];
     }
 }

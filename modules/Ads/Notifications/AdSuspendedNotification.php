@@ -25,8 +25,8 @@ class AdSuspendedNotification extends AdNotification
         return new AdSuspendedMail($this->adTitle, $this->reason, $this->mode, $locale);
     }
 
-    protected function params(string $locale): array
+    protected function params(): array
     {
-        return parent::params($locale) + ['reason' => $this->reason, 'mode' => __('mail.ad_suspended.mode_'.$this->mode, [], $locale)];
+        return parent::params() + ['reason' => $this->reason, 'mode' => $this->mode];
     }
 }

@@ -38,6 +38,22 @@ return [
     'ad_rejected' => [
         'subject' => 'Your ad was rejected',
         'body' => 'Your ad ":title" was rejected. Reason:',
+    ],
+    'revision_approved' => [
+        'subject' => 'The change to your ad was approved',
+        'body' => [
+            'edit' => 'The edit of your ad ":title" was approved. The ad is live with the new details.',
+            'replace' => 'The replacement for your ad ":title" was approved and is now live.',
+            'correction' => 'The correction of your ad ":title" was approved and the ad is live again.',
+        ],
+    ],
+    'revision_rejected' => [
+        'subject' => 'The change to your ad was rejected',
+        'body' => [
+            'edit' => 'The edit of your ad ":title" was rejected. The ad stays as it was. Reason:',
+            'replace' => 'The replacement for your ad ":title" was rejected. The ad stays as it was. Reason:',
+            'correction' => 'The correction of your ad ":title" was rejected. Reason:',
+        ],
         'suspension_final' => 'This was your third rejected correction: the suspension is now final.',
     ],
     'ad_suspended' => [

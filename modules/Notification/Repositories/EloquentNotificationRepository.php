@@ -37,7 +37,7 @@ class EloquentNotificationRepository implements NotificationRepository
     /**
      * @return Builder<DatabaseNotification>
      */
-    private function mine(int $userId)
+    private function mine(int $userId): Builder
     {
         return DatabaseNotification::query()->where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $userId);
     }

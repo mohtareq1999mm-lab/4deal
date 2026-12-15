@@ -8,14 +8,14 @@ use Modules\Ads\Mail\AdMoveSummaryMail;
 /**
  * A batch move moved `$count` ads of the owner: one summary per owner, not one per ad.
  */
-class AdMoveSummaryNotification extends AdNotification
+class AdMoveSummaryNotification extends AdOwnerNotification
 {
     /**
      * @param  array<string, string>  $categoryNames  Target category name by locale.
      */
     public function __construct(public int $count, public array $categoryNames)
     {
-        parent::__construct(0, '');
+        parent::__construct();
     }
 
     protected function event(): string
@@ -28,8 +28,8 @@ class AdMoveSummaryNotification extends AdNotification
         return new AdMoveSummaryMail($this->count, $this->localized($this->categoryNames, $locale), $locale);
     }
 
-    protected function params(string $locale): array
+    protected function params(): array
     {
-        return ['count' => $this->count, 'category' => $this->localized($this->categoryNames, $locale)];
+        return ['count' => $this->count, 'category' => $this->categoryNames];
     }
 }

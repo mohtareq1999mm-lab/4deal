@@ -10,6 +10,7 @@ use Modules\Admin\Models\Admin;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMoveBatch;
 use Modules\Ads\Models\AdRevision;
+use Modules\Ads\Notifications\AdMoveSummaryNotification;
 use Modules\Ads\Services\AdMoveService;
 use Modules\Ads\Services\AdRetentionService;
 use Modules\Ads\Services\AdReviewService;
@@ -19,6 +20,8 @@ use Modules\Catalog\Services\CategoryTree;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Models\User;
+use Modules\Notification\Services\NotificationTextRenderer;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
@@ -71,7 +74,7 @@ class AdNotificationsTest extends TestCase
         $this->assertSame(1, DatabaseNotification::query()->count());
         $notification = $owner->notifications()->sole();
         $this->assertSame($event, $notification->data['event']);
-        $this->assertSame($locale === 'en', preg_match('/^[A-Za-z]/', $notification->data['message']) === 1);
+        $this->assertSame($locale === 'en', preg_match('/^[A-Za-z]/', app(NotificationTextRenderer::class)->render($notification->data, $locale)) === 1);
 
         $mails = $this->sentMails();
         $this->assertCount(1, $mails);
@@ -120,9 +123,9 @@ class AdNotificationsTest extends TestCase
 
         app(AdReviewService::class)->reject($admin, $ad->id, 'still wrong');
 
-        $mail = $this->assertToldOnce($owner, 'ad_rejected_final', 'en');
+        $mail = $this->assertToldOnce($owner, 'revision_rejected', 'en');
 
-        $this->assertStringContainsString('now final', $owner->notifications()->sole()->data['message']);
+        $this->assertStringContainsString('now final', app(NotificationTextRenderer::class)->render($owner->notifications()->sole()->data, 'en'));
         $this->assertStringContainsString('suspension is now final', $mail->getHtmlBody());
     }
 
@@ -134,7 +137,8 @@ class AdNotificationsTest extends TestCase
 
         app(AdReviewService::class)->reject(Admin::factory()->create(), $ad->id, 'wrong');
 
-        $this->assertToldOnce($owner, 'ad_rejected', 'en');
+        $this->assertToldOnce($owner, 'revision_rejected', 'en');
+        $this->assertStringNotContainsString('now final', app(NotificationTextRenderer::class)->render($owner->notifications()->sole()->data, 'en'));
     }
 
     public function test_t_c_e11_02_04_batch_move_sends_one_summary_per_owner(): void
@@ -172,6 +176,77 @@ class AdNotificationsTest extends TestCase
         $this->assertSame(1, DatabaseNotification::query()->count());
         $this->assertSame('ad_expired', $owner->notifications()->sole()->data['event']);
         $this->assertToldOnce($owner, 'ad_expired', 'ar');
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function revisionTypes(): array
+    {
+        return ['edit' => ['edit'], 'replace' => ['replace'], 'correction' => ['correction']];
+    }
+
+    #[DataProvider('revisionTypes')]
+    public function test_a_rejected_revision_has_its_own_event_and_does_not_say_the_ad_was_rejected(string $type): void
+    {
+        $owner = $this->owner('en');
+        $ad = $type === 'correction' ? Ad::factory()->suspended()->create(['user_id' => $owner->id]) : Ad::factory()->live()->create(['user_id' => $owner->id]);
+        AdRevision::factory()->create(['ad_id' => $ad->id, 'type' => $type, 'category_id' => $ad->category_id]);
+
+        app(AdReviewService::class)->reject(Admin::factory()->create(), $ad->id, 'wrong');
+
+        $mail = $this->assertToldOnce($owner, 'revision_rejected', 'en');
+        $data = $owner->notifications()->sole()->data;
+        $this->assertSame($type, $data['params']['type']);
+        $text = app(NotificationTextRenderer::class)->render($data, 'en');
+        $this->assertStringContainsString(['edit' => 'edit', 'replace' => 'replacement', 'correction' => 'correction'][$type], $text);
+        $this->assertStringNotContainsString('Your ad ":title" was rejected', $text);
+        $this->assertStringContainsString('wrong', $mail->getHtmlBody());
+    }
+
+    #[DataProvider('revisionTypes')]
+    public function test_an_approved_revision_has_its_own_event(string $type): void
+    {
+        $owner = $this->owner('en');
+        $ad = $type === 'correction' ? Ad::factory()->suspended()->create(['user_id' => $owner->id, 'category_id' => $this->leaf()->id]) : Ad::factory()->live()->create(['user_id' => $owner->id, 'category_id' => $this->leaf()->id]);
+        AdRevision::factory()->create(['ad_id' => $ad->id, 'type' => $type, 'category_id' => $ad->category_id, 'payload' => ['title' => 'New title', 'description' => 'New text', 'price' => 10, 'area_id' => $ad->area_id, 'phone' => $ad->phone, 'category_id' => $ad->category_id]]);
+
+        app(AdReviewService::class)->approve(Admin::factory()->create(), $ad->id);
+
+        $this->assertToldOnce($owner, 'revision_approved', 'en');
+        $this->assertSame($type, $owner->notifications()->sole()->data['params']['type']);
+    }
+
+    public function test_the_app_text_is_built_in_the_current_locale_at_read_time(): void
+    {
+        $owner = $this->owner('ar');
+        $ad = Ad::factory()->create(['user_id' => $owner->id, 'category_id' => $this->leaf()->id]);
+        app(AdReviewService::class)->approve(Admin::factory()->create(), $ad->id);
+        $this->withToken(JWTAuth::fromUser($owner));
+
+        $arabic = $this->getJson('/api/v1/me/notifications')->assertOk()->json('data.0.data.message');
+        $owner->forceFill(['locale' => 'en'])->save();
+        auth()->forgetGuards();
+        $english = $this->getJson('/api/v1/me/notifications')->assertOk()->json('data.0.data.message');
+
+        $this->assertNotSame($arabic, $english);
+        $this->assertStringContainsString('was approved', $english);
+        $this->assertStringContainsString($ad->title, $english);
+    }
+
+    public function test_an_old_row_without_params_keeps_its_stored_message(): void
+    {
+        $this->assertSame('old text', app(NotificationTextRenderer::class)->render(['event' => 'ad_approved', 'message' => 'old text'], 'en'));
+    }
+
+    public function test_the_batch_summary_has_no_ad_and_category_names_fall_back(): void
+    {
+        $notification = new AdMoveSummaryNotification(2, ['en' => 'Cars']);
+        $data = $notification->toArray(User::factory()->make(['locale' => 'ar']));
+
+        $this->assertArrayNotHasKey('ad_id', $data);
+        $this->assertSame(['count' => 2, 'category' => ['en' => 'Cars']], $data['params']);
+        $this->assertStringContainsString('Cars', app(NotificationTextRenderer::class)->render($data, 'ar'));
     }
 
     public function test_t_c_e11_02_07_account_and_security_mails_stay_email_only(): void

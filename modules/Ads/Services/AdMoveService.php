@@ -165,8 +165,8 @@ class AdMoveService
      */
     private function categoryNames(Category $category): array
     {
-        $ar = $category->getTranslation('name', 'ar');
+        $ar = (string) $category->getTranslation('name', 'ar');
 
-        return ['ar' => $ar, 'en' => $category->getTranslation('name', 'en') ?: $ar];
+        return ['ar' => $ar, 'en' => (string) $category->getTranslation('name', 'en') ?: $ar];
     }
 }

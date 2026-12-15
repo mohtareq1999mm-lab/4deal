@@ -28,8 +28,8 @@ class AdMovedNotification extends AdNotification
         return new AdMovedMail($this->adTitle, $this->localized($this->categoryNames, $locale), $locale);
     }
 
-    protected function params(string $locale): array
+    protected function params(): array
     {
-        return parent::params($locale) + ['category' => $this->localized($this->categoryNames, $locale)];
+        return parent::params() + ['category' => $this->categoryNames];
     }
 }

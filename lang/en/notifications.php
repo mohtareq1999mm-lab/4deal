@@ -3,7 +3,16 @@
 return [
     'ad_approved' => 'Your ad ":title" was approved.',
     'ad_rejected' => 'Your ad ":title" was rejected. Reason: :reason',
-    'ad_rejected_final' => 'Your ad ":title" was rejected. Reason: :reason. This was your third rejected correction: the suspension is now final.',
+    'revision_approved' => [
+        'edit' => 'The edit of your ad ":title" was approved. The ad is live with the new details.',
+        'replace' => 'The replacement for your ad ":title" was approved and is now live.',
+        'correction' => 'The correction of your ad ":title" was approved and the ad is live again.',
+    ],
+    'revision_rejected' => [
+        'edit' => 'The edit of your ad ":title" was rejected. The ad stays as it was. Reason: :reason',
+        'replace' => 'The replacement for your ad ":title" was rejected. The ad stays as it was. Reason: :reason',
+        'correction' => 'The correction of your ad ":title" was rejected. Reason: :reason',
+    ],
     'ad_suspended' => 'Your ad ":title" was suspended. Reason: :reason. :mode',
     'ad_reinstated' => 'The suspension of your ad ":title" was lifted.',
     'ad_moved' => 'Your ad ":title" was moved to the category ":category".',

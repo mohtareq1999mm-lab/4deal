@@ -23,6 +23,7 @@ class ReminderService
      *
      * @throws Throwable
      */
+    /* shortcut: the claim stays if a queued send fails later or the process dies between claim and send, so that reminder is lost. Upgrade: mark sent_at only after delivery. */
     public function sendOnce(Model $subject, string $milestone, Notification $notification, ?object $recipient = null): bool
     {
         $type = $subject->getMorphClass();

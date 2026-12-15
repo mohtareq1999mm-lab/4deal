@@ -11,6 +11,8 @@ use Modules\Ads\Mail\AdMovedMail;
 use Modules\Ads\Mail\AdMoveSummaryMail;
 use Modules\Ads\Mail\AdReinstatedMail;
 use Modules\Ads\Mail\AdRejectedMail;
+use Modules\Ads\Mail\AdRevisionApprovedMail;
+use Modules\Ads\Mail\AdRevisionRejectedMail;
 use Modules\Ads\Mail\AdSuspendedMail;
 use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Mail\PasswordChangedMail;
@@ -35,6 +37,8 @@ class EmailLayoutTest extends TestCase
             'payment methods' => new PaymentMethodsChangedMail('Admin', $locale),
             'ad approved' => new AdApprovedMail('Ad', $locale),
             'ad rejected' => new AdRejectedMail('Ad', 'reason', $locale),
+            'revision approved' => new AdRevisionApprovedMail('Ad', 'edit', $locale),
+            'revision rejected' => new AdRevisionRejectedMail('Ad', 'reason', 'correction', $locale, true),
             'ad moved' => new AdMovedMail('Ad', 'Cars', $locale),
             'ad move summary' => new AdMoveSummaryMail(2, 'Cars', $locale),
             'ad suspended' => new AdSuspendedMail('Ad', 'reason', 'manual', $locale),
