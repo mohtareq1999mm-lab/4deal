@@ -16,3 +16,4 @@ parameters:
         - modules/Catalog/Database/Migrations
         - modules/Locations/Database/Migrations
         - modules/Ads/Database/Migrations
+        - modules/Subscriptions/Database/Migrations

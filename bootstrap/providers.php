@@ -11,6 +11,7 @@ use Modules\Identity\IdentityServiceProvider;
 use Modules\Locations\LocationsServiceProvider;
 use Modules\Notification\NotificationServiceProvider;
 use Modules\Settings\SettingsServiceProvider;
+use Modules\Subscriptions\SubscriptionsServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -24,4 +25,5 @@ return [
     CatalogServiceProvider::class,
     LocationsServiceProvider::class,
     AdsServiceProvider::class,
+    SubscriptionsServiceProvider::class,
 ];
