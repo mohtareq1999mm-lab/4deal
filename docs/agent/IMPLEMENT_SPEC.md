@@ -35,6 +35,9 @@ Every implementer prompt names the ticket, the notes file and its own database. 
 - A new worktree has no `.env` and no vendor. Copy `.env.example`, run `php artisan key:generate`, and run `composer install` in the worktree. A junction to the main `vendor` loads the wrong autoloader.
 - Local MySQL is `127.0.0.1:3284`, user `root`, no password. Create one database per ticket. `phpunit.xml` hard-codes `DB_DATABASE=4deal_testing`, which other sessions share, so always set `$env:DB_DATABASE` in the shell before running tests.
 - CI runs MySQL 8, which reorders JSON object keys. Use `assertEquals`, never `assertSame`, on JSON columns.
+- Never write files with PowerShell `Set-Content -Encoding utf8` or `Out-File`: Windows PowerShell 5.1 adds a UTF-8 BOM and PHP then fatals on the namespace line. Use the Edit and Write tools, or `[IO.File]::WriteAllText` with `UTF8Encoding($false)`.
+- A stale `bootstrap/cache/routes-v7.php` makes route-counting tests wrong locally. Run `php artisan route:clear` first.
+- After merging the integration branch into a ticket branch, grep for methods another ticket renamed or replaced, and re-run PHPStan. Two tickets that pass alone can break each other once merged.
 - Dates and money follow `BusinessTime` (Africa/Cairo business time) and whole EGP.
 
 ## Merging and CI
