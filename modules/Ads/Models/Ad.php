@@ -28,6 +28,7 @@ use Modules\Subscriptions\Models\Subscription;
  * @property string $source
  * @property int|null $subscription_id
  * @property int|null $subscription_position
+ * @property bool $show_on_home_page
  * @property string $title
  * @property string $description
  * @property int|null $price
@@ -53,9 +54,22 @@ class Ad extends Model
 
     protected $guarded = [];
 
+    /**
+     * Only a live ad can be on the home page: any stop (pause, expiry, suspension, rejection) frees the place (D21).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Ad $ad): void {
+            if ($ad->show_on_home_page && $ad->status !== AdStatus::Live) {
+                $ad->show_on_home_page = false;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
+            'show_on_home_page' => 'boolean',
             'status' => AdStatus::class,
             'status_before_suspension' => AdStatus::class,
             'show_phone' => 'boolean',

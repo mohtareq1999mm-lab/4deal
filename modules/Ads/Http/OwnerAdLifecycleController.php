@@ -8,6 +8,7 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Ads\Http\Concerns\ResolvesSignedInActor;
+use Modules\Ads\Http\Requests\HomePageSwitchRequest;
 use Modules\Ads\Http\Resources\OwnerAdResource;
 use Modules\Ads\Services\AdLifecycleService;
 use Modules\Identity\Models\User;
@@ -60,6 +61,32 @@ class OwnerAdLifecycleController extends Controller
     public function resume(Request $request, int $ad): JsonResponse
     {
         return ApiResponse::success(new OwnerAdResource($this->lifecycle->resume($this->user($request), $ad)));
+    }
+
+    /**
+     * Show my ad on the home page
+     *
+     * The owner's switch on a paid ad (D21). `true` needs a live ad, a subscription that is running and a free place: the subscription gives `home_page_slots` places and the dashboard card shows `home_page_used` and `home_page_left`. `false` frees the place at once. An ad that stops (paused, expired, suspended, rejected) frees its place by itself and does not return when it is live again. Placement on the home page itself is Epic 7.
+     *
+     * **Permission:** signed-in user (user bearer token); no Admin permission.
+     *
+     * **Errors**
+     *
+     * - 409 `ads.invalid_state`: the ad is not live, or it is a free ad.
+     * - 409 `subscriptions.ended`: the subscription has ended.
+     * - 409 `subscriptions.not_started`: the subscription has not started.
+     * - 409 `subscriptions.no_home_page_left`: every place of the subscription is in use.
+     * - 404 `http.not_found`: no such ad, or it is not yours.
+     * - 422 `validation.failed`: `show_on_home_page` is missing or not a boolean.
+     *
+     * **Tests:** TC-E4-02-01, TC-E4-02-02, TC-E4-02-03.
+     *
+     * @errors validation.failed ads.invalid_state subscriptions.ended subscriptions.not_started subscriptions.no_home_page_left http.not_found
+     */
+    #[Response(200, 'The ad as its owner sees it, with `show_on_home_page` set.')]
+    public function homePage(HomePageSwitchRequest $request, int $ad): JsonResponse
+    {
+        return ApiResponse::success(new OwnerAdResource($this->lifecycle->setHomePage($this->user($request), $ad, $request->boolean('show_on_home_page'))));
     }
 
     /**
