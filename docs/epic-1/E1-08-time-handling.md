@@ -11,7 +11,8 @@ User story: As the team, we want one clear rule for time, so that expiry and rem
 3. Everyone sees times in Cairo time, and transaction times say so.
 4. A "day" is a calendar day in Cairo. Every expiry (ads, packages, coupons) ends at 23:59:59 Cairo time on the due day. Coupon start and end dates follow the same rule.
 5. Scheduled jobs run every minute on "what is due" and are safe to run twice. An expired item stops showing even if a job is late, because display checks the expiry time directly.
-6. Monthly cycles (for example free ads) are calendar months counted from activated_at. If the day does not exist in a month, the last day of that month is used.
+6. Monthly cycles ~~(for example free ads) are calendar months counted from activated_at~~. If the day does not exist in a month, the last day of that month is used.
+   - Changed 2026-12-14 (Epic 3 decision): a monthly cycle is a calendar month counted from a given date. For free ads that date is the ad's last publication (first approval or renewal), not `activated_at`. `BusinessTime::monthlyCycle()` is unchanged and is called with that date. See [Free allowance slots](../epic-3/PLAN.md#free-allowance-slots).
 7. The server keeps its time zone database up to date. One simple test covers a clock-change day.
 
 ## Interface

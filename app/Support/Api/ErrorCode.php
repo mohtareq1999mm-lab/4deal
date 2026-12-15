@@ -57,16 +57,27 @@ enum ErrorCode: string
     case CatalogFieldNotFilterable = 'catalog.field_not_filterable';
     case CatalogLabelTaken = 'catalog.label_taken';
     case CatalogSystemField = 'catalog.system_field';
+    case AdsInvalidState = 'ads.invalid_state';
+    case AdsNoFreeSlot = 'ads.no_free_slot';
+    case AdsContactRequired = 'ads.contact_required';
+    case AdsDeleteNotAllowed = 'ads.delete_not_allowed';
+    case AdsRenewalDisabled = 'ads.renewal_disabled';
+    case AdsRenewNotYet = 'ads.renew_not_yet';
+    case AdsRevisionPending = 'ads.revision_pending';
+    case AdsNeedsEdit = 'ads.needs_edit';
+    case MediaInvalidUpload = 'media.invalid_upload';
     case ServerError = 'server.error';
 
     public function status(): int
     {
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
-            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
+            self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::AdsContactRequired, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
-            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField => 409,
-            self::CannotEditOwnRoles, self::CannotGrantUnheldPermission, self::RoleLocked => 403,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot => 409,
+            self::AdsNeedsEdit => 422,
+            self::AdsDeleteNotAllowed, self::AdsRenewalDisabled, self::AdsRenewNotYet, self::AdsRevisionPending => 409,
+            self::CannotEditOwnRoles,self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,
             self::Forbidden => 403,

@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Support\Docs\DocsServiceProvider;
 use Modules\Admin\AdminServiceProvider;
+use Modules\Ads\AdsServiceProvider;
 use Modules\Audit\AuditServiceProvider;
 use Modules\Authorization\AuthorizationServiceProvider;
 use Modules\Catalog\CatalogServiceProvider;
@@ -22,4 +23,5 @@ return [
     NotificationServiceProvider::class,
     CatalogServiceProvider::class,
     LocationsServiceProvider::class,
+    AdsServiceProvider::class,
 ];

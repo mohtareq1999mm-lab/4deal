@@ -40,12 +40,20 @@ class ApiResponse
 
     public static function paginated(LengthAwarePaginator $paginator): JsonResponse
     {
-        return self::success($paginator->items(), [
+        return self::success($paginator->items(), self::pageMeta($paginator));
+    }
+
+    /**
+     * @return array{page: int, per_page: int, total: int, last_page: int}
+     */
+    public static function pageMeta(LengthAwarePaginator $paginator): array
+    {
+        return [
             'page' => $paginator->currentPage(),
             'per_page' => $paginator->perPage(),
             'total' => $paginator->total(),
             'last_page' => $paginator->lastPage(),
-        ]);
+        ];
     }
 
     public static function perPage(Request $request, int $default = 15): int

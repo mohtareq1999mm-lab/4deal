@@ -10,7 +10,7 @@ use Modules\Catalog\Models\CategoryField;
 use Modules\Settings\Settings;
 
 /**
- * Media limits and the Laravel rules Epic 3's upload code applies (E2-04, D23, D24). An empty `max_files` or
+ * Media limits and the Laravel rules Epic 3's upload code applies (E2-04, D23, D24, D37, D38). An empty `max_files` or
  * `max_size_mb` is resolved against the public settings at call time, so a settings change reaches every field with no
  * value of its own. Images are JPG, PNG or WebP by content; uploaded video is MP4; video links are YouTube only.
  */
@@ -106,7 +106,9 @@ class MediaRules
     }
 
     /**
-     * Rules for a list of files or links of the type, from the field's own settings.
+     * Rules for the list a client sends with an ad (D37, D38): upload ids (or ids of media kept from the live ad) and,
+     * for a video link or both mode, YouTube links. Links count in the same `max_files` list, so a limit of 0 blocks
+     * links too. Size and format are checked on the stored object, not here (see plannedFileRules).
      *
      * @param  array<string, mixed>  $settings
      * @return array<string, list<mixed>>
@@ -114,19 +116,71 @@ class MediaRules
     public function rules(string $typeKey, array $settings, string $attribute): array
     {
         $limits = $this->limits($typeKey, $settings);
-        $kilobytes = 'max:'.($limits['max_size_mb'] * 1024);
-        $upload = ['file', 'mimetypes:'.implode(',', $this->isVideo($typeKey) ? self::VIDEO_MIMES : self::IMAGE_MIMES), $kilobytes];
+        $id = ['integer', 'min:1'];
         $link = ['string', 'max:2048', 'regex:'.self::YOUTUBE_PATTERN];
         $item = match ($limits['mode'] ?? 'upload') {
             'link' => $link,
-            'both' => [Rule::anyOf([$upload, $link])],
-            default => $upload,
+            'both' => [Rule::anyOf([$id, $link])],
+            default => $id,
         };
 
         return [
             $attribute => ['array', 'max:'.$limits['max_files']],
             "$attribute.*" => $item,
         ];
+    }
+
+    /**
+     * Key-based check of the files a user plans to upload, as `{kind, size, mime}` items under `$attribute`: count,
+     * size and format against the limits, before any URL is issued. A video field in link mode takes no upload.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<string, list<mixed>>
+     */
+    public function plannedFileRules(string $typeKey, array $settings, string $attribute = 'files'): array
+    {
+        $limits = $this->limits($typeKey, $settings);
+        $maxFiles = ($limits['mode'] ?? 'upload') === 'link' ? 0 : $limits['max_files'];
+
+        return [
+            $attribute => ['required', 'array', 'min:1', 'max:'.$maxFiles],
+            "$attribute.*.kind" => ['required', Rule::in([$this->isVideo($typeKey) ? 'video' : 'image'])],
+            "$attribute.*.size" => ['required', 'integer', 'min:1', 'max:'.($limits['max_size_mb'] * 1024 * 1024)],
+            "$attribute.*.mime" => ['required', 'string', Rule::in($this->allowedMimes($typeKey))],
+        ];
+    }
+
+    /**
+     * Content types a stored object may have: images are JPG, PNG or WebP, uploaded video is MP4.
+     *
+     * @return list<string>
+     */
+    public function allowedMimes(string $typeKey): array
+    {
+        return $this->isVideo($typeKey) ? self::VIDEO_MIMES : self::IMAGE_MIMES;
+    }
+
+    /**
+     * The media field a planned upload targets, resolved against the category's merged form: the gallery when
+     * `$fieldId` is null, else a visible images or video field on the category or an ancestor. Null when there is none.
+     *
+     * @return array{type: string, settings: array<string, mixed>}|null
+     */
+    public function target(Category $category, ?int $fieldId): ?array
+    {
+        if ($fieldId === null) {
+            return ['type' => 'images', 'settings' => (array) ($this->galleryField($category)['settings'] ?? [])];
+        }
+
+        foreach ($this->tree->path($category->id) ?? [] as $level) {
+            foreach ($this->tree->ownFields()[$level['id']] ?? [] as $field) {
+                if ($field['id'] === $fieldId && ! $field['is_hidden'] && ! $field['is_system'] && in_array($field['field_type'], ['images', 'video'], true)) {
+                    return ['type' => $field['field_type'], 'settings' => (array) $field['settings']];
+                }
+            }
+        }
+
+        return null;
     }
 
     private function isVideo(string $typeKey): bool

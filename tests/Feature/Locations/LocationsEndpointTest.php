@@ -4,6 +4,8 @@ namespace Tests\Feature\Locations;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Models\Ad;
+use Modules\Ads\Support\AdLocationUsage;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\UserLocationUsage;
@@ -154,10 +156,23 @@ class LocationsEndpointTest extends TestCase
         $this->assertDatabaseHas('locations', ['id' => $area->id]);
     }
 
-    public function test_the_location_usage_binding_is_the_user_check(): void
+    public function test_location_usage_asks_the_user_adapter_and_the_ad_adapter(): void
     {
-        // Epic 3 must extend UserLocationUsage with the ad check, not rebind the contract.
-        $this->assertInstanceOf(UserLocationUsage::class, app(LocationUsage::class));
+        $adapters = array_map(fn (LocationUsage $adapter): string => $adapter::class, iterator_to_array(app()->tagged('location.usage'), false));
+        sort($adapters);
+
+        $this->assertSame([AdLocationUsage::class, UserLocationUsage::class], $adapters);
+
+        $usedByUser = $this->area($this->governorate());
+        $usedByAd = $this->area($this->governorate('الجيزة', 'Giza', 1), 'الدقي', 'Dokki');
+        $unused = $this->area($this->governorate('الأقصر', 'Luxor', 2), 'الكرنك', 'Karnak');
+        User::factory()->create(['area_id' => $usedByUser->id]);
+        Ad::factory()->live()->create(['area_id' => $usedByAd->id]);
+        $usage = app(LocationUsage::class);
+
+        $this->assertTrue($usage->isUsed($usedByUser), 'the user adapter is asked');
+        $this->assertTrue($usage->isUsed($usedByAd), 'the ad adapter is asked');
+        $this->assertFalse($usage->isUsed($unused));
     }
 
     public function test_t_c_e2_07_04_hidden_locations_leave_the_public_tree(): void

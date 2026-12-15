@@ -34,8 +34,8 @@ class MediaLimitsTest extends TestCase
         $media = app(MediaRules::class);
         $settings = app(Settings::class);
 
-        $this->assertSame(['max_files' => 10, 'max_size_mb' => 5, 'formats' => ['jpg', 'png', 'webp']], $media->limits('images', (array) $media->galleryField($sub)['settings']));
-        $this->assertSame(['mode' => 'upload', 'max_files' => 1, 'max_size_mb' => 20, 'formats' => ['mp4'], 'link_hosts' => ['youtube']], $media->limits('video', ['mode' => 'upload', 'max_size_mb' => 20]));
+        $this->assertSame(['max_files' => 4, 'max_size_mb' => 5, 'formats' => ['jpg', 'png', 'webp']], $media->limits('images', (array) $media->galleryField($sub)['settings']));
+        $this->assertSame(['mode' => 'upload', 'max_files' => 0, 'max_size_mb' => 20, 'formats' => ['mp4'], 'link_hosts' => ['youtube']], $media->limits('video', ['mode' => 'upload', 'max_size_mb' => 20]));
 
         $this->assertSame(['gallery', 'gallery.*'], array_keys($media->forGallery($sub)));
 
@@ -61,10 +61,10 @@ class MediaLimitsTest extends TestCase
     {
         $definition = SettingsRegistry::find('default_max_videos_per_ad');
 
-        $this->assertSame(['int', 1, 1, 10, true], [$definition->type, $definition->default, $definition->min, $definition->max, $definition->public]);
-        $this->assertSame(1, app(Settings::class)->get('default_max_videos_per_ad'));
+        $this->assertSame(['int', 0, 0, 10, true], [$definition->type, $definition->default, $definition->min, $definition->max, $definition->public]);
+        $this->assertSame(0, app(Settings::class)->get('default_max_videos_per_ad'));
 
-        $this->getJson('/api/v1/settings/public')->assertOk()->assertJsonPath('data.default_max_videos_per_ad', 1);
+        $this->getJson('/api/v1/settings/public')->assertOk()->assertJsonPath('data.default_max_videos_per_ad', 0);
     }
 
     public function test_gallery_field_command_creates_the_missing_field_once_and_clears_the_cache(): void

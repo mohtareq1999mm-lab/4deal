@@ -34,11 +34,6 @@ class AdminInvitationMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        $body = e(__('admin::mail.invitation.body', ['minutes' => config('identity.codes.ttl_minutes')], $this->locale));
-        $invitation = e(__('admin::mail.invitation.invitation', locale: $this->locale)).': '.e($this->invitation);
-        $code = e(__('admin::mail.invitation.code', locale: $this->locale)).': <strong>'.e($this->code).'</strong>';
-        $dir = $this->locale === 'ar' ? 'rtl' : 'ltr';
-
-        return new Content(htmlString: "<div dir=\"$dir\"><p>$body</p><p>$invitation</p><p>$code</p></div>");
+        return new Content(view: 'admin::invitation', with: ['locale' => $this->locale]);
     }
 }

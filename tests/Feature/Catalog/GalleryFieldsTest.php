@@ -91,7 +91,7 @@ class GalleryFieldsTest extends TestCase
         }
 
         $admin->patchJson($url($this->systemField($first)->id), ['settings' => ['max_files' => null]])->assertOk();
-        $this->assertSame(10, $this->gallery($first)['limits']['max_files'], 'empty again: the setting applies');
+        $this->assertSame(4, $this->gallery($first)['limits']['max_files'], 'empty again: the setting applies');
 
         $body = ['field_type' => 'video', 'label' => ['ar' => 'فيديو'], 'settings' => ['mode' => 'link', 'max_files' => 2, 'max_size_mb' => 100]];
         $videoId = $admin->postJson("/api/v1/admin/categories/$first/fields", $body)->assertCreated()->assertJsonPath('data.settings.mode', 'link')->json('data.id');

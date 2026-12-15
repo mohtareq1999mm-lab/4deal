@@ -5,7 +5,6 @@ namespace Modules\Catalog;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Catalog\Console\EnsureGalleryFieldsCommand;
-use Modules\Catalog\Contracts\CategoryUsage;
 use Modules\Catalog\FieldTypes\FieldTypeRegistry;
 use Modules\Catalog\Repositories\CategoryFieldRepository;
 use Modules\Catalog\Repositories\CategoryRepository;
@@ -13,7 +12,6 @@ use Modules\Catalog\Repositories\EloquentCategoryFieldRepository;
 use Modules\Catalog\Repositories\EloquentCategoryRepository;
 use Modules\Catalog\Repositories\EloquentFieldTypeRepository;
 use Modules\Catalog\Repositories\FieldTypeRepository;
-use Modules\Catalog\Support\NoCategoryUsage;
 
 class CatalogServiceProvider extends ServiceProvider
 {
@@ -25,7 +23,6 @@ class CatalogServiceProvider extends ServiceProvider
         $this->app->bind(FieldTypeRepository::class, EloquentFieldTypeRepository::class);
         $this->app->bind(CategoryRepository::class, EloquentCategoryRepository::class);
         $this->app->bind(CategoryFieldRepository::class, EloquentCategoryFieldRepository::class);
-        $this->app->bind(CategoryUsage::class, NoCategoryUsage::class);
     }
 
     public function boot(): void

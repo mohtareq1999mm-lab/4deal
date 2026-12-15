@@ -11,5 +11,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('queue:prune-failed --hours=720')->daily()->withoutOverlapping()->onOneServer();
+Schedule::command('ads:clean-media')->daily()->withoutOverlapping()->onOneServer();
+Schedule::command('ads:expire')->dailyAt('00:05')->timezone(config('app.business_timezone'))->withoutOverlapping()->onOneServer();
+Schedule::command('ads:purge')->daily()->withoutOverlapping()->onOneServer();
 Schedule::job(new PurgeExpiredPendingUsers)->hourly()->onOneServer();
 Schedule::command('model:prune', ['--model' => [OneTimePassword::class]])->daily()->onOneServer();

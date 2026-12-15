@@ -20,7 +20,7 @@ $r2Private = $r2 + ['bucket' => env('R2_PRIVATE_BUCKET'), 'visibility' => 'priva
 $localDisk = [
     'driver' => 'local',
     'root' => storage_path('app/private'),
-    'serve' => true,
+    'serve' => false,
     'throw' => false,
     'report' => false,
 ];
@@ -72,7 +72,8 @@ return [
 
         'r2_private' => $r2Private,
 
-        'media' => $mediaUseR2 ? $r2Public : $publicDisk,
+        // Served locally so temporaryUploadUrl() works on it (D37); the local disk is not served, as both would answer at /storage.
+        'media' => $mediaUseR2 ? $r2Public : array_merge($publicDisk, ['serve' => true]),
 
         'private' => $mediaUseR2 ? $r2Private : array_merge($localDisk, ['serve' => false]),
 

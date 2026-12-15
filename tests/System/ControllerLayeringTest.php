@@ -53,6 +53,23 @@ class ControllerLayeringTest extends TestCase
         $this->assertSame([], $violations, "Move these calls into a Repository:\n".implode("\n", $violations));
     }
 
+    public function test_no_command_or_job_queries_a_model_directly(): void
+    {
+        $violations = [];
+        $files = glob(base_path('modules/*/{Console,Jobs}/*.php'), GLOB_BRACE) ?: [];
+
+        foreach ($files as $file) {
+            $relative = str_replace('\\', '/', substr($file, strlen(base_path()) + 1));
+
+            foreach ($this->directModelCalls((string) file_get_contents($file), allowDb: true) as $call) {
+                $violations[] = "$relative: $call";
+            }
+        }
+
+        $this->assertNotEmpty($files, 'Expected at least one command to scan.');
+        $this->assertSame([], $violations, "Commands and jobs call a Service, not a Model:\n".implode("\n", $violations));
+    }
+
     public function test_scanner_finds_model_queries_and_the_db_facade(): void
     {
         $source = <<<'PHP'
