@@ -3,7 +3,9 @@
 namespace Modules\Payments\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Identity\Models\User;
 
 /**
  * The frozen copy of what an invoice shows, written once inside the approval transaction (D10, D11, D23). It is an
@@ -40,5 +42,13 @@ class Invoice extends Model
             'method_name' => 'array',
             'issued_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

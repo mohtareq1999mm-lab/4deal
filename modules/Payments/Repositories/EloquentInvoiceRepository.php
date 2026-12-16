@@ -2,6 +2,7 @@
 
 namespace Modules\Payments\Repositories;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Payments\Models\Invoice;
 use Modules\Payments\Models\InvoiceCounter;
 
@@ -21,5 +22,32 @@ class EloquentInvoiceRepository implements InvoiceRepository
     public function create(array $attributes): Invoice
     {
         return Invoice::create($attributes);
+    }
+
+    public function find(int $id): ?Invoice
+    {
+        return Invoice::query()->find($id);
+    }
+
+    public function findForUpdate(int $id): ?Invoice
+    {
+        return Invoice::query()->lockForUpdate()->find($id);
+    }
+
+    public function findOwned(int $userId, int $id): ?Invoice
+    {
+        return Invoice::query()->where('user_id', $userId)->find($id);
+    }
+
+    public function paginateForUser(int $userId, int $perPage): LengthAwarePaginator
+    {
+        return Invoice::query()->where('user_id', $userId)->orderByDesc('id')->paginate($perPage);
+    }
+
+    public function update(Invoice $invoice, array $attributes): Invoice
+    {
+        $invoice->update($attributes);
+
+        return $invoice;
     }
 }

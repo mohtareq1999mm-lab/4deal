@@ -20,6 +20,7 @@ return [
     'ad_move_summary' => ':count of your ads were moved to the category ":category".',
     'ad_expired' => 'Your ad ":title" expired.',
     'payment_rejected' => 'Your payment request for :package was rejected. Reason: :reason',
+    'payment_confirmed' => 'Your payment for :package was confirmed (:total EGP). Invoice :number.',
     'payment_request_submitted' => 'New payment request from :user for :package, :total EGP.',
     'subscription_gift_received' => 'Gift from 4Deal: :package. Starts :starts, ends :ends.',
     'subscription_started' => 'Your subscription to :package started. It ends :ends.',

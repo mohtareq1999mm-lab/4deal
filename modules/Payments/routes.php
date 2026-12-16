@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Payments\Http\AdminPaymentRequestController;
+use Modules\Payments\Http\InvoiceController;
 use Modules\Payments\Http\PaymentMethodController;
 use Modules\Payments\Http\PaymentRequestController;
 
@@ -22,5 +23,11 @@ Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
         Route::get('/', [PaymentRequestController::class, 'show']);
         Route::get('proof', [PaymentRequestController::class, 'proof']);
         Route::post('cancel', [PaymentRequestController::class, 'cancel']);
+    });
+
+    Route::get('me/invoices', [InvoiceController::class, 'index']);
+    Route::prefix('me/invoices/{invoice}')->whereNumber('invoice')->group(function (): void {
+        Route::get('/', [InvoiceController::class, 'show']);
+        Route::get('pdf', [InvoiceController::class, 'pdf']);
     });
 });

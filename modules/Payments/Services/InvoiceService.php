@@ -2,17 +2,22 @@
 
 namespace Modules\Payments\Services;
 
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use App\Support\Files\PrivateFileStore;
 use App\Support\Time\BusinessTime;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Identity\Models\User;
 use Modules\Payments\Models\Invoice;
 use Modules\Payments\Models\PaymentRequest;
 use Modules\Payments\Repositories\InvoiceRepository;
 use Modules\Settings\Settings;
 use Modules\Subscriptions\Models\Subscription;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Issues the invoice row: a frozen copy of what the PDF shows (D10, D11, D18, D23). No tax lines. Call it only inside
- * the approval transaction, so a failed approval uses no number.
+ * Issues the invoice row: a frozen copy of what the PDF shows (D10, D11, D18, D23). No tax lines. Call issue only inside
+ * the approval transaction, so a failed approval uses no number. The rest is what the owner reads (D24).
  */
 class InvoiceService
 {
@@ -20,6 +25,7 @@ class InvoiceService
         private InvoiceRepository $invoices,
         private BusinessTime $time,
         private Settings $settings,
+        private PrivateFileStore $files,
     ) {}
 
     public function issue(PaymentRequest $request, User $user, Subscription $subscription): Invoice
@@ -46,5 +52,33 @@ class InvoiceService
             'signature_path' => $this->settings->get('invoice_signature'),
             'issued_at' => $issuedAt->utc(),
         ]);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Invoice>
+     */
+    public function paginateMine(User $user, int $perPage): LengthAwarePaginator
+    {
+        return $this->invoices->paginateForUser($user->id, $perPage);
+    }
+
+    /**
+     * @throws ApiException 404 an unknown invoice or another user's
+     */
+    public function findMine(User $user, int $id): Invoice
+    {
+        return $this->invoices->findOwned($user->id, $id) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * Streams the stored PDF to its owner. There is no public or temporary link (D13).
+     *
+     * @throws ApiException 404, 409 `payments.invoice_not_ready` while the PDF is not made yet
+     */
+    public function pdfOf(User $user, int $id): Response
+    {
+        $invoice = $this->findMine($user, $id);
+
+        return $this->files->stream($invoice->pdf_path ?? throw new ApiException(ErrorCode::PaymentsInvoiceNotReady));
     }
 }

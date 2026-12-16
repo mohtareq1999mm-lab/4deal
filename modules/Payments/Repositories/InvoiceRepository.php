@@ -2,6 +2,7 @@
 
 namespace Modules\Payments\Repositories;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Payments\Models\Invoice;
 
 interface InvoiceRepository
@@ -16,4 +17,25 @@ interface InvoiceRepository
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Invoice;
+
+    public function find(int $id): ?Invoice;
+
+    /**
+     * Finds the invoice and locks its row until the transaction ends; call it inside a transaction.
+     */
+    public function findForUpdate(int $id): ?Invoice;
+
+    public function findOwned(int $userId, int $id): ?Invoice;
+
+    /**
+     * The user's invoices, newest first.
+     *
+     * @return LengthAwarePaginator<int, Invoice>
+     */
+    public function paginateForUser(int $userId, int $perPage): LengthAwarePaginator;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(Invoice $invoice, array $attributes): Invoice;
 }

@@ -13,6 +13,7 @@ Integration branch: `epic-5` (from `epic-4` at `1fa521e`). Spec #71.
 | #75 | Admin in-app notifications API (D19, D20). Admin is Notifiable. Four routes under `admin/notifications` (list, unread count, read all, read one), scoped to the signed-in Admin. The shared notification base moved from Ads to `modules/Notification` as `AccountNotification` and takes a User or an Admin. | `modules/Notification`, `modules/Admin`, Ads and Subscriptions notification classes (parent class only) | TC-E5-03-09, TC-E5-03-10 |
 | #76 | Admin review and rejection (D12 to D16, D19, D25). Permissions, Payments officer role grant (seeder, also on a re-seed), Admin list, detail, proof stream and reject routes, in-app notification to Admins with `payments.view`, rejection notification to the user. Approve is #77. | `modules/Payments`, `modules/Admin` (repository), `modules/Authorization` | TC-E5-03-01 to 08 (approve half of 07 moves to #77), TC-E5-05-01 to 04, TC-E5-05-09 reject side, TC-E5-02-13 |
 | #77 | Approval and the invoice row (D5, D7, D10 transaction part, D11, D16, D18, D23). `POST admin/payment-requests/{id}/approve` (`payments.approve`): one transaction locks the request, then the user, calls `grant` with the frozen snapshot, issues the invoice, marks the request approved with reviewer and time, writes audit `payment.approved`. Tables `invoices` (frozen copy, only `pdf_path` is filled later) and `invoice_counters` (one locked row per Cairo year, number `INV-{YYYY}-{000001}`, a rollback releases the number). No job and no notification yet. | `modules/Payments` (PaymentApprovalService, InvoiceService, InvoiceRepository, Invoice, InvoiceCounter) | TC-E5-03-07 (both halves), TC-E5-04-01 to 05, TC-E5-06-01 to 05. TC-E5-04-06 to 08 and TC-E5-06-06 to 10 move to #78. |
+| #78 | Invoice PDF, payment confirmed notification and invoice endpoints (D10, D13, D15, D18, D21, D23, D24). After the approval transaction commits, `PaymentApprovalService` dispatches `ProcessInvoiceDocument` (5 tries, backoff 1, 5, 15 and 60 minutes). `InvoiceDocumentService::deliver` locks the invoice row, renders the PDF with mPDF only when `pdf_path` is empty (`InvoicePdfRenderer`, view `payments::invoice-pdf`, texts in `lang/{ar,en}/invoice.php`, shows only the frozen invoice row and its stored signature path, mPDF temp dir `storage/framework/cache/mpdf`), stores it on the private disk through `PrivateFileStore::putContents`, then sends `PaymentConfirmedNotification` once with `ReminderService::sendOnce` (milestone `payment_confirmed`): in the app (text built at read time) and by email on `emails.layout` with the PDF attached, in the user's locale. A PDF failure never touches the approval. User routes `GET me/invoices`, `GET me/invoices/{id}`, `GET me/invoices/{id}/pdf` (streamed, never a URL; 409 `payments.invoice_not_ready` while `pdf_path` is empty; another user's invoice 404). | `modules/Payments` (Jobs, InvoiceDocumentService, InvoiceService, InvoicePdfRenderer, PaymentConfirmedNotification and Mail, InvoiceController and Resource), `app/Support/Files/PrivateFileStore` | TC-E5-04-06 to 08, TC-E5-06-06, TC-E5-06-08 to 10. TC-E5-06-07 is a manual check, open for the user. |
 
 Architecture fixes found before the build (review of the code Epic 5 touches):
 
@@ -28,9 +29,14 @@ Architecture fixes found before the build (review of the code Epic 5 touches):
 
 ## Still to build
 
-#74 payment requests with proof and owner cancel (also TC-E5-01-08, TC-E5-04-10, the shared private-disk file helper), #76 Admin review and rejection (also the Payments officer role on existing databases), #78 invoice PDF, payment confirmed notification and invoice endpoints, #79 epic close.
+#79 epic close. (#72 to #78 are built.)
+
+## Licence rule (D21, D26)
+
+mPDF (`mpdf/mpdf` 8.3.x, the one new dependency of Epic 5) is GPL-2.0-only. It is fine only while the backend runs on our own servers. If the source is ever handed to another party, the PDF library must be replaced (for example by `tecnickcom/tcpdf`, LGPL-3.0-or-later). It is used directly in `InvoicePdfRenderer`, which is the only place that names it.
 
 ## Open
 
 - The old `{name, details, enabled}` payment method data is not migrated (no real data yet). Check before deploy.
 - `SetLocale` does not default to Arabic when a request has no `Accept-Language`. Existing behaviour.
+- TC-E5-06-07 (manual): look at a real Arabic invoice PDF from the real template: shaping, right to left, signature bottom right (Arabic) and bottom left (English), the Amount heading aligned over the amounts, the plus sign at the start of the mobile number. Not checked by eye by the implementer (no PDF viewer in the build environment); two render samples are in the session scratchpad `invoice-out/new-ar.pdf` and `new-en.pdf`.

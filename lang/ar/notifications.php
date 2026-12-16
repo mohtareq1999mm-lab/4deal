@@ -20,6 +20,7 @@ return [
     'ad_move_summary' => 'تم نقل :count من إعلاناتك إلى القسم ":category".',
     'ad_expired' => 'انتهت مدة إعلانك ":title".',
     'payment_rejected' => 'تم رفض طلب دفعك للباقة :package. السبب: :reason',
+    'payment_confirmed' => 'تم تأكيد دفعك للباقة :package بمبلغ :total جنيه. الفاتورة :number.',
     'payment_request_submitted' => 'طلب دفع جديد من :user للباقة :package بمبلغ :total جنيه.',
     'subscription_gift_received' => 'هدية من 4Deal: :package. تبدأ :starts وتنتهي :ends.',
     'subscription_started' => 'بدأ اشتراكك في باقة :package وينتهي :ends.',

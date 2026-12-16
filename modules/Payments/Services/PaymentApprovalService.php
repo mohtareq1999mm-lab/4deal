@@ -10,6 +10,7 @@ use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Payments\Enums\PaymentRequestStatus;
+use Modules\Payments\Jobs\ProcessInvoiceDocument;
 use Modules\Payments\Models\PaymentRequest;
 use Modules\Payments\Repositories\PaymentRequestRepository;
 use Modules\Subscriptions\Enums\SubscriptionSource;
@@ -19,6 +20,7 @@ use Modules\Subscriptions\Services\SubscriptionService;
 /**
  * Approval (D5, D7, D10, D11, D16): one transaction that creates the subscription from the frozen terms, issues the
  * invoice and marks the request approved. Any failure rolls back all of it, and the invoice number with it.
+ * After the commit a queued job makes the PDF and tells the user (InvoiceDocumentService); its failure never undoes the approval.
  * Lock order: the request row, then the user row (the package row is not locked, the terms are frozen).
  */
 class PaymentApprovalService
@@ -58,6 +60,8 @@ class PaymentApprovalService
                 'invoice_number' => $invoice->number,
                 'subscription_id' => $subscription->id,
             ], actor: $admin);
+            // After commit: a rolled-back approval makes no PDF and tells nobody (D10).
+            ProcessInvoiceDocument::dispatch($invoice->id)->afterCommit();
 
             return $request;
         });
