@@ -274,3 +274,6 @@ All build tickets #61 to #69 closed. Two-axis review of `902ed14...ef77b0c`: no 
 
 ## 2026-12-16 - docs/clickup.md: ClickUp changes that wait
 The user asked for a file that holds ClickUp changes that could not be made (daily limit of 100 MCP calls reached). Added `docs/clickup.md` with the Epic 4 status updates and the closing of #70 and #60. Rule, also in `CLAUDE.md`, `AGENTS.md` and `IMPLEMENT_SPEC.md`: read it before ClickUp work, do its lines first, delete each line when it is done in ClickUp.
+
+## 2026-12-16 - Local databases dropped
+On the user's request (confirmed) dropped 36 local MySQL databases on 127.0.0.1:3284: `4deal`, `4deal_testing` and every `4deal_*` test or ticket database, plus `catch_verify`. MySQL system databases kept. To work locally again: create `4deal` and `4deal_testing`, then `php artisan migrate --seed`; every ticket database was throwaway.
