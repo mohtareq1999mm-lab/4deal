@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Modules\Admin\Database\Factories\AdminFactory;
 use Modules\Admin\Enums\AdminStatus;
@@ -25,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden(['password'])]
 class Admin extends Authenticatable implements JWTSubject, SessionAccount
 {
-    use HasFactory, HasOneTimePasswords, HasRoles;
+    use HasFactory, HasOneTimePasswords, HasRoles, Notifiable;
 
     protected function casts(): array
     {

@@ -4,10 +4,9 @@ namespace Modules\Settings\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Files\PrivateFileStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Authorization\Services\RoleService;
@@ -24,7 +23,7 @@ class SettingsService
 {
     public const MAX_SIGNATURE_KB = 2048;
 
-    public function __construct(private Settings $settings, private AdminRepository $admins) {}
+    public function __construct(private Settings $settings, private AdminRepository $admins, private PrivateFileStore $files) {}
 
     /**
      * Payment method details are shown only to an Admin who may change them (E1-06 criterion 3).
@@ -94,17 +93,9 @@ class SettingsService
      */
     public function uploadInvoiceSignature(Admin $actor, UploadedFile $file): string
     {
-        $extension = ['image/png' => 'png', 'image/jpeg' => 'jpg'][(string) $file->getMimeType()] ?? null;
-
-        if ($extension === null || $file->getSize() > self::MAX_SIGNATURE_KB * 1024) {
-            throw new ApiException(ErrorCode::SettingsInvalidImage);
-        }
-
-        $path = Storage::disk('private')->putFileAs('invoice-signatures', $file, Str::uuid().'.'.$extension);
-
-        if ($path === false) {
-            throw new ApiException(ErrorCode::ServerError);
-        }
+        $extension = $this->files->extensionOf($file, ['image/png' => 'png', 'image/jpeg' => 'jpg'], self::MAX_SIGNATURE_KB)
+            ?? throw new ApiException(ErrorCode::SettingsInvalidImage);
+        $path = $this->files->put($file, 'invoice-signatures', $extension);
 
         $this->update($actor, 'invoice_signature', $path);
 

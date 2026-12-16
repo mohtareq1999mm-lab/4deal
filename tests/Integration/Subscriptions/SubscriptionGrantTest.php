@@ -4,12 +4,15 @@ namespace Tests\Integration\Subscriptions;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
 use Modules\Subscriptions\Models\Package;
+use Modules\Subscriptions\Models\Subscription;
 use Modules\Subscriptions\Services\SubscriptionService;
 use Tests\TestCase;
 
@@ -64,6 +67,42 @@ class SubscriptionGrantTest extends TestCase
         $this->assertSame(SubscriptionStatus::Approved, $future->status);
         $this->assertSame(SubscriptionStatus::Active, $started->status);
         $this->assertInstanceOf(Carbon::class, $future->starts_at);
+    }
+
+    public function test_t_c_e4_04_grant_uses_given_terms(): void
+    {
+        $package = $this->package();
+        $terms = array_combine(Subscription::COPIED_FIELDS, array_map(fn (string $field): mixed => $field === 'name' ? $package->getTranslations('name') : $package->{$field}, Subscription::COPIED_FIELDS));
+        $package->update(['price' => 999, 'ads_count' => 1, 'name' => ['ar' => 'جديد', 'en' => 'New']]);
+
+        $subscription = app(SubscriptionService::class)->grant(User::factory()->create(), $package, SubscriptionSource::Purchase, terms: $terms);
+
+        $this->assertSame([500, 20], [$subscription->price, $subscription->ads_count]);
+        $this->assertNotSame(['ar' => 'جديد', 'en' => 'New'], $subscription->name);
+        $this->assertSame($terms['name'], $subscription->name);
+        $this->assertSame($package->id, $subscription->package_id);
+    }
+
+    public function test_grant_with_terms_does_not_read_the_package_row(): void
+    {
+        $package = $this->package();
+        $terms = array_combine(Subscription::COPIED_FIELDS, array_map(fn (string $field): mixed => $field === 'name' ? $package->getTranslations('name') : $package->{$field}, Subscription::COPIED_FIELDS));
+        $user = User::factory()->create();
+
+        DB::enableQueryLog();
+        app(SubscriptionService::class)->grant($user, $package, SubscriptionSource::Purchase, terms: $terms);
+        $packageReads = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from `packages`'));
+
+        $this->assertCount(0, $packageReads);
+    }
+
+    public function test_copied_fields_are_the_subscription_term_columns(): void
+    {
+        $columns = array_values(array_diff(Schema::getColumnListing('subscriptions'), [
+            'id', 'user_id', 'package_id', 'source', 'status', 'starts_at', 'ends_at', 'choice_ends_at', 'created_at', 'updated_at',
+        ]));
+
+        $this->assertEqualsCanonicalizing($columns, Subscription::COPIED_FIELDS);
     }
 
     public function test_a_gift_without_both_dates_is_refused(): void

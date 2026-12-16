@@ -42,14 +42,19 @@ class SubscriptionService
     /**
      * Creates a subscription from a copy of the package. A purchase is `approved` with no dates (the first ad or day 8
      * starts it, #66). A gift needs both dates: `approved` before its start, `active` from it. Call inside a transaction.
+     * `$terms` (the copied fields of a subscription) are frozen terms from a payment request (D30): they replace the
+     * package's current values, and the package is not reloaded.
+     *
+     * @param  array<string, mixed>|null  $terms
      */
-    public function grant(User $user, Package $package, SubscriptionSource $source, ?CarbonInterface $startsAt = null, ?CarbonInterface $endsAt = null): Subscription
+    public function grant(User $user, Package $package, SubscriptionSource $source, ?CarbonInterface $startsAt = null, ?CarbonInterface $endsAt = null, ?array $terms = null): Subscription
     {
         if ($source === SubscriptionSource::AdminGift && ($startsAt === null || $endsAt === null)) {
             throw new InvalidArgumentException('A gift needs a start and an end.');
         }
 
-        $package = $this->packages->findForUpdate($package->id) ?? $package;
+        $terms = $this->subscriptions->copiedTerms($terms ?? $this->packages->findForUpdate($package->id) ?? $package);
+
         $isRunning = $source === SubscriptionSource::AdminGift && $startsAt <= now();
 
         $subscription = $this->subscriptions->create([
@@ -59,8 +64,7 @@ class SubscriptionService
             'status' => $isRunning ? SubscriptionStatus::Active : SubscriptionStatus::Approved,
             'starts_at' => $startsAt?->utc(),
             'ends_at' => $endsAt?->utc(),
-            'name' => $package->getTranslations('name'),
-        ] + $package->only(['price', 'ads_count', 'period_days', 'home_page_slots', 'top_of_category', 'related_ads', 'unlocked_category_ids', 'max_images_per_ad', 'max_videos_per_ad', 'ad_limits']));
+        ] + $terms);
         SubscriptionGranted::dispatch($subscription);
 
         return $subscription;

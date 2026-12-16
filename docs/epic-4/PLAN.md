@@ -72,3 +72,7 @@ Not in this epic: payments, invoices and the `purchase` source in use (Epic 5); 
 ## Effort
 
 About 3 to 4 backend days more than the ClickUp stories (E4-09, media limits, the choice window). Epic 4 starts after Epic 11 (about one week later).
+
+## Changed by Epic 5
+
+Epic 5 PLAN D30 (approved 2026-12-15, GitHub #72, after #63): `grant` gets an optional last parameter `?array $terms = null` and copies ` ?? the package's current values`; the copied fields move into `Subscription::COPIED_FIELDS`. A payment request freezes the package terms and approval passes them, so the buyer gets what they paid for. The gift is unchanged. Any other Epic 4 change from Epic 5 needs the user's approval first (Epic 5 D28).

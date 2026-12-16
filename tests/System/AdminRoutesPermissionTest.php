@@ -8,13 +8,17 @@ use Tests\TestCase;
 
 class AdminRoutesPermissionTest extends TestCase
 {
-    /** Sign-in steps and the signed-in Admin's own permission list. */
+    /** Sign-in steps the signed-in Admin's own permission list and own notifications. */
     private const ALLOW_LIST = [
         'POST api/v1/admin/auth/login',
         'POST api/v1/admin/auth/verify',
         'POST api/v1/admin/auth/refresh',
         'POST api/v1/admin/auth/logout',
         'GET api/v1/admin/me/permissions',
+        'GET api/v1/admin/notifications',
+        'GET api/v1/admin/notifications/unread-count',
+        'POST api/v1/admin/notifications/read-all',
+        'POST api/v1/admin/notifications/{notification}/read',
         'POST api/v1/admin/auth/change-password',
         'POST api/v1/admin/auth/backup-codes/regenerate',
         'POST api/v1/admin/invitations/code',

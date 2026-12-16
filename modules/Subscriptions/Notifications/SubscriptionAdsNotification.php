@@ -3,7 +3,7 @@
 namespace Modules\Subscriptions\Notifications;
 
 use Illuminate\Mail\Mailable;
-use Modules\Ads\Notifications\AdOwnerNotification;
+use Modules\Notification\Notifications\AccountNotification;
 use Modules\Subscriptions\Mail\SubscriptionAdsMail;
 
 /**
@@ -11,7 +11,7 @@ use Modules\Subscriptions\Mail\SubscriptionAdsMail;
  * `ads_deleted_after_grace`, `ads_returned`, `ads_choice_open`, `ads_choice_24h`, `ads_choice_6h` and
  * `ads_choice_applied`. The params are raw counts, dates and the package name by locale.
  */
-class SubscriptionAdsNotification extends AdOwnerNotification
+class SubscriptionAdsNotification extends AccountNotification
 {
     /**
      * @param  array<string, mixed>  $params

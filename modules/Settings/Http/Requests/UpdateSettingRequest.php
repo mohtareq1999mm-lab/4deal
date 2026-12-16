@@ -5,6 +5,8 @@ namespace Modules\Settings\Http\Requests;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Modules\Payments\Support\PaymentMethod;
 use Modules\Settings\SettingDefinition;
 use Modules\Settings\SettingsRegistry;
 
@@ -35,8 +37,15 @@ class UpdateSettingRequest extends FormRequest
             'string' => ['value' => ['nullable', 'string', 'max:'.$definition->max, ...$this->stringFormat($definition->key)]],
             'array' => [
                 'value' => ['present', 'array'],
-                'value.*.name' => ['required', 'string', 'max:100'],
-                'value.*.details' => ['required', 'string', 'max:255'],
+                'value.*.id' => ['nullable', 'uuid', 'distinct'],
+                'value.*.type' => ['required', Rule::in([PaymentMethod::TYPE_MANUAL])],
+                'value.*.name' => ['required', 'array'],
+                'value.*.name.ar' => ['required', 'string', 'max:100'],
+                'value.*.name.en' => ['nullable', 'string', 'max:100'],
+                'value.*.instructions' => ['required', 'array'],
+                'value.*.instructions.ar' => ['required', 'string', 'max:1000'],
+                'value.*.instructions.en' => ['nullable', 'string', 'max:1000'],
+                'value.*.account_number' => ['required', 'string', 'max:255'],
                 'value.*.enabled' => ['required', 'boolean'],
             ],
             default => ['value' => ['prohibited']],
@@ -50,7 +59,7 @@ class UpdateSettingRequest extends FormRequest
         return match ($this->definition()->type) {
             'int' => (int) $value,
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
-            'array' => array_map(fn (array $item) => ['name' => $item['name'], 'details' => $item['details'], 'enabled' => (bool) $item['enabled']], $value),
+            'array' => array_map(fn (array $item) => PaymentMethod::fromArray($item)->toArray(), $value),
             default => $value,
         };
     }

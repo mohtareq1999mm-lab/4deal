@@ -8,6 +8,7 @@ use Modules\Audit\Enums\ActorType;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Audit\Repositories\AuditEntryRepository;
 use Modules\Audit\Support\AuditMasker;
+use Modules\Identity\Models\User;
 
 /**
  * Writes one audit entry. Call it inside the same DB::transaction as the
@@ -32,7 +33,7 @@ class AuditLogger
         $entry = new AuditEntry;
         $entry->description = $action;
         $entry->event = $action;
-        $entry->actor_type = ($actor ? ActorType::Admin : ActorType::System)->value;
+        $entry->actor_type = ($actor instanceof User ? ActorType::User : ($actor ? ActorType::Admin : ActorType::System))->value;
         $entry->actor_id = $actor?->getAuthIdentifier();
         $entry->actor_name = $actor?->getAttribute('name');
         $entry->actor_email = $actor?->getAttribute('email');

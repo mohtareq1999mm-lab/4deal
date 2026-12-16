@@ -24,7 +24,7 @@ Spec #54. Tickets: #55 store and API (N1), #56 email layout (N3), #57 notificati
 - Laravel database notifications (built into the framework): no new dependency.
 - Every notified action goes through its domain event, after commit, to one notification class that sends in-app and email. The direct `Mail::to` calls in Ads move to this path.
 - Account and security mails stay email only and are not in-app: one-time codes, password changed, email changed, mobile number released, Admin invitation, payment methods changed (to Super Admins).
-- Payment notifications from E10-04 (payment confirmed with the invoice, payment rejected) ship with Epic 5 on this foundation.
+- Payment notifications from E10-04 (payment confirmed with the invoice, payment rejected) ship with Epic 5 on this foundation (`docs/epic-5`, tickets #76 and #78). Epic 5 also adds Admin in-app notifications on this store (#75).
 
 ## Effort
 

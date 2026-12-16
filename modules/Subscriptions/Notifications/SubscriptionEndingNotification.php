@@ -3,13 +3,13 @@
 namespace Modules\Subscriptions\Notifications;
 
 use Illuminate\Mail\Mailable;
-use Modules\Ads\Notifications\AdOwnerNotification;
+use Modules\Notification\Notifications\AccountNotification;
 use Modules\Subscriptions\Mail\SubscriptionEndingMail;
 
 /**
  * A running subscription ends in 7 days or in 1 day. The tick sends each once through `ReminderService`.
  */
-class SubscriptionEndingNotification extends AdOwnerNotification
+class SubscriptionEndingNotification extends AccountNotification
 {
     /**
      * @param  array<string, string>  $packageName  Package name by locale.
