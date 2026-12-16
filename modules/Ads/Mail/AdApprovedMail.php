@@ -2,30 +2,18 @@
 
 namespace Modules\Ads\Mail;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /**
- * Tells the owner the ad is live. Queued after the approval commits.
+ * Tells the owner the ad is live.
  */
-class AdApprovedMail extends Mailable implements ShouldQueue
+class AdApprovedMail extends Mailable
 {
-    use Queueable, SerializesModels;
-
-    public int $tries = 3;
-
-    /** @var list<int> */
-    public array $backoff = [30, 120];
-
     public function __construct(public string $adTitle, string $locale = 'ar')
     {
         $this->locale($locale);
-        $this->onQueue('default');
-        $this->afterCommit();
     }
 
     public function envelope(): Envelope

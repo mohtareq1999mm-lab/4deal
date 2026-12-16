@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>4DEAL</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937;">
+<body data-layout="4deal" style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f4f6f9; padding: 32px 16px;">
         <tr>
             <td align="center">
@@ -23,6 +23,15 @@
                     <tr>
                         <td dir="{{ $dir }}" style="padding: 32px; text-align: {{ $align }}; font-size: 15px; line-height: 1.8; color: #1f2937;">
                             @yield('content')
+                            @isset($actionUrl)
+                                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 28px auto 0 auto;">
+                                    <tr>
+                                        <td align="center" bgcolor="#ff8a27" style="background-color: #ff8a27; border-radius: 8px;">
+                                            <a href="{{ $actionUrl }}" style="display: inline-block; padding: 12px 32px; font-size: 15px; font-weight: 700; color: #ffffff; text-decoration: none;">{{ $actionLabel ?? $actionUrl }}</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            @endisset
                         </td>
                     </tr>
                     <tr>

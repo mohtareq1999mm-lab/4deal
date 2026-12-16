@@ -21,6 +21,6 @@ class FailedJobAlertMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(htmlString: e("Failed jobs since the last alert: {$this->failureCount}. Latest: {$this->jobName}: {$this->errorMessage}"));
+        return new Content(view: 'emails.failed-job-alert');
     }
 }

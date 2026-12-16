@@ -15,6 +15,7 @@ use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Catalog\Services\CategoryTree;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Models\User;
+use Modules\Subscriptions\Models\Subscription;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\TestCase;
 
@@ -94,6 +95,18 @@ class PresignedUploadsTest extends TestCase
         }
 
         $this->assertSame(['png', 'jpg'], $uploads->map(fn (MediaUpload $upload) => pathinfo($upload->path, PATHINFO_EXTENSION))->all());
+    }
+
+    public function test_upload_plan_for_a_paid_ad_uses_the_subscription_image_limit_of_the_next_place(): void
+    {
+        $user = $this->signIn();
+        $subscription = Subscription::factory()->active()->create(['user_id' => $user->id, 'ads_count' => 2, 'max_images_per_ad' => 1]);
+        $image = ['kind' => 'image', 'size' => 1000, 'mime' => 'image/png'];
+
+        $this->request([$image, $image])->assertOk();
+        $this->request([$image, $image], ['subscription_id' => $subscription->id])->assertStatus(422)->assertJsonStructure(['errors' => ['files']]);
+        $this->request([$image], ['subscription_id' => $subscription->id])->assertOk();
+        $this->request([$image], ['subscription_id' => Subscription::factory()->active()->create()->id])->assertNotFound();
     }
 
     public function test_t_c_e3_01_09_upload_request_over_count_size_or_format_is_refused(): void

@@ -44,6 +44,10 @@ On every deploy, after `php artisan migrate --force`, run `php artisan permissio
 
 Plugin commands (`/caveman`, `/ponytail`, Matt skills) exist only in agents that load those plugins. If a command is missing, follow the written rule instead of the command. Do not assume other agents share Claude Code's syntax.
 
+## Implementing a spec
+
+When running the `implement-spec` skill, follow `docs/agent/IMPLEMENT_SPEC.md` as well as the skill. Where they differ, that file wins.
+
 ## Project log
 
 Read docs/agent/PROJECT_LOG.md first in every session. Append one entry after every action that changes the project. This is part of the definition of done.

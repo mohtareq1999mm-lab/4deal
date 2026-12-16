@@ -3,13 +3,13 @@
 namespace Tests\Integration\Ads;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Jobs\MoveAdBatch;
-use Modules\Ads\Mail\AdMovedMail;
-use Modules\Ads\Mail\AdMoveSummaryMail;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMoveBatch;
+use Modules\Ads\Notifications\AdMovedNotification;
+use Modules\Ads\Notifications\AdMoveSummaryNotification;
 use Modules\Ads\Services\AdMoveService;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
@@ -51,7 +51,7 @@ class MoveAdBatchTest extends TestCase
 
     public function test_t_c_e3_07_10_batch_move_of_a_category_resolves_ads_at_run_time(): void
     {
-        Mail::fake();
+        Notification::fake();
         $source = $this->leaf();
         $target = $this->leaf();
         $batch = $this->batch(['target_category_id' => $target->id, 'source_category_id' => $source->id]);
@@ -79,7 +79,7 @@ class MoveAdBatchTest extends TestCase
 
     public function test_t_c_e3_07_11_batch_sends_one_summary_email_per_owner_and_audits_each_ad(): void
     {
-        Mail::fake();
+        Notification::fake();
         $source = $this->leaf();
         $target = $this->leaf();
         [$first, $second] = [User::factory()->create(), User::factory()->create()];
@@ -93,15 +93,15 @@ class MoveAdBatchTest extends TestCase
         $this->runJob($batch);
 
         $this->assertSame(3, AuditEntry::query()->where('event', 'ad.moved')->count());
-        Mail::assertQueuedCount(2);
-        Mail::assertQueued(AdMoveSummaryMail::class, fn (AdMoveSummaryMail $mail): bool => $mail->hasTo($first->email) && $mail->count === 2);
-        Mail::assertQueued(AdMoveSummaryMail::class, fn (AdMoveSummaryMail $mail): bool => $mail->hasTo($second->email) && $mail->count === 1);
-        Mail::assertNotQueued(AdMovedMail::class);
+        Notification::assertCount(2);
+        Notification::assertSentTo($first, AdMoveSummaryNotification::class, fn (AdMoveSummaryNotification $notification): bool => $notification->count === 2);
+        Notification::assertSentTo($second, AdMoveSummaryNotification::class, fn (AdMoveSummaryNotification $notification): bool => $notification->count === 1);
+        Notification::assertNotSentTo($first, AdMovedNotification::class);
     }
 
     public function test_batch_checks_the_target_again_for_each_ad_and_lists_failures(): void
     {
-        Mail::fake();
+        Notification::fake();
         $target = $this->leaf();
         $ad = Ad::factory()->live()->create(['category_id' => $this->leaf()->id]);
         $batch = $this->batch(['target_category_id' => $target->id, 'ad_ids' => [$ad->id]]);
@@ -113,6 +113,6 @@ class MoveAdBatchTest extends TestCase
         $this->assertSame('done', $batch->status);
         $this->assertSame(0, $batch->moved);
         $this->assertEquals([['ad_id' => $ad->id, 'code' => 'catalog.category_not_postable']], $batch->failures);
-        Mail::assertNothingQueued();
+        Notification::assertNothingSent();
     }
 }

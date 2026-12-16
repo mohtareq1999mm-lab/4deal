@@ -2,16 +2,18 @@
 
 namespace Modules\Ads\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdRevision;
+use Modules\Subscriptions\Enums\SubscriptionStatus;
 
 class EloquentAdRepository implements AdRepository
 {
-    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision', 'latestRevision'];
+    private const OWNER_VIEW = ['category', 'fieldValues', 'media', 'openRevision', 'latestRevision', 'subscription'];
 
     private const ADMIN_VIEW = [...self::OWNER_VIEW, 'user'];
 
@@ -51,6 +53,7 @@ class EloquentAdRepository implements AdRepository
     {
         return Ad::query()
             ->where('user_id', $userId)
+            ->where('source', 'free')
             ->where('status', '!=', AdStatus::Rejected->value)
             ->get(['id', 'user_id', 'status', 'suspension_mode', 'published_at']);
     }
@@ -81,6 +84,7 @@ class EloquentAdRepository implements AdRepository
 
         return Ad::query()
             ->with(['category', 'user', 'openRevision', 'fieldValues', 'media'])
+            ->whereDoesntHave('subscription', fn (Builder $subscription) => $subscription->where('status', SubscriptionStatus::Ended->value)->orWhere('ends_at', '<=', now()))
             ->where(fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->orWhereHas('openRevision'))
             ->when($type === 'new', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNull('rejection_reason'))
             ->when($type === 'resubmit', fn (Builder $query) => $query->where('status', AdStatus::Pending->value)->whereNotNull('rejection_reason'))
@@ -161,6 +165,27 @@ class EloquentAdRepository implements AdRepository
 
     public function delete(Ad $ad): void
     {
+        $ad->update(['subscription_position' => null]);
         $ad->delete();
+    }
+
+    public function publishedInSubscriptionForUpdate(int $subscriptionId): Collection
+    {
+        return Ad::query()->where('subscription_id', $subscriptionId)->whereIn('status', [AdStatus::Live->value, AdStatus::Paused->value])->lockForUpdate()->get();
+    }
+
+    public function pendingInSubscriptionForUpdate(int $subscriptionId): Collection
+    {
+        return Ad::query()->where('subscription_id', $subscriptionId)->where('status', AdStatus::Pending->value)->lockForUpdate()->get();
+    }
+
+    public function stoppedOfUserForUpdate(int $userId): Collection
+    {
+        return Ad::query()->where('user_id', $userId)->whereNotNull('stopped_at')->orderByRaw('COALESCE(published_at, submitted_at)')->orderBy('id')->lockForUpdate()->get();
+    }
+
+    public function stoppedSinceForUpdate(CarbonInterface $at): Collection
+    {
+        return Ad::query()->where('stopped_at', '<=', $at)->orderBy('id')->lockForUpdate()->get();
     }
 }

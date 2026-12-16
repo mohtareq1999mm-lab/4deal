@@ -17,6 +17,9 @@ interface AdLifecycleRepository
      */
     public function findOwnedForUpdate(int $userId, int $adId): ?Ad;
 
+    /**
+     * Soft deletes an ad that was never approved and frees its place in a subscription.
+     */
     public function softDelete(Ad $ad): void;
 
     /**

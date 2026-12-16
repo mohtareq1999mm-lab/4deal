@@ -5,21 +5,24 @@ namespace Modules\Ads\Services;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use App\Support\Time\BusinessTime;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdApproved;
 use Modules\Ads\Events\AdRejected;
-use Modules\Ads\Mail\AdApprovedMail;
-use Modules\Ads\Mail\AdRejectedMail;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Notifications\AdApprovedNotification;
+use Modules\Ads\Notifications\AdRejectedNotification;
+use Modules\Ads\Notifications\AdRevisionApprovedNotification;
+use Modules\Ads\Notifications\AdRevisionRejectedNotification;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Catalog\Repositories\CategoryRepository;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Settings\Settings;
+use Modules\Subscriptions\Services\SubscriptionService;
 
 /**
  * What the Admin does in the review queue (E3-02): read the queue, approve and reject. Approving and rejecting act on
@@ -39,6 +42,7 @@ class AdReviewService
         private BusinessTime $time,
         private AdRevisionService $revisions,
         private MediaCleanupService $cleanup,
+        private SubscriptionService $subscriptions,
     ) {}
 
     /**
@@ -77,10 +81,10 @@ class AdReviewService
     }
 
     /**
-     * Publishes a pending ad, or applies its open revision (see AdRevisionService). A pending ad: `published_at` is now, `expires_at` the end of the Cairo day that many days later (D10).
+     * Publishes a pending ad, or applies its open revision (see AdRevisionService). A pending ad: `published_at` is now, `expires_at` the end of the Cairo day the free duration later (D10), or for a paid ad the end of its subscription.
      * A pending ad in a category hidden after it was submitted is approved normally (D25).
      *
-     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending
+     * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when the ad is not pending; 409 `subscriptions.ended` when its subscription ended (D15)
      */
     public function approve(Admin $actor, int $adId): Ad
     {
@@ -94,16 +98,15 @@ class AdReviewService
             $ad->status->assertCanMoveTo(AdStatus::Live);
             $this->posting->assertCanKeepAd($ad->category_id);
 
-            $days = (int) $this->settings->get('free_ad_duration_days');
             $this->ads->update($ad, [
                 'status' => AdStatus::Live,
                 'published_at' => now(),
-                'expires_at' => $this->time->endOfDay($this->time->now()->addDays($days))->utc(),
+                'expires_at' => $this->expiryOf($ad),
                 'rejection_reason' => null,
             ]);
             $this->audit->log('ad.approved', $ad, ['status' => AdStatus::Pending->value], ['status' => AdStatus::Live->value], actor: $actor);
 
-            Mail::to($ad->user->email)->send(new AdApprovedMail($ad->title, $ad->user->locale));
+            $ad->user->notify(new AdApprovedNotification($ad->id, $ad->title));
             AdApproved::dispatch($ad->id, $ad->user_id);
 
             return ['ad' => $ad, 'dropped' => []];
@@ -111,6 +114,21 @@ class AdReviewService
         $this->cleanup->deleteIfUnreferenced($outcome['dropped']);
 
         return $this->show($outcome['ad']->id);
+    }
+
+    /**
+     * A free ad lasts the free duration (D10). A paid ad has no duration of its own: it ends with its subscription, and
+     * its first publication starts an `approved` purchase (Epic 4 D4, D6).
+     */
+    private function expiryOf(Ad $ad): CarbonInterface
+    {
+        if ($ad->subscription_id === null) {
+            return $this->time->endOfDay($this->time->now()->addDays((int) $this->settings->get('free_ad_duration_days')))->utc();
+        }
+
+        $subscription = $this->subscriptions->startOnFirstPublication($this->subscriptions->lockForApproval($ad->subscription_id));
+
+        return $subscription->ends_at;
     }
 
     /**
@@ -130,14 +148,14 @@ class AdReviewService
 
         $this->audit->log('ad.approved', $current, new: ['type' => $reviewed], actor: $actor);
 
-        Mail::to($ad->user->email)->send(new AdApprovedMail($current->title, $ad->user->locale));
+        $ad->user->notify(new AdRevisionApprovedNotification($current->id, $current->title, $reviewed));
         AdApproved::dispatch($current->id, $current->user_id);
 
         return $outcome;
     }
 
     /**
-     * Rejects a pending ad (it stops holding its slot) or, when the ad is not pending, its open revision (the ad keeps
+     * Rejects a pending ad (it stops holding its slot, or its place in the subscription) or, when the ad is not pending, its open revision (the ad keeps
      * its slot and its live version).
      *
      * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` when nothing is pending for the ad
@@ -147,22 +165,23 @@ class AdReviewService
         DB::transaction(function () use ($actor, $adId, $reason): void {
             $ad = $this->lock($adId);
             $revision = null;
+            $final = false;
 
             if ($ad->status === AdStatus::Pending) {
                 $ad->status->assertCanMoveTo(AdStatus::Rejected);
-                $this->ads->update($ad, ['status' => AdStatus::Rejected, 'rejection_reason' => $reason]);
+                $this->ads->update($ad, ['status' => AdStatus::Rejected, 'rejection_reason' => $reason, 'subscription_position' => null]);
             } else {
                 $revision = $this->ads->openRevisionForUpdate($ad) ?? throw new ApiException(ErrorCode::AdsInvalidState);
                 $this->ads->updateRevision($revision, ['status' => 'rejected', 'reason' => $reason, 'decided_at' => now(), 'decided_by_admin_id' => $actor->id]);
 
                 if ($revision->type === 'correction') {
-                    $this->countRejectedCorrection($ad);
+                    $final = $this->recordRejectedCorrectionIsFinal($ad);
                 }
             }
 
             $this->audit->log('ad.rejected', $ad, new: ['status' => $revision === null ? AdStatus::Rejected->value : $ad->status->value], reason: $reason, actor: $actor);
 
-            Mail::to($ad->user->email)->send(new AdRejectedMail($ad->title, $reason, $ad->user->locale));
+            $ad->user->notify($revision === null ? $this->rejectedNotification($ad, $reason) : new AdRevisionRejectedNotification($ad->id, $ad->title, $reason, $revision->type, $final));
             AdRejected::dispatch($ad->id, $ad->user_id, $reason, $revision?->id);
         });
 
@@ -170,12 +189,28 @@ class AdReviewService
     }
 
     /**
-     * The third rejected correction makes the suspension final (D26).
+     * A rejected paid ad says where its place went and how many are left (D29); call after the place was cleared.
      */
-    private function countRejectedCorrection(Ad $ad): void
+    private function rejectedNotification(Ad $ad, string $reason): AdRejectedNotification
+    {
+        if ($ad->subscription_id === null) {
+            return new AdRejectedNotification($ad->id, $ad->title, $reason);
+        }
+
+        $subscription = $ad->subscription;
+
+        return new AdRejectedNotification($ad->id, $ad->title, $reason, $subscription->name, $this->subscriptions->placesLeft($subscription));
+    }
+
+    /**
+     * Counts one more rejected correction and returns whether it was the third, which makes the suspension final (D26).
+     */
+    private function recordRejectedCorrectionIsFinal(Ad $ad): bool
     {
         $count = $ad->correction_count + 1;
         $this->ads->update($ad, ['correction_count' => $count] + ($count >= self::MAX_CORRECTIONS ? ['suspension_mode' => 'final'] : []));
+
+        return $count >= self::MAX_CORRECTIONS;
     }
 
     /**

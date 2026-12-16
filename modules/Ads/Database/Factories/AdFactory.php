@@ -8,6 +8,7 @@ use Modules\Ads\Models\Ad;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Locations\Models\Location;
+use Modules\Subscriptions\Models\Subscription;
 
 /**
  * One state per status. The default is a new ad waiting for review.
@@ -37,6 +38,14 @@ class AdFactory extends Factory
             'show_whatsapp' => false,
             'submitted_at' => now(),
         ];
+    }
+
+    /**
+     * A paid ad holding a place in the subscription.
+     */
+    public function inSubscription(Subscription $subscription, int $position): static
+    {
+        return $this->state(['user_id' => $subscription->user_id, 'source' => 'subscription', 'subscription_id' => $subscription->id, 'subscription_position' => $position]);
     }
 
     public function pending(): static

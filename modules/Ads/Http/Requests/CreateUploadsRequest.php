@@ -25,6 +25,12 @@ class CreateUploadsRequest extends FormRequest
              */
             'field_id' => ['nullable', 'integer', 'min:1'],
             /**
+             * The subscription of a new paid ad, to check the count against its media limit; omit for a free ad.
+             *
+             * @example null
+             */
+            'subscription_id' => ['nullable', 'integer', 'min:1'],
+            /**
              * The files planned for this field or the gallery. Count, size and format are checked against its limits.
              */
             'files' => ['required', 'array', 'max:50'],

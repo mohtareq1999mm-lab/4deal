@@ -4,16 +4,16 @@ namespace Tests\Feature\Ads;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Events\AdReinstated;
 use Modules\Ads\Events\AdSuspended;
-use Modules\Ads\Mail\AdReinstatedMail;
-use Modules\Ads\Mail\AdSuspendedMail;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdFieldValue;
 use Modules\Ads\Models\AdRevision;
+use Modules\Ads\Notifications\AdReinstatedNotification;
+use Modules\Ads\Notifications\AdSuspendedNotification;
 use Modules\Ads\Services\AllowanceService;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
@@ -156,13 +156,13 @@ class AdSuspensionTest extends TestCase
 
     public function test_t_c_e3_08_02_owner_is_emailed_and_suspension_is_audited(): void
     {
-        Mail::fake();
+        Notification::fake();
         Event::fake([AdSuspended::class]);
         $ad = $this->ad();
 
         $this->suspend($ad, 'final')->assertOk();
 
-        Mail::assertQueued(AdSuspendedMail::class, fn (AdSuspendedMail $mail): bool => $mail->hasTo($this->user->email) && $mail->reason === 'محتوى مخالف' && $mail->mode === 'final');
+        Notification::assertSentTo($this->user, AdSuspendedNotification::class, fn (AdSuspendedNotification $notification): bool => $notification->reason === 'محتوى مخالف' && $notification->mode === 'final');
         Event::assertDispatched(AdSuspended::class, fn (AdSuspended $event): bool => $event->adId === $ad->id && $event->mode === 'final');
         $entry = AuditEntry::query()->where('event', 'ad.suspended')->sole();
         $this->assertSame($ad->id, $entry->subject_id);
@@ -196,7 +196,7 @@ class AdSuspensionTest extends TestCase
 
     public function test_t_c_e3_08_05_reinstate_returns_to_previous_state(): void
     {
-        Mail::fake();
+        Notification::fake();
         Event::fake([AdReinstated::class]);
         $live = $this->ad('suspended', ['status_before_suspension' => 'live']);
         $paused = $this->ad('suspended', ['status_before_suspension' => 'paused']);
@@ -207,7 +207,8 @@ class AdSuspensionTest extends TestCase
         $fresh = $live->fresh();
         $this->assertNull($fresh->suspension_mode);
         $this->assertNull($fresh->status_before_suspension);
-        Mail::assertQueued(AdReinstatedMail::class, 2);
+        Notification::assertSentToTimes($this->user, AdReinstatedNotification::class, 2);
+        Notification::assertCount(2);
         Event::assertDispatched(AdReinstated::class, fn (AdReinstated $event): bool => $event->adId === $live->id);
         $this->assertSame(2, AuditEntry::query()->where('event', 'ad.reinstated')->count());
         $this->suspender()->postJson("/api/v1/admin/ads/{$live->id}/reinstate")->assertStatus(409)->assertJsonPath('code', 'ads.invalid_state');

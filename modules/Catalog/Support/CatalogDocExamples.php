@@ -15,9 +15,9 @@ final class CatalogDocExamples
     private const TEXTS = 'array{ar: string|null, en: string|null}';
 
     /** Response types (PHPDoc array shapes) for the endpoints whose `data` Scramble cannot infer from a Resource. */
-    public const CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: '.self::TEXTS.', image_url: string, position: int, is_hidden: bool, is_hidden_by_parent: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
+    public const CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: '.self::TEXTS.', image_url: string, position: int, is_hidden: bool, is_hidden_by_parent: bool, is_restricted: bool, is_restricted_by_parent: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
 
-    public const PUBLIC_CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: string, image_url: string, position: int, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
+    public const PUBLIC_CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: string, image_url: string, position: int, is_restricted: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
 
     public const ADMIN_FIELDS_TYPE = 'array{success: true, data: list<array{id: int, category_id: int, field_type: string, label: '.self::TEXTS.', placeholder: '.self::TEXTS.', is_required: bool, is_filterable: bool, is_system: bool, is_active: bool, is_hidden: bool, position: int, settings: array<string, mixed>, inherited_from: array{id: int, name: '.self::TEXTS.'}|null, options: list<array{id: int, name: '.self::TEXTS.', position: int, is_hidden: bool}>}>, request_id: string}';
 
@@ -33,6 +33,7 @@ final class CatalogDocExamples
         'position' => 2,
         'is_hidden' => false,
         'is_hidden_by_parent' => false,
+        'is_restricted' => false,
     ];
 
     public const CATEGORY_HIDDEN = [
@@ -43,6 +44,7 @@ final class CatalogDocExamples
         'position' => 2,
         'is_hidden' => true,
         'is_hidden_by_parent' => false,
+        'is_restricted' => false,
     ];
 
     public const CATEGORY_TREE = [
@@ -54,6 +56,8 @@ final class CatalogDocExamples
             'position' => 1,
             'is_hidden' => false,
             'is_hidden_by_parent' => false,
+            'is_restricted' => false,
+            'is_restricted_by_parent' => false,
             'can_hold_ads' => false,
             'depth' => 1,
             'children' => [
@@ -65,6 +69,8 @@ final class CatalogDocExamples
                     'position' => 1,
                     'is_hidden' => false,
                     'is_hidden_by_parent' => false,
+                    'is_restricted' => false,
+                    'is_restricted_by_parent' => false,
                     'can_hold_ads' => true,
                     'depth' => 2,
                     'children' => [],
@@ -80,6 +86,7 @@ final class CatalogDocExamples
             'name' => 'إلكترونيات',
             'image_url' => self::IMAGE_URL,
             'position' => 1,
+            'is_restricted' => false,
             'can_hold_ads' => false,
             'depth' => 1,
             'children' => [
@@ -89,6 +96,7 @@ final class CatalogDocExamples
                     'name' => 'هواتف ذكية',
                     'image_url' => self::IMAGE_URL,
                     'position' => 1,
+                    'is_restricted' => false,
                     'can_hold_ads' => true,
                     'depth' => 2,
                     'children' => [],

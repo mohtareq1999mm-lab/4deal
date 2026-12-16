@@ -15,6 +15,7 @@ use Modules\Ads\Enums\AdStatus;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Locations\Models\Location;
+use Modules\Subscriptions\Models\Subscription;
 
 /**
  * An ad (D16 to D23). Deletion is a soft delete; `published_at` not null means it was approved at least once.
@@ -25,6 +26,9 @@ use Modules\Locations\Models\Location;
  * @property int $area_id
  * @property AdStatus $status
  * @property string $source
+ * @property int|null $subscription_id
+ * @property int|null $subscription_position
+ * @property bool $show_on_home_page
  * @property string $title
  * @property string $description
  * @property int|null $price
@@ -34,6 +38,8 @@ use Modules\Locations\Models\Location;
  * @property bool $show_whatsapp
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
+ * @property Carbon|null $stopped_at
+ * @property array<string, list<string>>|null $needs_edit
  * @property AdStatus|null $status_before_suspension
  * @property string|null $suspension_mode
  * @property string|null $suspension_reason
@@ -50,15 +56,30 @@ class Ad extends Model
 
     protected $guarded = [];
 
+    /**
+     * Only a live ad can be on the home page: any stop (pause, expiry, suspension, rejection) frees the place (D21).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Ad $ad): void {
+            if ($ad->show_on_home_page && $ad->status !== AdStatus::Live) {
+                $ad->show_on_home_page = false;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
+            'show_on_home_page' => 'boolean',
             'status' => AdStatus::class,
             'status_before_suspension' => AdStatus::class,
             'show_phone' => 'boolean',
             'show_whatsapp' => 'boolean',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'stopped_at' => 'datetime',
+            'needs_edit' => 'array',
             'submitted_at' => 'datetime',
         ];
     }
@@ -97,6 +118,34 @@ class Ad extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The restricted categories the ad's subscription unlocks; none for a free ad.
+     *
+     * @return list<int>
+     */
+    public function unlockedCategoryIds(): array
+    {
+        return $this->subscription_id === null ? [] : $this->subscription->unlocked_category_ids;
+    }
+
+    /**
+     * The media counts of the ad's place in its subscription; null for a free ad or an ad that holds no place.
+     *
+     * @return array{images: int|null, videos: int|null}|null
+     */
+    public function mediaCaps(): ?array
+    {
+        return $this->subscription_id === null || $this->subscription_position === null ? null : $this->subscription->mediaCaps($this->subscription_position);
+    }
+
+    /**
+     * @return BelongsTo<Subscription, $this>
+     */
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
     }
 
     /**
