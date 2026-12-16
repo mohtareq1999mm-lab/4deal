@@ -7,7 +7,6 @@ use App\Support\Api\ErrorCode;
 use App\Support\Time\BusinessTime;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Modules\Admin\Models\Admin;
@@ -43,7 +42,7 @@ class SubscriptionService
     /**
      * Creates a subscription from a copy of the package. A purchase is `approved` with no dates (the first ad or day 8
      * starts it, #66). A gift needs both dates: `approved` before its start, `active` from it. Call inside a transaction.
-     * `$terms` (keys of `Subscription::COPIED_FIELDS`) are frozen terms from a payment request (D30): they replace the
+     * `$terms` (the copied fields of a subscription) are frozen terms from a payment request (D30): they replace the
      * package's current values, and the package is not reloaded.
      *
      * @param  array<string, mixed>|null  $terms
@@ -54,10 +53,7 @@ class SubscriptionService
             throw new InvalidArgumentException('A gift needs a start and an end.');
         }
 
-        if ($terms === null) {
-            $package = $this->packages->findForUpdate($package->id) ?? $package;
-            $terms = ['name' => $package->getTranslations('name')] + $package->only(array_slice(Subscription::COPIED_FIELDS, 1));
-        }
+        $terms = $this->subscriptions->copiedTerms($terms ?? $this->packages->findForUpdate($package->id) ?? $package);
 
         $isRunning = $source === SubscriptionSource::AdminGift && $startsAt <= now();
 
@@ -68,7 +64,7 @@ class SubscriptionService
             'status' => $isRunning ? SubscriptionStatus::Active : SubscriptionStatus::Approved,
             'starts_at' => $startsAt?->utc(),
             'ends_at' => $endsAt?->utc(),
-        ] + Arr::only($terms, Subscription::COPIED_FIELDS));
+        ] + $terms);
         SubscriptionGranted::dispatch($subscription);
 
         return $subscription;

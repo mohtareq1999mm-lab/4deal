@@ -4,10 +4,12 @@ namespace Modules\Subscriptions\Repositories;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
+use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Models\Subscription;
 
 class EloquentSubscriptionRepository implements SubscriptionRepository
@@ -15,6 +17,15 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     public function create(array $attributes): Subscription
     {
         return Subscription::create($attributes);
+    }
+
+    public function copiedTerms(Package|array $source): array
+    {
+        if ($source instanceof Package) {
+            $source = ['name' => $source->getTranslations('name')] + $source->only(Subscription::COPIED_FIELDS);
+        }
+
+        return Arr::only($source, Subscription::COPIED_FIELDS);
     }
 
     public function forUser(int $userId): Collection

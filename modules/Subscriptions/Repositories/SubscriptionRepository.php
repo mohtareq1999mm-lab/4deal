@@ -4,6 +4,7 @@ namespace Modules\Subscriptions\Repositories;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Models\Subscription;
 
 interface SubscriptionRepository
@@ -12,6 +13,14 @@ interface SubscriptionRepository
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Subscription;
+
+    /**
+     * The values a subscription copies (Subscription::COPIED_FIELDS), from a package or from frozen terms.
+     *
+     * @param  Package|array<string, mixed>  $source
+     * @return array<string, mixed>
+     */
+    public function copiedTerms(Package|array $source): array;
 
     /**
      * A user's subscriptions, newest first.
