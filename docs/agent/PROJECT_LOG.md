@@ -334,3 +334,14 @@ PaymentApprovalService and PaymentReviewService set eviewed_at from BusinessTim
 - PR #85 failed Composer audit: 27 advisories on 6 Symfony packages, published 2026-12-16. Same commit passed an hour before.
 - `composer update symfony/* -W`: console, error-handler, filesystem, finder, http-foundation, http-kernel, mailer, mime, process, routing, string, translation, yaml. composer.json unchanged, user approved. `composer audit` clean.
 - Local: Pint, PHPStan 0 errors, Unit 114, Integration 163 (1 skipped), Acceptance 8, Feature 539 (4 classes rerun with a valid APP_KEY, pass).
+
+## 2026-12-16 - Epic 5 on dev and main
+
+- PR #85 (epic-5 into dev) merged as 30fe12a, PR #86 (dev into main) merged as 460a28b. CI green on both. dev and main hold identical files. #71 to #79 closed.
+- Open: ClickUp lines in docs/clickup.md (daily limit), manual check TC-E5-06-07 (Arabic invoice PDF).
+
+## 2026-12-16 - docs/clickup.md run, all lines done
+
+- Epic 4: 18 BE and TEST sub-tasks to completed; epic, E4-09 and stories E4-01 to E4-08 to in progress; Epic 4 and Epic 11 descriptions say merged to dev (PR #80) and main (PR #81), links point to main. Epic 11: 8 BE and TEST sub-tasks already completed, no change.
+- Epic 5: epic description (spec #71, tickets #72 to #79, merged), three E5-05 renames, six story descriptions with a GitHub line, 21 sub-task descriptions, assignees by role (Mohamed Tareq and Eyad Osama on BE and TEST, Karim FE, Esraa Mohamed UI, all four on epic and stories). About 40 ClickUp calls.
+- docs/epic-5/README.md and tasks.md cleaned (no rename note, assignees line). docs/clickup.md emptied to its header and rule.
