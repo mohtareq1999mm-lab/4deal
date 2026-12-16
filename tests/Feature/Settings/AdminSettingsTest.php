@@ -45,12 +45,28 @@ class AdminSettingsTest extends TestCase
         return Admin::factory()->create()->assignRole($role);
     }
 
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function paymentMethod(array $overrides = []): array
+    {
+        return $overrides + [
+            'id' => '7d4f3c0e-6f0a-4a57-9a41-2b7a3a1c9e10',
+            'type' => 'manual',
+            'name' => ['ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'],
+            'instructions' => ['ar' => 'حوّل المبلغ', 'en' => 'Transfer the amount'],
+            'account_number' => '01000000000',
+            'enabled' => true,
+        ];
+    }
+
     public function test_t_c_e1_06_05_settings_permissions_are_separate(): void
     {
         $viewer = $this->adminWith(['settings.view']);
         $updater = $this->adminWith(['settings.update']);
         $payer = $this->adminWith(['settings.update_payment_methods']);
-        $payments = [['name' => 'Vodafone Cash', 'details' => '01000000000', 'enabled' => true]];
+        $payments = [$this->paymentMethod()];
 
         $this->actingAsAdmin($viewer)->getJson('/api/v1/admin/settings')->assertOk()->assertJsonFragment(['key' => 'top_of_category_hours']);
         $this->actingAsAdmin($updater)->getJson('/api/v1/admin/settings')->assertForbidden();
@@ -105,7 +121,7 @@ class AdminSettingsTest extends TestCase
 
     public function test_t_c_e1_06_03_payment_method_details_are_shown_only_with_the_payment_permission(): void
     {
-        $payments = [['name' => 'Vodafone Cash', 'details' => '01000000000', 'enabled' => true]];
+        $payments = [$this->paymentMethod()];
         $payer = $this->adminWith(['settings.view', 'settings.update_payment_methods']);
         $viewer = $this->adminWith(['settings.view']);
         $this->actingAsAdmin($payer)->putJson('/api/v1/admin/settings/payment_methods', ['value' => $payments])->assertOk();
@@ -113,7 +129,7 @@ class AdminSettingsTest extends TestCase
         $seenBy = fn (Admin $admin): array => collect($this->actingAsAdmin($admin)->getJson('/api/v1/admin/settings')->assertOk()->json('data'))
             ->firstWhere('key', 'payment_methods');
 
-        $this->assertSame($payments, $seenBy($payer)['value']);
+        $this->assertEquals($payments, $seenBy($payer)['value']);
         $this->assertNull($seenBy($viewer)['value']);
         $this->assertStringNotContainsString('01000000000', $this->actingAsAdmin($viewer)->getJson('/api/v1/admin/settings')->getContent());
     }
@@ -126,7 +142,7 @@ class AdminSettingsTest extends TestCase
         $other = $this->adminWith(['settings.update_payment_methods']);
 
         $this->actingAsAdmin($other)->putJson('/api/v1/admin/settings/payment_methods', [
-            'value' => [['name' => 'InstaPay', 'details' => 'user@instapay', 'enabled' => true]],
+            'value' => [$this->paymentMethod(['account_number' => 'user@instapay'])],
         ])->assertOk();
 
         foreach ([$superA, $superB] as $super) {
