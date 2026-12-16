@@ -13,7 +13,7 @@ class PackageSnapshotTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_TC_E5_04_10_snapshot_keys_equal_the_copied_columns(): void
+    public function test_t_c_e5_04_10_snapshot_keys_equal_the_copied_columns(): void
     {
         $snapshot = app(PaymentRequestService::class)->snapshotOf(Package::factory()->create());
 
