@@ -1,10 +1,10 @@
 # Epic 5: Payments and invoices
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-15. 6 stories, 21 sub-tasks, all status Open, all stories tagged `confirmed`, wave 3, sprint-6. No assignees yet. GitHub: spec #71, tickets #72 to #79 (see [README.md](README.md)). ClickUp rewritten 2026-12-15: epic and story descriptions follow PLAN.md; five sub-tasks renamed (below).
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-15. 6 stories, 21 sub-tasks, all status Open, all stories tagged `confirmed`, wave 3, sprint-6. Assignees set 2026-12-16 (below). GitHub: spec #71, tickets #72 to #79 (see [README.md](README.md)). ClickUp rewritten 2026-12-15 and 2026-12-16: epic and story descriptions follow PLAN.md; five sub-tasks renamed (below).
 
 Epic task: [Epic 5: Payments and invoices](https://app.clickup.com/t/123nktk1170), priority high, tags `epic-5`, `wave-3`.
 
-Coupon work moves to Epic 6 (PLAN D1). **Still to rename in ClickUp** (daily call limit reached 2026-12-15): E5-05-BE to "E5-05-BE Rejection with reason; owner cancel of a pending request", E5-05-FE to "E5-05-FE Show the reason, a new request action and cancel", E5-05-TEST to "E5-05-TEST A new request works after rejection or cancel; cancel and approve cannot both succeed". The table shows their current ClickUp titles.
+Coupon work moves to Epic 6 (PLAN D1). ClickUp is up to date as of 2026-12-16: epic, story and sub-task descriptions follow PLAN.md, the three E5-05 sub-tasks are renamed, and the sub-task descriptions carry the GitHub ticket.
 
 ## Tasks
 
@@ -29,11 +29,13 @@ Coupon work moves to Epic 6 (PLAN D1). **Still to rename in ClickUp** (daily cal
 | E5-04 | E5-04-BE Approval in one transaction: subscription from frozen terms, invoice, audit; PDF and notification after commit | [123nktk11dp](https://app.clickup.com/t/123nktk11dp) |
 | E5-04 | E5-04-TEST A failure in the middle leaves no subscription and no invoice; a PDF failure keeps the approval | [123nktk11dq](https://app.clickup.com/t/123nktk11dq) |
 | E5-05 | [E5-05 Rejected payment](https://app.clickup.com/t/123nktk118c) (story) | 123nktk118c |
-| E5-05 | E5-05-BE Rejection with reason, coupon release | [123nktk11dr](https://app.clickup.com/t/123nktk11dr) |
-| E5-05 | E5-05-FE Show the reason and a new request action | [123nktk11dt](https://app.clickup.com/t/123nktk11dt) |
-| E5-05 | E5-05-TEST Rejected request releases the coupon; a new request works | [123nktk11du](https://app.clickup.com/t/123nktk11du) |
+| E5-05 | E5-05-BE Rejection with reason; owner cancel of a pending request | [123nktk11dr](https://app.clickup.com/t/123nktk11dr) |
+| E5-05 | E5-05-FE Show the reason, a new request action and cancel | [123nktk11dt](https://app.clickup.com/t/123nktk11dt) |
+| E5-05 | E5-05-TEST A new request works after rejection or cancel; cancel and approve cannot both succeed | [123nktk11du](https://app.clickup.com/t/123nktk11du) |
 | E5-06 | [E5-06 Invoice](https://app.clickup.com/t/123nktk118d) (story) | 123nktk118d |
 | E5-06 | E5-06-BE Invoice frozen copy, sequential number, PDF with signature image | [123nktk11dv](https://app.clickup.com/t/123nktk11dv) |
 | E5-06 | E5-06-FE Invoice list and download | [123nktk11dx](https://app.clickup.com/t/123nktk11dx) |
 | E5-06 | E5-06-UI Invoice template in Arabic and English | [123nktk11dy](https://app.clickup.com/t/123nktk11dy) |
 | E5-06 | E5-06-TEST Price change after issue does not alter the invoice; Arabic PDF renders correctly; discount line shows | [123nktk11dz](https://app.clickup.com/t/123nktk11dz) |
+
+Assignees (set 2026-12-16, same roles as Epic 4): BE and TEST sub-tasks Mohamed Tareq and Eyad Osama; FE sub-tasks Karim; UI sub-tasks Esraa Mohamed; the epic and the six stories all four.
