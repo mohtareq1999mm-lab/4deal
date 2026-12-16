@@ -39,4 +39,23 @@ class AuditMaskerTest extends TestCase
         $this->assertSame('+20********78', $masker->mask(['key' => 'support_whatsapp', 'value' => '+201012345678'])['value']);
         $this->assertSame(24, $masker->mask(['key' => 'top_of_category_hours', 'value' => 24])['value']);
     }
+
+    public function test_payment_account_number_is_masked_and_proof_path_is_never_stored(): void
+    {
+        $masked = (new AuditMasker)->mask([
+            'payment_methods' => [['name' => ['en' => 'Bank'], 'account_number' => '1234567890123456', 'enabled' => true]],
+            'account_number' => '01012345678',
+            'proof_path' => 'payment-proofs/2026/abc.pdf',
+            'proof' => 'payment-proofs/2026/abc.pdf',
+            'reason' => 'Amount does not match',
+        ]);
+
+        $json = json_encode($masked);
+        $this->assertStringNotContainsString('1234567890123456', $json);
+        $this->assertStringNotContainsString('01012345678', $json);
+        $this->assertStringNotContainsString('payment-proofs', $json);
+        $this->assertStringEndsWith('3456', $masked['payment_methods'][0]['account_number']);
+        $this->assertSame('Bank', $masked['payment_methods'][0]['name']['en']);
+        $this->assertSame('Amount does not match', $masked['reason']);
+    }
 }

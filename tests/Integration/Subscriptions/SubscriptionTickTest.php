@@ -11,6 +11,7 @@ use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdExpired;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\AdRepository;
+use Modules\Notification\Models\NotificationReminder;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
 use Modules\Subscriptions\Models\Subscription;
@@ -139,10 +140,16 @@ class SubscriptionTickTest extends TestCase
         Notification::assertSentToTimes($subscription->user, SubscriptionEndingNotification::class, 1);
         Notification::assertSentTo($subscription->user, SubscriptionEndingNotification::class, fn (SubscriptionEndingNotification $notification): bool => $notification->days === 7);
 
+        // Notification::fake() delivers nothing, so mark the claims delivered the way NotificationSent does.
+        NotificationReminder::query()->update(['sent_at' => now()]);
+
         $this->travelTo($this->cairo('2026-12-26 12:00:00'));
         $this->artisan('subscriptions:tick')->assertSuccessful();
         Notification::assertSentToTimes($subscription->user, SubscriptionEndingNotification::class, 2);
         Notification::assertSentTo($subscription->user, SubscriptionEndingNotification::class, fn (SubscriptionEndingNotification $notification): bool => $notification->days === 1);
+
+        // Notification::fake() delivers nothing, so mark the claims delivered the way NotificationSent does.
+        NotificationReminder::query()->update(['sent_at' => now()]);
 
         $this->travelTo($this->cairo('2026-12-26 18:00:00'));
         $this->artisan('subscriptions:tick')->assertSuccessful();
