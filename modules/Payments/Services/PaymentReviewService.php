@@ -5,8 +5,8 @@ namespace Modules\Payments\Services;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use App\Support\Files\PrivateFileStore;
+use App\Support\Time\BusinessTime;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
@@ -32,6 +32,7 @@ class PaymentReviewService
         private UserRepository $users,
         private PrivateFileStore $files,
         private AuditLogger $audit,
+        private BusinessTime $time,
     ) {}
 
     /**
@@ -94,7 +95,7 @@ class PaymentReviewService
                 'status' => PaymentRequestStatus::Rejected,
                 'rejection_reason' => $reason,
                 'reviewed_by' => $admin->id,
-                'reviewed_at' => Carbon::now(),
+                'reviewed_at' => $this->time->now()->utc(),
             ]);
             $this->audit->log('payment.rejected', $request, ['status' => PaymentRequestStatus::Pending->value], ['status' => PaymentRequestStatus::Rejected->value], $reason, $admin);
             $this->users->find($request->user_id)->notify(new PaymentRejectedNotification($request->package_snapshot['name'], $reason));

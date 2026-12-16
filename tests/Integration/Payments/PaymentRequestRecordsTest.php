@@ -2,8 +2,11 @@
 
 namespace Tests\Integration\Payments;
 
+use App\Support\Time\BusinessTime;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Identity\Enums\UserStatus;
@@ -79,6 +82,16 @@ class PaymentRequestRecordsTest extends TestCase
 
         $this->assertSame(PaymentRequestStatus::Cancelled, $request->fresh()->status);
         Storage::disk('private')->assertExists($request->proof_path);
+    }
+
+    public function test_rejection_sets_reviewed_at_from_business_time_stored_in_utc(): void
+    {
+        $request = $this->submit(User::factory()->create(['status' => UserStatus::Active]));
+        $this->mock(BusinessTime::class)->shouldReceive('now')->andReturn(CarbonImmutable::parse('2027-01-10 12:00:00', 'Africa/Cairo'));
+
+        app(PaymentReviewService::class)->reject(Admin::factory()->create(), $request->id, 'blurry');
+
+        $this->assertSame('2027-01-10 10:00:00', DB::table('payment_requests')->where('id', $request->id)->value('reviewed_at'));
     }
 
     public function test_t_c_e5_05_09_rejected_requests_keep_row_and_proof(): void

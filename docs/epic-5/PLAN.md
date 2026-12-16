@@ -58,7 +58,9 @@ Not in this epic: coupons (Epic 6: the code field, its checks, confirm and relea
 
 ## Locks
 
-Approve, reject and cancel lock the request row first, then the user row. Submission locks only the user row. `grant` then locks the package row. No cycle.
+Approve, reject and cancel lock the request row first, then the user row. Submission locks the user row, then the package row (so a package stopped at the same time cannot be sold, D6). Approval does not lock the package: `grant` takes the frozen terms and does not reload it (D30). No cycle.
+
+The rejection and confirmation notifications are queued after commit (`AccountNotification` is `ShouldQueueAfterCommit`), so D15's "after commit" holds.
 
 ## Error codes (new)
 

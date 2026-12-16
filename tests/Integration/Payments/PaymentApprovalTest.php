@@ -4,9 +4,13 @@ namespace Tests\Integration\Payments;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Time\BusinessTime;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
@@ -169,6 +173,32 @@ class PaymentApprovalTest extends TestCase
         $this->approve($failing);
 
         $this->assertSame(['INV-'.now()->setTimezone('Africa/Cairo')->year.'-000001'], Invoice::pluck('number')->all());
+    }
+
+    public function test_approval_sets_reviewed_at_from_business_time_stored_in_utc(): void
+    {
+        Queue::fake(); // The mocked clock only answers now(); the PDF job is not under test.
+        $this->mock(BusinessTime::class)->shouldReceive('now')->andReturn(CarbonImmutable::parse('2027-01-10 12:00:00', 'Africa/Cairo'));
+        $request = PaymentRequest::factory()->create();
+
+        $this->approve($request);
+
+        $this->assertSame('2027-01-10 10:00:00', DB::table('payment_requests')->where('id', $request->id)->value('reviewed_at'));
+    }
+
+    public function test_approval_fails_cleanly_when_the_package_row_is_gone(): void
+    {
+        $request = PaymentRequest::factory()->create();
+        Schema::disableForeignKeyConstraints();
+        Package::whereKey($request->package_id)->delete();
+        Schema::enableForeignKeyConstraints();
+
+        $this->assertSame(ErrorCode::NotFound, $this->errorOf(fn () => $this->approve($request)));
+
+        $this->assertSame(PaymentRequestStatus::Pending, $request->refresh()->status);
+        $this->assertSame(0, Subscription::count());
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, InvoiceCounter::count());
     }
 
     private function errorOf(callable $action): ?ErrorCode
