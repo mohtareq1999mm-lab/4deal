@@ -1,21 +1,22 @@
 <?php
 
-namespace Modules\Ads\Notifications;
+namespace Modules\Notification\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Arr;
+use Modules\Admin\Models\Admin;
 use Modules\Identity\Models\User;
 
 /**
- * Something Ads tells the owner in the app (`database`) and by email, in the owner's language. Queued after commit,
- * so a rolled-back change sends nothing. The Ads mailable is the email. The app text is not stored: the row keeps
+ * Something a module tells an account (a User or an Admin) in the app (`database`) and by email, in its language (`ar` when the account has none). A subclass for an Admin that gets no email overrides `via`. Queued after commit,
+ * so a rolled-back change sends nothing. The module's mailable is the email. The app text is not stored: the row keeps
  * `event` and `params`, and the Notification module builds `notifications.<event>` in the reader's locale at read time.
  * The queue is the notification's: the mailable is sent in place, never queued again.
  */
-abstract class AdOwnerNotification extends Notification implements ShouldQueueAfterCommit
+abstract class AccountNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
 
@@ -37,15 +38,15 @@ abstract class AdOwnerNotification extends Notification implements ShouldQueueAf
         return ['database', 'mail'];
     }
 
-    public function toMail(User $notifiable): Mailable
+    public function toMail(User|Admin $notifiable): Mailable
     {
-        return $this->mailable($notifiable->locale)->to($notifiable->email);
+        return $this->mailable($notifiable->locale ?? 'ar')->to($notifiable->email);
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function toArray(User $notifiable): array
+    public function toArray(User|Admin $notifiable): array
     {
         return ['event' => $this->event(), 'params' => $this->params()];
     }

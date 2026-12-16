@@ -3,13 +3,13 @@
 namespace Modules\Subscriptions\Notifications;
 
 use Illuminate\Mail\Mailable;
-use Modules\Ads\Notifications\AdOwnerNotification;
+use Modules\Notification\Notifications\AccountNotification;
 use Modules\Subscriptions\Mail\GiftReceivedMail;
 
 /**
  * An Admin gave the user a package. Same channels and queue rules as the Ads owner notifications (Epic 11).
  */
-class GiftReceivedNotification extends AdOwnerNotification
+class GiftReceivedNotification extends AccountNotification
 {
     /**
      * @param  array<string, string>  $packageName  Package name by locale.

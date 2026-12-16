@@ -4,24 +4,24 @@ namespace Modules\Notification\Repositories;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\DatabaseNotification;
-use Modules\Identity\Models\User;
 
 class EloquentNotificationRepository implements NotificationRepository
 {
-    public function paginateFor(int $userId, int $perPage): LengthAwarePaginator
+    public function paginateFor(Model $notifiable, int $perPage): LengthAwarePaginator
     {
-        return $this->mine($userId)->latest()->latest('id')->paginate($perPage);
+        return $this->mine($notifiable)->latest()->latest('id')->paginate($perPage);
     }
 
-    public function unreadCount(int $userId): int
+    public function unreadCount(Model $notifiable): int
     {
-        return $this->mine($userId)->whereNull('read_at')->count();
+        return $this->mine($notifiable)->whereNull('read_at')->count();
     }
 
-    public function findFor(int $userId, string $id): ?DatabaseNotification
+    public function findFor(Model $notifiable, string $id): ?DatabaseNotification
     {
-        return $this->mine($userId)->find($id);
+        return $this->mine($notifiable)->find($id);
     }
 
     public function markRead(DatabaseNotification $notification): void
@@ -29,16 +29,16 @@ class EloquentNotificationRepository implements NotificationRepository
         $notification->markAsRead();
     }
 
-    public function markAllRead(int $userId): void
+    public function markAllRead(Model $notifiable): void
     {
-        $this->mine($userId)->whereNull('read_at')->update(['read_at' => now()]);
+        $this->mine($notifiable)->whereNull('read_at')->update(['read_at' => now()]);
     }
 
     /**
      * @return Builder<DatabaseNotification>
      */
-    private function mine(int $userId): Builder
+    private function mine(Model $notifiable): Builder
     {
-        return DatabaseNotification::query()->where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $userId);
+        return DatabaseNotification::query()->where('notifiable_type', $notifiable->getMorphClass())->where('notifiable_id', $notifiable->getKey());
     }
 }

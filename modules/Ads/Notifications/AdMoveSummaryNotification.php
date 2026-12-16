@@ -4,11 +4,12 @@ namespace Modules\Ads\Notifications;
 
 use Illuminate\Mail\Mailable;
 use Modules\Ads\Mail\AdMoveSummaryMail;
+use Modules\Notification\Notifications\AccountNotification;
 
 /**
  * A batch move moved `$count` ads of the owner: one summary per owner, not one per ad.
  */
-class AdMoveSummaryNotification extends AdOwnerNotification
+class AdMoveSummaryNotification extends AccountNotification
 {
     /**
      * @param  array<string, string>  $categoryNames  Target category name by locale.

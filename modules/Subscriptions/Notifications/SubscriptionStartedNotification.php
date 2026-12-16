@@ -3,13 +3,13 @@
 namespace Modules\Subscriptions\Notifications;
 
 use Illuminate\Mail\Mailable;
-use Modules\Ads\Notifications\AdOwnerNotification;
+use Modules\Notification\Notifications\AccountNotification;
 use Modules\Subscriptions\Mail\SubscriptionStartedMail;
 
 /**
  * A purchased subscription started. The start tick (#66) sends it.
  */
-class SubscriptionStartedNotification extends AdOwnerNotification
+class SubscriptionStartedNotification extends AccountNotification
 {
     /**
      * @param  array<string, string>  $packageName  Package name by locale.
