@@ -4,6 +4,7 @@ namespace Tests\Feature\Audit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Audit\Enums\ActorType;
 use Modules\Audit\Models\AuditEntry;
@@ -20,7 +21,7 @@ class AuditLoggerTest extends TestCase
             'REMOTE_ADDR' => '203.0.113.9',
             'HTTP_USER_AGENT' => 'TestBrowser/1.0',
         ]));
-        $admin = User::factory()->create(['name' => 'Old Name', 'email' => 'boss@gmail.com']);
+        $admin = Admin::factory()->create(['name' => 'Old Name', 'email' => 'boss@gmail.com']);
         $target = User::factory()->create(['email' => 'victim@gmail.com']);
 
         app(AuditLogger::class)->log(

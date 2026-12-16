@@ -14,7 +14,7 @@ class PrivateFileStoreTest extends TestCase
     {
         $store = new PrivateFileStore;
 
-        $this->assertSame('png', $store->extensionOf(UploadedFile::fake()->image('proof.pdf', 20, 20), self::TYPES, 100));
+        $this->assertSame('png', $store->extensionOf(UploadedFile::fake()->createWithContent('proof.pdf', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==')), self::TYPES, 100));
         $this->assertSame('pdf', $store->extensionOf(UploadedFile::fake()->createWithContent('a.png', "%PDF-1.4\n%%EOF"), self::TYPES, 100));
         $this->assertNull($store->extensionOf(UploadedFile::fake()->createWithContent('a.png', 'plain text'), self::TYPES, 100));
         $this->assertNull($store->extensionOf(UploadedFile::fake()->image('big.png', 20, 20)->size(200), self::TYPES, 100));

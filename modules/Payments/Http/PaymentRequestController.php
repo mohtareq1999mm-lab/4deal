@@ -58,7 +58,7 @@ class PaymentRequestController extends Controller
     {
         $page = $this->requests->paginateMine($this->user($request), ApiResponse::perPage($request));
 
-        return ApiResponse::success(PaymentRequestResource::collection($page->getCollection())->resolve(), ApiResponse::pageMeta($page));
+        return ApiResponse::success(PaymentRequestResource::collection($page->items())->resolve(), ApiResponse::pageMeta($page));
     }
 
     /**
