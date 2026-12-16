@@ -21,6 +21,14 @@ class PaymentMethodService
     }
 
     /**
+     * The enabled method with this id, or null when it is unknown or disabled (D3).
+     */
+    public function findEnabled(string $id): ?PaymentMethod
+    {
+        return collect($this->all())->first(fn (PaymentMethod $method): bool => $method->enabled && $method->id === $id);
+    }
+
+    /**
      * The methods a user may pay with, text in the given language.
      *
      * @return list<array{id: string, type: string, name: string, instructions: string, account_number: string}>

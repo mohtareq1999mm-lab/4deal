@@ -91,6 +91,14 @@ return [
     'media' => [
         'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',
     ],
+    'payments' => [
+        'request_pending' => 'You already have a pending payment request for this package. Wait for the answer or cancel it first.',
+        'request_not_pending' => 'This payment request is no longer pending.',
+        'invoice_not_ready' => 'The invoice file is not ready yet. Try again in a few minutes.',
+    ],
+    'packages' => [
+        'not_on_sale' => 'This package is not on sale.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

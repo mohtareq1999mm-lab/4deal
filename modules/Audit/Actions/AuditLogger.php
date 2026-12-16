@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Audit\Enums\ActorType;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Audit\Repositories\AuditEntryRepository;
+use Modules\Identity\Models\User;
 use Modules\Audit\Support\AuditMasker;
 
 /**
@@ -32,7 +33,7 @@ class AuditLogger
         $entry = new AuditEntry;
         $entry->description = $action;
         $entry->event = $action;
-        $entry->actor_type = ($actor ? ActorType::Admin : ActorType::System)->value;
+        $entry->actor_type = ($actor instanceof User ? ActorType::User : ($actor ? ActorType::Admin : ActorType::System))->value;
         $entry->actor_id = $actor?->getAuthIdentifier();
         $entry->actor_name = $actor?->getAttribute('name');
         $entry->actor_email = $actor?->getAttribute('email');

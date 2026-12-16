@@ -71,6 +71,10 @@ enum ErrorCode: string
     case SubscriptionsEnded = 'subscriptions.ended';
     case SubscriptionsNoHomePageLeft = 'subscriptions.no_home_page_left';
     case MediaInvalidUpload = 'media.invalid_upload';
+    case PaymentsRequestPending = 'payments.request_pending';
+    case PaymentsRequestNotPending = 'payments.request_not_pending';
+    case PaymentsInvoiceNotReady = 'payments.invoice_not_ready';
+    case PackagesNotOnSale = 'packages.not_on_sale';
     case ServerError = 'server.error';
 
     public function status(): int
@@ -81,6 +85,7 @@ enum ErrorCode: string
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot, self::AdsFreeResubmitNotAllowed, self::SubscriptionsNoAdsLeft, self::SubscriptionsNotStarted, self::SubscriptionsEnded, self::SubscriptionsNoHomePageLeft => 409,
             self::AdsNeedsEdit => 422,
+            self::PaymentsRequestPending, self::PaymentsRequestNotPending, self::PaymentsInvoiceNotReady, self::PackagesNotOnSale => 409,
             self::AdsDeleteNotAllowed, self::AdsRenewalDisabled, self::AdsRenewNotYet, self::AdsRevisionPending => 409,
             self::CannotEditOwnRoles,self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
