@@ -3,6 +3,7 @@
 namespace Modules\Settings\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Payments\Support\PaymentMethod;
 use Modules\Settings\Models\LegalDocument;
 use Modules\Settings\Models\Setting;
 use Modules\Settings\Settings;
@@ -43,12 +44,15 @@ class SettingsSeeder extends Seeder
             'free_ad_slots' => 2,
             'free_ad_duration_days' => 10,
             'free_allowance_renews_monthly' => true,
-            'payment_methods' => [
-                ['name' => 'فودافون كاش', 'details' => '01001234567', 'enabled' => true],
-                ['name' => 'أورنج كاش', 'details' => '01201234567', 'enabled' => false],
-                ['name' => 'اتصالات كاش', 'details' => '01101234567', 'enabled' => true],
-                ['name' => 'InstaPay', 'details' => 'حوّل المبلغ على عنوان InstaPay ثم ارفع صورة الإيصال.', 'enabled' => true],
-            ],
+            'payment_methods' => array_map(fn (array $method): array => PaymentMethod::fromArray($method + [
+                'type' => PaymentMethod::TYPE_MANUAL,
+                'instructions' => ['ar' => 'حوّل المبلغ على هذا الرقم ثم ارفع صورة الإيصال.', 'en' => 'Transfer the amount to this number, then upload the receipt.'],
+            ])->toArray(), [
+                ['name' => ['ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'], 'account_number' => '01001234567', 'enabled' => true],
+                ['name' => ['ar' => 'أورنج كاش', 'en' => 'Orange Cash'], 'account_number' => '01201234567', 'enabled' => false],
+                ['name' => ['ar' => 'اتصالات كاش', 'en' => 'Etisalat Cash'], 'account_number' => '01101234567', 'enabled' => true],
+                ['name' => ['ar' => 'InstaPay', 'en' => 'InstaPay'], 'account_number' => 'user@instapay', 'enabled' => true],
+            ]),
         ];
 
         foreach ($defaults as $key => $value) {
