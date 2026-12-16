@@ -8,12 +8,16 @@ use App\Support\Files\PrivateFileStore;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use Modules\Admin\Repositories\AdminRepository;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Identity\Models\User;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Payments\Enums\PaymentRequestStatus;
+use Modules\Payments\Enums\Permission;
 use Modules\Payments\Models\PaymentRequest;
+use Modules\Payments\Notifications\PaymentRequestSubmittedNotification;
 use Modules\Payments\Repositories\PaymentRequestRepository;
 use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Repositories\PackageRepository;
@@ -21,7 +25,7 @@ use Modules\Subscriptions\Repositories\SubscriptionRepository;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The user side of a payment request: submit with one proof file, read, and cancel while pending (D4 to D8, D13, D16).
+ * The user side of a payment request: submit with one proof file (and tell the reviewing Admins, D19), read, and cancel while pending (D4 to D8, D13, D16).
  * The request freezes the package terms and a copy of the method, so the user gets what they saw and paid for.
  */
 class PaymentRequestService
@@ -39,6 +43,7 @@ class PaymentRequestService
         private PaymentMethodService $methods,
         private PrivateFileStore $files,
         private AuditLogger $audit,
+        private AdminRepository $admins,
     ) {}
 
     /**
@@ -67,7 +72,7 @@ class PaymentRequestService
                 throw new ApiException(ErrorCode::PaymentsRequestPending);
             }
 
-            return $this->requests->create([
+            $request = $this->requests->create([
                 'user_id' => $user->id,
                 'package_id' => $package->id,
                 'status' => PaymentRequestStatus::Pending,
@@ -79,6 +84,13 @@ class PaymentRequestService
                 'total' => $package->price,
                 'proof_path' => $this->files->put($proof, 'payment-proofs', $extension),
             ]);
+
+            Notification::send(
+                $this->admins->activeWithPermission(Permission::ViewPayments->value),
+                new PaymentRequestSubmittedNotification($request->package_snapshot['name'], $request->total, $user->name),
+            );
+
+            return $request;
         });
     }
 

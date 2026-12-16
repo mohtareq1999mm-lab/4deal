@@ -2,6 +2,7 @@
 
 namespace Modules\Admin\Repositories;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Modules\Admin\Enums\AdminStatus;
@@ -80,5 +81,15 @@ class EloquentAdminRepository implements AdminRepository
     public function activeWithRole(string $role): Collection
     {
         return Admin::role($role)->where('status', AdminStatus::Active)->get();
+    }
+
+    public function activeWithPermission(string $permission): Collection
+    {
+        $named = fn (Builder $query) => $query->where('name', $permission);
+
+        return Admin::query()
+            ->where('status', AdminStatus::Active)
+            ->where(fn (Builder $query) => $query->whereHas('permissions', $named)->orWhereHas('roles.permissions', $named))
+            ->get();
     }
 }

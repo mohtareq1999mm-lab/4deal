@@ -19,6 +19,7 @@ class PaymentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadViewsFrom(__DIR__.'/Views', 'payments');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         RateLimiter::for('payment-requests', fn (Request $request) => Limit::perHour(10)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));

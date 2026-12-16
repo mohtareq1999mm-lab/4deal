@@ -5,7 +5,9 @@ namespace Modules\Payments\Models;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Identity\Models\User;
 use Modules\Payments\Database\Factories\PaymentRequestFactory;
 use Modules\Payments\Enums\PaymentRequestStatus;
 
@@ -24,6 +26,9 @@ use Modules\Payments\Enums\PaymentRequestStatus;
  * @property int $discount
  * @property int $total
  * @property string $proof_path
+ * @property string|null $rejection_reason
+ * @property int|null $reviewed_by Admin id.
+ * @property Carbon|null $reviewed_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -41,7 +46,16 @@ class PaymentRequest extends Model
             'status' => PaymentRequestStatus::class,
             'package_snapshot' => 'array',
             'method' => 'array',
+            'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function isPending(): bool

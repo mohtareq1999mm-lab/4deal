@@ -71,6 +71,10 @@ return [
         'subject' => 'Your ad was reinstated',
         'body' => 'The suspension of your ad ":title" was lifted.',
     ],
+    'payment_rejected' => [
+        'subject' => 'Your payment request was rejected',
+        'body' => 'Your payment request for :package was rejected. Reason: :reason. You can send a new request at any time.',
+    ],
     'subscription_gift_received' => [
         'subject' => 'You received a gift from 4Deal',
         'body' => '4Deal gave you the package :package. It starts :starts and ends :ends.',

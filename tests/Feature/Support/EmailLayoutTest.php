@@ -17,6 +17,7 @@ use Modules\Ads\Mail\AdSuspendedMail;
 use Modules\Identity\Mail\AccountNoticeMail;
 use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
+use Modules\Payments\Mail\PaymentRejectedMail;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
 use Modules\Subscriptions\Mail\GiftReceivedMail;
 use Modules\Subscriptions\Mail\SubscriptionAdsMail;
@@ -54,6 +55,7 @@ class EmailLayoutTest extends TestCase
             'subscription ending' => new SubscriptionEndingMail('Gold', '2027-01-18', 7, $locale),
             'subscription ended' => new SubscriptionEndedMail('Gold', $locale),
             'stopped ads' => new SubscriptionAdsMail('ads_returned', ['count' => 2, 'left' => 1, 'package' => 'Gold'], $locale),
+            'payment rejected' => new PaymentRejectedMail('Gold', 'Blurry proof', $locale),
             'failed job alert' => new FailedJobAlertMail('Job', 'boom', 2),
         ];
     }

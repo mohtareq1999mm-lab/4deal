@@ -71,6 +71,10 @@ return [
         'subject' => 'تمت إعادة تفعيل إعلانك',
         'body' => 'تم رفع الإيقاف عن إعلانك ":title".',
     ],
+    'payment_rejected' => [
+        'subject' => 'تم رفض طلب الدفع',
+        'body' => 'تم رفض طلب دفعك للباقة :package. السبب: :reason. يمكنك إرسال طلب جديد في أي وقت.',
+    ],
     'subscription_gift_received' => [
         'subject' => 'وصلتك هدية من 4Deal',
         'body' => 'أهدتك 4Deal باقة :package. تبدأ :starts وتنتهي :ends.',
