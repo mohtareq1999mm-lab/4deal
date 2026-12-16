@@ -52,8 +52,9 @@ Every implementer prompt names the ticket, the notes file and its own database. 
 
 1. When every build ticket is closed, run the `code-review` skill on the integration branch against the spec and the plan. It runs the standards review and the spec review as separate parallel agents. Show both reports under their own headings and do not merge them.
 2. Fix the real findings in one implementer, merge, and check CI again. A finding that is accepted as a known limit gets a `shortcut:` comment in the code and a line in the final report.
-3. Then: add new terms to `GLOSSARY.md`, append the project log entry, close the epic ticket and the spec, set the ClickUp statuses (BE and TEST sub-tasks `completed`; stories stay `in progress` while FE or UI sub-tasks are open), and remove every implementer worktree and its branch.
-4. The final report lists the integration branch and its last commit, what was closed, and every open item: manual checks, known limits, and anything the user must decide.
+3. ClickUp changes that cannot be made now (the daily MCP limit of 100 calls) go into `docs/clickup.md` as one line each. Delete a line when it is done in ClickUp. Close the epic ticket and the spec only after that file is empty.
+4. Then: add new terms to `GLOSSARY.md`, append the project log entry, close the epic ticket and the spec, set the ClickUp statuses (BE and TEST sub-tasks `completed`; stories stay `in progress` while FE or UI sub-tasks are open), and remove every implementer worktree and its branch.
+5. The final report lists the integration branch and its last commit, what was closed, and every open item: manual checks, known limits, and anything the user must decide.
 
 ## The project log
 
