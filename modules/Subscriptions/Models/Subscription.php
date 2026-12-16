@@ -47,6 +47,13 @@ class Subscription extends Model
 
     protected $guarded = [];
 
+    /**
+     * The package values a subscription copies at grant (D30). Epic 5's payment snapshot uses the same keys.
+     *
+     * @var list<string>
+     */
+    public const COPIED_FIELDS = ['name', 'price', 'ads_count', 'period_days', 'home_page_slots', 'top_of_category', 'related_ads', 'unlocked_category_ids', 'max_images_per_ad', 'max_videos_per_ad', 'ad_limits'];
+
     protected function casts(): array
     {
         return [
