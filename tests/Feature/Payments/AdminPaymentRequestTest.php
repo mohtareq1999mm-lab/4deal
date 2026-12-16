@@ -20,7 +20,7 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * TC-E5-03-01 to 07 (the approve half of 07 is in the approval ticket) and the reject side of TC-E5-05-01 to 04.
+ * TC-E5-03-01 to 07 and the reject side of TC-E5-05-01 to 04.
  */
 class AdminPaymentRequestTest extends TestCase
 {
@@ -190,15 +190,23 @@ class AdminPaymentRequestTest extends TestCase
         $this->assertFalse(Storage::disk('public')->exists($request->proof_path));
     }
 
-    public function test_t_c_e5_03_07_reject_needs_its_own_permission(): void
+    public function test_t_c_e5_03_07_approve_and_reject_need_their_own_permission(): void
     {
         $request = $this->requestOf();
+        $reject = "/api/v1/admin/payment-requests/$request->id/reject";
+        $approve = "/api/v1/admin/payment-requests/$request->id/approve";
 
-        $this->viewer()->postJson("/api/v1/admin/payment-requests/$request->id/reject", ['reason' => 'blurry'])->assertForbidden();
-        $this->actingAsAdminWith(['payments.approve'])->postJson("/api/v1/admin/payment-requests/$request->id/reject", ['reason' => 'blurry'])->assertForbidden();
+        $this->viewer()->postJson($reject, ['reason' => 'blurry'])->assertForbidden();
+        $this->actingAsAdminWith(['payments.approve'])->postJson($reject, ['reason' => 'blurry'])->assertForbidden();
+        $this->viewer()->postJson($approve)->assertForbidden();
+        $this->actingAsAdminWith(['payments.reject'])->postJson($approve)->assertForbidden();
         $this->assertSame(PaymentRequestStatus::Pending, $request->refresh()->status);
 
-        $this->actingAsAdminWith(['payments.reject'])->postJson("/api/v1/admin/payment-requests/$request->id/reject", ['reason' => 'blurry'])->assertOk();
+        $this->actingAsAdminWith(['payments.approve'])->postJson($approve)->assertOk();
+        $this->actingAsAdminWith(['payments.reject'])->postJson($reject, ['reason' => 'blurry'])->assertStatus(409);
+
+        $other = $this->requestOf();
+        $this->actingAsAdminWith(['payments.reject'])->postJson("/api/v1/admin/payment-requests/$other->id/reject", ['reason' => 'blurry'])->assertOk();
     }
 
     public function test_t_c_e5_05_01_reject_needs_a_reason_up_to_500_characters(): void

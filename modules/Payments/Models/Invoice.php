@@ -1,0 +1,44 @@
+<?php
+
+namespace Modules\Payments\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * The frozen copy of what an invoice shows, written once inside the approval transaction (D10, D11, D23). It is an
+ * internal document, not a tax invoice. Only `pdf_path` is filled in later.
+ *
+ * @property int $id
+ * @property string $number `INV-{Cairo year}-{000001}`.
+ * @property int $user_id
+ * @property int $payment_request_id
+ * @property int $subscription_id
+ * @property string $user_name
+ * @property string|null $user_email
+ * @property string|null $user_mobile
+ * @property array{ar: string, en: ?string} $package_name
+ * @property int $ads_count
+ * @property int $period_days
+ * @property array{ar: string, en: ?string} $method_name
+ * @property int $price
+ * @property int $discount
+ * @property int $total
+ * @property string $locale
+ * @property string|null $signature_path Path on the private disk, as it was when the invoice was issued.
+ * @property Carbon $issued_at
+ * @property string|null $pdf_path
+ */
+class Invoice extends Model
+{
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'package_name' => 'array',
+            'method_name' => 'array',
+            'issued_at' => 'datetime',
+        ];
+    }
+}

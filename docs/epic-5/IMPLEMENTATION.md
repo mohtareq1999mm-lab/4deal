@@ -12,6 +12,7 @@ Integration branch: `epic-5` (from `epic-4` at `1fa521e`). Spec #71.
 | #73 | Payment methods (D2, D3). New `modules/Payments` with the typed `PaymentMethod` value object, `GET /api/v1/payment-methods` (enabled only, reader's language). The data stays in the `payment_methods` setting; the Settings shape check, seeder and controller doc use the new shape. | `modules/Payments`, `modules/Settings` | TC-E5-01-01 to 07. TC-E5-01-08 moves to #74. |
 | #75 | Admin in-app notifications API (D19, D20). Admin is Notifiable. Four routes under `admin/notifications` (list, unread count, read all, read one), scoped to the signed-in Admin. The shared notification base moved from Ads to `modules/Notification` as `AccountNotification` and takes a User or an Admin. | `modules/Notification`, `modules/Admin`, Ads and Subscriptions notification classes (parent class only) | TC-E5-03-09, TC-E5-03-10 |
 | #76 | Admin review and rejection (D12 to D16, D19, D25). Permissions, Payments officer role grant (seeder, also on a re-seed), Admin list, detail, proof stream and reject routes, in-app notification to Admins with `payments.view`, rejection notification to the user. Approve is #77. | `modules/Payments`, `modules/Admin` (repository), `modules/Authorization` | TC-E5-03-01 to 08 (approve half of 07 moves to #77), TC-E5-05-01 to 04, TC-E5-05-09 reject side, TC-E5-02-13 |
+| #77 | Approval and the invoice row (D5, D7, D10 transaction part, D11, D16, D18, D23). `POST admin/payment-requests/{id}/approve` (`payments.approve`): one transaction locks the request, then the user, calls `grant` with the frozen snapshot, issues the invoice, marks the request approved with reviewer and time, writes audit `payment.approved`. Tables `invoices` (frozen copy, only `pdf_path` is filled later) and `invoice_counters` (one locked row per Cairo year, number `INV-{YYYY}-{000001}`, a rollback releases the number). No job and no notification yet. | `modules/Payments` (PaymentApprovalService, InvoiceService, InvoiceRepository, Invoice, InvoiceCounter) | TC-E5-03-07 (both halves), TC-E5-04-01 to 05, TC-E5-06-01 to 05. TC-E5-04-06 to 08 and TC-E5-06-06 to 10 move to #78. |
 
 Architecture fixes found before the build (review of the code Epic 5 touches):
 
@@ -27,7 +28,7 @@ Architecture fixes found before the build (review of the code Epic 5 touches):
 
 ## Still to build
 
-#74 payment requests with proof and owner cancel (also TC-E5-01-08, TC-E5-04-10, the shared private-disk file helper), #76 Admin review and rejection (also the Payments officer role on existing databases), #77 approval and the invoice row, #78 invoice PDF, payment confirmed notification and invoice endpoints, #79 epic close.
+#74 payment requests with proof and owner cancel (also TC-E5-01-08, TC-E5-04-10, the shared private-disk file helper), #76 Admin review and rejection (also the Payments officer role on existing databases), #78 invoice PDF, payment confirmed notification and invoice endpoints, #79 epic close.
 
 ## Open
 

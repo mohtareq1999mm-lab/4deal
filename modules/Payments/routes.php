@@ -9,6 +9,7 @@ Route::prefix('admin/payment-requests')->middleware(['auth:admin', 'account.acti
     Route::get('/', [AdminPaymentRequestController::class, 'index'])->middleware('permission:payments.view');
     Route::get('{paymentRequest}', [AdminPaymentRequestController::class, 'show'])->middleware('permission:payments.view');
     Route::get('{paymentRequest}/proof', [AdminPaymentRequestController::class, 'proof'])->middleware('permission:payments.view');
+    Route::post('{paymentRequest}/approve', [AdminPaymentRequestController::class, 'approve'])->middleware('permission:payments.approve');
     Route::post('{paymentRequest}/reject', [AdminPaymentRequestController::class, 'reject'])->middleware('permission:payments.reject');
 });
 

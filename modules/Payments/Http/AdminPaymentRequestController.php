@@ -10,12 +10,13 @@ use Modules\Admin\Models\Admin;
 use Modules\Payments\Http\Requests\ListPaymentRequestsRequest;
 use Modules\Payments\Http\Requests\RejectPaymentRequestRequest;
 use Modules\Payments\Http\Resources\AdminPaymentRequestResource;
+use Modules\Payments\Services\PaymentApprovalService;
 use Modules\Payments\Services\PaymentReviewService;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminPaymentRequestController extends Controller
 {
-    public function __construct(private PaymentReviewService $reviews) {}
+    public function __construct(private PaymentReviewService $reviews, private PaymentApprovalService $approvals) {}
 
     /**
      * List payment requests
@@ -75,6 +76,30 @@ class AdminPaymentRequestController extends Controller
     public function proof(int $paymentRequest): Response
     {
         return $this->reviews->proofOf($paymentRequest);
+    }
+
+    /**
+     * Approve a payment request
+     *
+     * Only while the request is `pending`. One step does everything or nothing: the user gets a subscription with exactly the terms they saw when they sent the request (status `approved`, not started), the invoice is issued with the next number of the Cairo year, and the request becomes `approved` (final) with the reviewer and the time. Audited as `payment.approved` with the invoice number and the subscription id. If any part fails, nothing is kept and no invoice number is used. There is no request body.
+     *
+     * **Permission:** `payments.approve` (Admin bearer token).
+     *
+     * **Errors**
+     *
+     * - 404 `http.not_found`: no such request.
+     * - 409 `payments.request_not_pending`: the request is approved, rejected or cancelled (also when the user cancelled it at the same moment).
+     *
+     * **Tests:** TC-E5-03-07, TC-E5-04-01 to 05, TC-E5-06-01 to 05.
+     *
+     * @errors http.not_found payments.request_not_pending
+     */
+    public function approve(Request $request, int $paymentRequest): JsonResponse
+    {
+        /** @var Admin $admin */
+        $admin = $request->user('admin');
+
+        return ApiResponse::success(new AdminPaymentRequestResource($this->approvals->approve($admin, $paymentRequest)));
     }
 
     /**

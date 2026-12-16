@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Payments\Repositories\EloquentInvoiceRepository;
 use Modules\Payments\Repositories\EloquentPaymentRequestRepository;
+use Modules\Payments\Repositories\InvoiceRepository;
 use Modules\Payments\Repositories\PaymentRequestRepository;
 
 class PaymentsServiceProvider extends ServiceProvider
@@ -15,6 +17,7 @@ class PaymentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PaymentRequestRepository::class, EloquentPaymentRequestRepository::class);
+        $this->app->bind(InvoiceRepository::class, EloquentInvoiceRepository::class);
     }
 
     public function boot(): void
