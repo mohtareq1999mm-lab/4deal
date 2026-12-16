@@ -4,12 +4,12 @@ namespace Tests\Feature\Subscriptions;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Schema;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Notification\Services\NotificationTextRenderer;
+use Modules\Payments\Models\PaymentRequest;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Models\Subscription;
@@ -225,7 +225,7 @@ class SubscriptionsEndpointTest extends TestCase
         $this->assertSame(Subscription::sole()->id, $entry->subject_id);
         $this->assertNotNull($entry->actor_id);
         $this->assertSame(SubscriptionSource::AdminGift, Subscription::sole()->source);
-        $this->assertFalse(Schema::hasTable('payment_requests'));
+        $this->assertSame(0, PaymentRequest::count());
     }
 
     public function test_admin_lists_a_users_subscriptions(): void

@@ -33,7 +33,7 @@ class SettingsController extends Controller
      *
      * @errors settings.unknown_key settings.out_of_limits
      */
-    #[BodyParameter('value', description: 'The new value. Its type depends on the setting key: integer (inside the limits of the setting), boolean, string (or null; `support_email` must be an email, `support_whatsapp` 8 to 19 digits with an optional +), or for `payment_methods` an array of `{name, details, enabled}` (name up to 100, details up to 255 characters).', required: true)]
+    #[BodyParameter('value', description: 'The new value. Its type depends on the setting key: integer (inside the limits of the setting), boolean, string (or null; `support_email` must be an email, `support_whatsapp` 8 to 19 digits with an optional +), or for `payment_methods` an array of `{id, type, name{ar,en}, instructions{ar,en}, account_number, enabled}` (`id` is a UUID: leave it out for a new method, send it back to keep a method; `type` is `manual`; Arabic name and instructions required, English optional; name up to 100, instructions up to 1000, account number up to 255 characters).', required: true)]
     public function update(UpdateSettingRequest $request): JsonResponse
     {
         $key = (string) $request->route('key');

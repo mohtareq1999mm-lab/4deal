@@ -65,4 +65,11 @@ interface AdminRepository
      * @return Collection<int, Admin>
      */
     public function activeWithRole(string $role): Collection;
+
+    /**
+     * Active admins that hold the permission, directly or through a role.
+     *
+     * @return Collection<int, Admin>
+     */
+    public function activeWithPermission(string $permission): Collection;
 }

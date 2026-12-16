@@ -18,7 +18,7 @@ class NotificationResource extends JsonResource
     public function toArray(Request $request): array
     {
         $data = $this->resource->getAttribute('data');
-        $data['message'] = app(NotificationTextRenderer::class)->render($data, $request->user()->locale);
+        $data['message'] = app(NotificationTextRenderer::class)->render($data, $request->user()->locale ?? 'ar');
 
         return ['data' => $data] + $this->resource->only(['id', 'type', 'read_at', 'created_at']);
     }
