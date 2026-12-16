@@ -328,3 +328,9 @@ PaymentApprovalService and PaymentReviewService set eviewed_at from BusinessTim
 - Merged `e5-fix` (95b8d82, CI run 49750939654 green): `reviewed_at` from `BusinessTime`, clean not_found when the package row is gone, PLAN Locks text matches code.
 - `docs/epic-5/IMPLEMENTATION.md` and `README.md` set to final state. Glossary already has the Epic 5 terms.
 - Still to do: user confirms dev and main merge; ClickUp lines wait for the daily limit.
+
+## 2026-12-16 - composer.lock: 13 Symfony packages to v8.2.2 (security)
+
+- PR #85 failed Composer audit: 27 advisories on 6 Symfony packages, published 2026-12-16. Same commit passed an hour before.
+- `composer update symfony/* -W`: console, error-handler, filesystem, finder, http-foundation, http-kernel, mailer, mime, process, routing, string, translation, yaml. composer.json unchanged, user approved. `composer audit` clean.
+- Local: Pint, PHPStan 0 errors, Unit 114, Integration 163 (1 skipped), Acceptance 8, Feature 539 (4 classes rerun with a valid APP_KEY, pass).
