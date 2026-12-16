@@ -7,7 +7,6 @@ Rule: when a line here is done in ClickUp, delete the line from this file. When 
 - Epic 4 BE and TEST sub-tasks to status `completed` (18 tasks, ids in `docs/epic-4/tasks.md`: E4-01-BE/TEST to E4-09-BE/TEST). One `task.update_many` call with `status_label: completed`.
 - Epic 4 (`123nktk116z`), E4-09 (`123nktk2w0p`) and the stories E4-01 to E4-08 to status `in progress` (FE and UI sub-tasks are still open). Ids in `docs/epic-4/tasks.md`.
 - Epic 11 sub-tasks: check that the 8 BE and TEST sub-tasks are `completed` (set on 2026-12-15 after Epic 11 closed).
-- After the three lines above are done: close GitHub #70 (Epic 4 close) and spec #60 with `gh issue close`, with a comment that points to `docs/epic-4/IMPLEMENTATION.md`.
 - Epic 5 (`123nktk1170`) description: replace "GitHub spec and tickets: not created yet." with spec #71 and the ticket table #72 to #79 with blockers (copy from `docs/epic-5/README.md` on branch `epic-5-plan`).
 - Rename E5-05-BE (`123nktk11dr`) to "E5-05-BE Rejection with reason; owner cancel of a pending request".
 - Rename E5-05-FE (`123nktk11dt`) to "E5-05-FE Show the reason, a new request action and cancel".

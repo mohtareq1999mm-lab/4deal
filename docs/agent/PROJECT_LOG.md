@@ -280,3 +280,5 @@ On the user's request (confirmed) dropped 36 local MySQL databases on 127.0.0.1:
 
 ## 2026-12-16 - Epic 5 ClickUp work added to docs/clickup.md
 ClickUp daily limit reached, so the approved Epic 5 ClickUp changes wait in `docs/clickup.md`: epic description with #71 and #72 to #79, three E5-05 renames, GitHub lines in the six stories, the 21 sub-task descriptions, assignees by role, then the `epic-5-plan` doc cleanup. Nothing changed in ClickUp.
+## 2026-12-16 - Epic 4 tickets #70 and #60 closed; merge to dev and main started
+User asked to close the tickets and merge `epic-4` into `dev` and `dev` into `main`. GitHub #70 and spec #60 closed (CI green on `ba3cabc`). The ClickUp lines stay in `docs/clickup.md`; `IMPLEMENT_SPEC.md` now says GitHub closing does not wait for ClickUp. This overrides the earlier 'skip the PR to dev'.
