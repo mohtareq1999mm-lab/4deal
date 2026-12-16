@@ -4,6 +4,7 @@ namespace Modules\Subscriptions\Repositories;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
 use Modules\Subscriptions\Enums\SubscriptionSource;
 use Modules\Subscriptions\Enums\SubscriptionStatus;
@@ -42,6 +43,12 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     public function homePageUsed(int $subscriptionId): int
     {
         return Ad::query()->where('subscription_id', $subscriptionId)->where('show_on_home_page', true)->count();
+    }
+
+    public function setExpiryOfPlacedAds(int $subscriptionId, CarbonInterface $endsAt): void
+    {
+        Ad::query()->where('subscription_id', $subscriptionId)->whereNotNull('subscription_position')->whereNull('expires_at')
+            ->where('status', '!=', AdStatus::Pending->value)->update(['expires_at' => $endsAt->utc()]);
     }
 
     public function idsDueToStart(CarbonInterface $now, CarbonInterface $grantedBefore): array

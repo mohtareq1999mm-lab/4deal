@@ -40,6 +40,12 @@ interface SubscriptionRepository
     public function homePageUsed(int $subscriptionId): int;
 
     /**
+     * Gives the subscription's end to every placed, not pending ad that has no `expires_at` yet (a paused ad placed
+     * before the subscription started). Pending ads get theirs at approval.
+     */
+    public function setExpiryOfPlacedAds(int $subscriptionId, CarbonInterface $endsAt): void;
+
+    /**
      * Ids of `approved` subscriptions whose start has come: a gift whose start date passed, or a purchase with no start
      * yet that was granted before `$grantedBefore` (day 8 reached, D4).
      *

@@ -28,6 +28,8 @@ class SubscriptionController extends Controller
      * **Errors:** only the common ones (401 `auth.unauthenticated`).
      *
      * **Tests:** TC-E4-05-05, TC-E4-05-06, TC-E4-05-07.
+     *
+     * @errors auth.unauthenticated
      */
     #[Response(200, 'The free allowance card and the subscription cards.', type: 'array{success: true, data: array{free_allowance: array{slots: int, used: int, free: int, renews_monthly: bool, duration_days: int}, subscriptions: list<array{id: int, source: string, state: string, package_id: int, package_name: string, starts_at: string|null, ends_at: string|null, ads_count: int, ads_used: int, ads_left: int, home_page_slots: int, home_page_used: int, home_page_left: int, card_text: string|null, choice_ends_at: string|null}>}, request_id: string}', examples: [SubscriptionDocExamples::DASHBOARD_OK])]
     public function mine(Request $request): JsonResponse
@@ -75,6 +77,8 @@ class SubscriptionController extends Controller
      * **Errors:** only the common ones (404 `http.not_found` for an unknown user).
      *
      * **Tests:** TC-E4-07-07.
+     *
+     * @errors auth.unauthenticated http.not_found
      */
     #[Response(200, "The user's subscription cards.", type: 'array{success: true, data: list<array{id: int, source: string, state: string, package_id: int, package_name: string, starts_at: string|null, ends_at: string|null, ads_count: int, ads_used: int, ads_left: int, home_page_slots: int, home_page_used: int, home_page_left: int, card_text: string|null, choice_ends_at: string|null}>, request_id: string}', examples: [SubscriptionDocExamples::LIST_OK])]
     public function index(int $user): JsonResponse

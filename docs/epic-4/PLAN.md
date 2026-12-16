@@ -63,7 +63,11 @@ Not in this epic: payments, invoices and the `purchase` source in use (Epic 5); 
 
 ## Error codes (new)
 
-`subscriptions.no_ads_left` (409), `subscriptions.not_started` (409), `subscriptions.ended` (409), `ads.free_resubmit_not_allowed` (409). Reused: `ads.no_free_slot`, `ads.invalid_state`, `ads.needs_edit`, `catalog.category_not_postable`.
+`subscriptions.no_ads_left` (409), `subscriptions.not_started` (409), `subscriptions.ended` (409), `subscriptions.no_home_page_left` (409, D21), `ads.free_resubmit_not_allowed` (409). Reused: `ads.no_free_slot`, `ads.invalid_state`, `ads.needs_edit`, `catalog.category_not_postable`.
+
+## Known limits
+
+- A suspended paid ad (D15) keeps its place until the subscription ends, but the plan does not say what happens to it after that. Today `subscriptions:tick` does not give it `stopped_at`, so it has no grace period, no return and no deletion; lifting the suspension returns it as `expired`. Needs a decision before it is changed.
 
 ## Effort
 

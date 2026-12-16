@@ -88,12 +88,12 @@ return [
         'body' => 'Your subscription to :package ended and your live ads were stopped.',
     ],
     'ads_grace_reminder' => [
-        'subject' => 'Your stopped ads are deleted in 2 days',
-        'body' => ':count of your stopped ads are deleted in 2 days. Get a package or move them to another subscription.',
+        'subject' => 'Your stopped ads are deleted in :days days',
+        'body' => ':count of your stopped ads are deleted in :days days. Get a package or move them to another subscription.',
     ],
     'ads_deleted_after_grace' => [
         'subject' => 'Your stopped ads were deleted',
-        'body' => 'The 7 days are over: :count of your stopped ads were deleted.',
+        'body' => 'The :days days are over: :count of your stopped ads were deleted.',
     ],
     'ads_returned' => [
         'subject' => 'Your ads are back',

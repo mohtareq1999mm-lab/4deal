@@ -158,10 +158,8 @@ class AdLifecycleService
      * the lowest free place (so its free slot is free at once: free slots count only free ads) after the unlocked
      * category check and the package media limits. A live or expired ad is published now, which starts an `approved`
      * purchase; a paused ad stays paused; a pending ad stays pending. `expires_at` follows the subscription's end. An
-     * open revision is untouched.
-     *
-     * shortcut: a paused ad moved into a purchase that has not started gets a null `expires_at`, the first publication
-     * of #66 sets the end for ads placed before it.
+     * open revision is untouched. A paused ad placed in a purchase that has not started has no end yet: the start of the
+     * purchase (`SubscriptionService::start`) gives it the subscription's end.
      *
      * @throws ApiException 404, 409 `ads.invalid_state`, `subscriptions.no_ads_left`, `subscriptions.not_started`, `subscriptions.ended`; 422 `catalog.category_not_postable`, `ads.needs_edit`
      */
@@ -217,7 +215,10 @@ class AdLifecycleService
     }
 
     /**
-     * Runs the stored content through the one ad validator against the category's current form (and, for a paid ad,\n     * the media counts $caps of its place). Any failure is a 422 `ads.needs_edit` whose `errors.fields` marks what to fix.
+     * Runs the stored content through the one ad validator against the category's current form (and, for a paid ad,
+     * the media counts $caps of its place). Any failure is a 422 `ads.needs_edit` whose `errors.fields` marks what to fix.
+     *
+     * @param  array{images: int|null, videos: int|null}|null  $caps  the media counts of the paid ad's place
      *
      * @throws ApiException
      */

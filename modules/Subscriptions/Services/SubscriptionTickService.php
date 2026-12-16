@@ -29,6 +29,11 @@ class SubscriptionTickService
     /** A purchase nobody published an ad for starts on this day after the grant (D4). */
     public const AUTO_START_DAY = 8;
 
+    /**
+     * A purchase granted before the start of the Cairo day this many days back has reached day 8 (the grant day is day 1).
+     */
+    private const GRANTED_BEFORE_OFFSET_DAYS = self::AUTO_START_DAY - 2;
+
     public function __construct(
         private SubscriptionRepository $subscriptions,
         private AdRepository $ads,
@@ -59,7 +64,7 @@ class SubscriptionTickService
      */
     private function start(): int
     {
-        $grantedBefore = $this->time->startOfDay(now())->subDays(self::AUTO_START_DAY - 2)->utc();
+        $grantedBefore = $this->time->startOfDay(now())->subDays(self::GRANTED_BEFORE_OFFSET_DAYS)->utc();
         $started = 0;
 
         foreach ($this->subscriptions->idsDueToStart(now(), $grantedBefore) as $id) {

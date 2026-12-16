@@ -50,6 +50,7 @@ class StoppedAdsTest extends TestCase
         $this->tick();
         $this->assertSame(['ads_grace_reminder'], $this->adsEvents(), 'one reminder on day 5, once');
         $this->assertSame(2, $this->lastParams('ads_grace_reminder')['count']);
+        $this->assertSame(2, $this->lastParams('ads_grace_reminder')['days']);
 
         $this->travelTo(now()->addDays(2));
         $this->tick();
@@ -62,6 +63,7 @@ class StoppedAdsTest extends TestCase
 
         $this->assertSame(['ads_grace_reminder', 'ads_deleted_after_grace'], $this->adsEvents());
         $this->assertSame(2, $this->lastParams('ads_deleted_after_grace')['count']);
+        $this->assertSame(7, $this->lastParams('ads_deleted_after_grace')['days']);
     }
 
     public function test_t_c_e4_09_03_new_grant_returns_stopped_ads_oldest_first_across_subscriptions(): void

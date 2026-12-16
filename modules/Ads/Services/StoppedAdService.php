@@ -4,6 +4,7 @@ namespace Modules\Ads\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Time\BusinessTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,8 +28,8 @@ class StoppedAdService
     /** An ad is deleted this many days after it stopped (D11). */
     public const GRACE_DAYS = 7;
 
-    /** The reminder goes out this many days after it stopped (D19). */
-    public const REMINDER_DAYS = 5;
+    /** The reminder goes out on this day after it stopped (D19). */
+    public const GRACE_REMINDER_DAY = 5;
 
     /** The owner has this many days to choose which ads come back (D18). */
     public const CHOICE_DAYS = 2;
@@ -39,6 +40,7 @@ class StoppedAdService
         private AdLifecycleService $lifecycle,
         private CategoryPostingRules $posting,
         private ReminderService $reminders,
+        private BusinessTime $time,
     ) {}
 
     /**
@@ -60,10 +62,7 @@ class StoppedAdService
 
         foreach ($this->ads->stoppedOfUserForUpdate($subscription->user_id) as $ad) {
             $position = $free[0] ?? null;
-            $problems = $this->problems($ad, $subscription, $position);
-            $this->ads->update($ad, ['needs_edit' => $problems]);
-
-            if ($problems === null) {
+            if ($this->passes($ad, $subscription, $position)) {
                 $valid[] = [$ad, $position];
                 array_shift($free);
             }
@@ -153,7 +152,7 @@ class StoppedAdService
         }
 
         foreach ($due->groupBy('user_id') as $ads) {
-            $ads->first()->user->notify(new SubscriptionAdsNotification('ads_deleted_after_grace', ['count' => $ads->count()]));
+            $ads->first()->user->notify(new SubscriptionAdsNotification('ads_deleted_after_grace', ['count' => $ads->count(), 'days' => self::GRACE_DAYS]));
         }
 
         return $due->count();
@@ -166,9 +165,10 @@ class StoppedAdService
     {
         $sent = 0;
 
-        foreach ($this->ads->stoppedSinceForUpdate(now()->subDays(self::REMINDER_DAYS))->groupBy('subscription_id') as $ads) {
+        foreach ($this->ads->stoppedSinceForUpdate(now()->subDays(self::GRACE_REMINDER_DAY))->groupBy('subscription_id') as $ads) {
             $subscription = $ads->first()->subscription;
-            $sent += (int) $this->reminders->sendOnce($subscription, 'grace_5d', new SubscriptionAdsNotification('ads_grace_reminder', ['count' => $ads->count()]), $subscription->user);
+            $params = ['count' => $ads->count(), 'days' => self::GRACE_DAYS - self::GRACE_REMINDER_DAY];
+            $sent += (int) $this->reminders->sendOnce($subscription, 'grace_5d', new SubscriptionAdsNotification('ads_grace_reminder', $params), $subscription->user);
         }
 
         return $sent;
@@ -193,10 +193,7 @@ class StoppedAdService
                 break;
             }
 
-            $problems = $this->problems($ad, $subscription, $position);
-            $this->ads->update($ad, ['needs_edit' => $problems]);
-
-            if ($problems === null) {
+            if ($this->passes($ad, $subscription, $position)) {
                 $this->lifecycle->placeInSubscription($ad, $subscription, $position);
                 $kept++;
             }
@@ -238,7 +235,7 @@ class StoppedAdService
             'package' => $subscription->name,
             'count' => $count,
             'places' => $places ?? $this->subscriptions->placesLeft($subscription),
-            'ends' => $subscription->choice_ends_at->copy()->setTimezone(config('app.business_timezone'))->format('Y-m-d H:i'),
+            'ends' => $this->time->local($subscription->choice_ends_at)->format('Y-m-d H:i'),
         ];
     }
 
@@ -247,6 +244,17 @@ class StoppedAdService
         if ($count > 0) {
             $subscription->user->notify(new SubscriptionAdsNotification('ads_returned', ['package' => $subscription->name, 'count' => $count, 'left' => $this->subscriptions->placesLeft($subscription)]));
         }
+    }
+
+    /**
+     * Stores the ad's `needs_edit` list for a place and says whether the ad passed.
+     */
+    private function passes(Ad $ad, Subscription $subscription, ?int $position): bool
+    {
+        $problems = $this->problems($ad, $subscription, $position);
+        $this->ads->update($ad, ['needs_edit' => $problems]);
+
+        return $problems === null;
     }
 
     /**

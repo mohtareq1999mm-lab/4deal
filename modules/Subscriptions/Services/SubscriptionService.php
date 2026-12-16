@@ -130,7 +130,7 @@ class SubscriptionService
         }
 
         $this->assertTakesAds($subscription);
-        $position = $this->lowestFreePosition($subscription);
+        $position = $this->nextPosition($subscription);
 
         return [$subscription, $position ?? throw new ApiException(ErrorCode::SubscriptionsNoAdsLeft)];
     }
@@ -141,7 +141,7 @@ class SubscriptionService
      */
     public function nextPosition(Subscription $subscription): ?int
     {
-        return $this->lowestFreePosition($subscription);
+        return $this->freePositions($subscription)[0] ?? null;
     }
 
     /**
@@ -175,6 +175,7 @@ class SubscriptionService
             'starts_at' => $startsAt->utc(),
             'ends_at' => $this->endFor($startsAt, $subscription->period_days),
         ] : []));
+        $this->subscriptions->setExpiryOfPlacedAds($subscription->id, $subscription->ends_at);
         $subscription->user->notify(new SubscriptionStartedNotification($subscription->name, $subscription->endsOn() ?? ''));
 
         return $subscription;
@@ -199,7 +200,7 @@ class SubscriptionService
     {
         $subscription = $this->lock($subscriptionId);
 
-        if ($subscription->status === SubscriptionStatus::Ended || ($subscription->ends_at !== null && $subscription->ends_at->isPast())) {
+        if ($this->hasEnded($subscription)) {
             throw new ApiException(ErrorCode::SubscriptionsEnded);
         }
 
@@ -220,7 +221,7 @@ class SubscriptionService
      */
     public function hasRoomForAd(Subscription $subscription): bool
     {
-        return ! $this->hasEnded($subscription) && $this->lowestFreePosition($subscription) !== null;
+        return ! $this->hasEnded($subscription) && $this->nextPosition($subscription) !== null;
     }
 
     private function hasEnded(Subscription $subscription): bool
@@ -256,14 +257,6 @@ class SubscriptionService
         if ($subscription->starts_at !== null && $subscription->starts_at->isFuture()) {
             throw new ApiException(ErrorCode::SubscriptionsNotStarted);
         }
-    }
-
-    private function lowestFreePosition(Subscription $subscription): ?int
-    {
-        $taken = $this->subscriptions->takenPositions($subscription->id);
-        $free = array_diff(range(1, max(1, $subscription->ads_count)), $taken);
-
-        return $subscription->ads_count > 0 && $free !== [] ? min($free) : null;
     }
 
     /**

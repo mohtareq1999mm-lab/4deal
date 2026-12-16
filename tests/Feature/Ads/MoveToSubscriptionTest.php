@@ -151,6 +151,35 @@ class MoveToSubscriptionTest extends TestCase
         $this->assertEquals($subscription->ends_at, $ad->refresh()->expires_at);
     }
 
+    public function test_paused_ad_moved_into_a_purchase_that_has_not_started_expires_with_it_once_it_starts(): void
+    {
+        $subscription = $this->purchase();
+        $paused = $this->freeAd('paused');
+
+        $this->move($paused, $subscription)->assertOk();
+        $this->assertNull($paused->refresh()->expires_at, 'no end exists before the purchase starts');
+
+        $this->move($this->freeAd('live'), $subscription)->assertOk();
+
+        $subscription->refresh();
+        $this->assertSame(SubscriptionStatus::Active, $subscription->status);
+        $this->assertEquals($subscription->ends_at, $paused->refresh()->expires_at);
+    }
+
+    public function test_paused_ad_placed_in_a_purchase_gets_its_end_when_day_8_starts_the_purchase(): void
+    {
+        $subscription = $this->purchase();
+        $paused = $this->freeAd('paused');
+        $this->move($paused, $subscription)->assertOk();
+
+        $this->travelTo(now()->addDays(8));
+        $this->artisan('subscriptions:tick')->assertSuccessful();
+
+        $subscription->refresh();
+        $this->assertSame(SubscriptionStatus::Active, $subscription->status);
+        $this->assertEquals($subscription->ends_at, $paused->refresh()->expires_at);
+    }
+
     public function test_t_c_e4_06_05_open_revision_stays_open_after_the_move(): void
     {
         $ad = $this->freeAd();
