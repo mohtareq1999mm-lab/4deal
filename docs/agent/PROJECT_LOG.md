@@ -285,3 +285,9 @@ User asked to close the tickets and merge `epic-4` into `dev` and `dev` into `ma
 
 ## 2026-12-16 - Epic 11 and Epic 4 merged to dev and main
 PR #80 (`epic-4` into `dev`, merge commit `c79d1a9`) and PR #81 (`dev` into `main`, merge commit `ca7fa22`), both merged after CI green on every step (PR runs and the push runs on `dev` and `main`). Tickets #60 and #70 closed. Deploy: run `php artisan migrate --force` then `php artisan permissions:sync` (new permissions `packages.manage`, `subscriptions.gift`, `subscriptions.view`); the scheduler must run for hourly `subscriptions:tick`. Open: suspended paid ad at subscription end (needs a product decision), Gmail and Outlook render check, ClickUp lines in `docs/clickup.md` (daily limit). `main` has one merge commit that `dev` lacks (PR merge commit), same as before.
+
+## 2026-12-16 - docs/clickup.md run, all lines done
+
+- Epic 4: 18 BE and TEST sub-tasks to completed; epic, E4-09 and stories E4-01 to E4-08 to in progress; Epic 4 and Epic 11 descriptions say merged to dev (PR #80) and main (PR #81), links point to main. Epic 11: 8 BE and TEST sub-tasks already completed, no change.
+- Epic 5: epic description (spec #71, tickets #72 to #79, merged), three E5-05 renames, six story descriptions with a GitHub line, 21 sub-task descriptions, assignees by role (Mohamed Tareq and Eyad Osama on BE and TEST, Karim FE, Esraa Mohamed UI, all four on epic and stories). About 40 ClickUp calls.
+- docs/epic-5/README.md and tasks.md cleaned (no rename note, assignees line). docs/clickup.md emptied to its header and rule.
