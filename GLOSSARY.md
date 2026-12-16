@@ -200,6 +200,9 @@ A category, with everything under it, where free ads cannot be posted. A package
 **Grace period**
 The 7 days after a subscription ends. Its stopped ads wait; if no new subscription brings them back, they are deleted.
 
+**Stopped ad**
+A paid ad that stopped because its subscription ended. It waits through the grace period and comes back through a new subscription, or is deleted when the grace period runs out.
+
 **Choice window**
 The 2 days a User has to choose which stopped ads come back when a new subscription has fewer places than the ads waiting. Without a choice, the oldest ads that fit come back.
 
