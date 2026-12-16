@@ -26,10 +26,11 @@ Architecture fixes found before the build (review of the code Epic 5 touches):
 - D30: `grant` takes `?array $terms`.
 - Parent class of five Subscriptions notifications and the Ads notifications changed to `AccountNotification` (behaviour identical).
 - The two test files above.
+- One line in Epic 4 `SubscriptionsEndpointTest` (T-C-E4-07-06 now counts `PaymentRequest` rows, because the table exists). One line in Epic 11 `EmailLayoutTest` for the two new mails.
 
 ## Still to build
 
-#79 epic close. (#72 to #78 are built.)
+Nothing. #72 to #78 are built and closed. Code review (2026-12-16) found no hard standards violation. The three spec deviations were fixed in `e5-fix`: `reviewed_at` from `BusinessTime`, a clean `not_found` when the package row is gone at approval, and the PLAN Locks text now matches the code. Refactor smells (duplicated guard, untyped snapshots, `PaymentReviewService` size) were left as judgement calls.
 
 ## Licence rule (D21, D26)
 

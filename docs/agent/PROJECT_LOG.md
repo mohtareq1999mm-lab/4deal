@@ -322,3 +322,9 @@ Added `mpdf/mpdf` 8.3.x (D21; GPL-2.0-only, fine only while the backend runs on 
 
 ## 2026-12-16 - Epic 5 code-review fixes (branch e5-fix)
 PaymentApprovalService and PaymentReviewService set eviewed_at from BusinessTime::now()->utc() (was Carbon::now()). Approval now turns a missing package row (find throws ModelNotFoundException) into ApiException NotFound inside the transaction, so nothing is created. Docblock says why the package is not locked (grant takes frozen terms, D30). PLAN Locks section corrected (one copy; submission locks user then package; approval does not lock the package; notifications queued after commit). Tests: PaymentApprovalTest (reviewed_at from BusinessTime in UTC, package row gone), PaymentRequestRecordsTest (reject reviewed_at). No Epic 4 or Epic 11 code changed.
+
+## 2026-12-16 - Epic 5 closed on epic-5: review fixes merged, docs final
+
+- Merged `e5-fix` (95b8d82, CI run 49750939654 green): `reviewed_at` from `BusinessTime`, clean not_found when the package row is gone, PLAN Locks text matches code.
+- `docs/epic-5/IMPLEMENTATION.md` and `README.md` set to final state. Glossary already has the Epic 5 terms.
+- Still to do: user confirms dev and main merge; ClickUp lines wait for the daily limit.
