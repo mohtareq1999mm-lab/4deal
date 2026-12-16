@@ -39,7 +39,7 @@ class PaymentRequestRecordsTest extends TestCase
         return app(PaymentRequestService::class)->submit($user, Package::factory()->create()->id, self::METHOD_ID, UploadedFile::fake()->image('proof.png', 80, 80));
     }
 
-    public function test_TC_E5_02_04_proof_is_stored_on_the_private_disk(): void
+    public function test_t_c_e5_02_04_proof_is_stored_on_the_private_disk(): void
     {
         $request = $this->submit(User::factory()->create(['status' => UserStatus::Active]));
 
@@ -50,7 +50,7 @@ class PaymentRequestRecordsTest extends TestCase
         $this->assertSame([$request->proof_path], Storage::disk('private')->allFiles());
     }
 
-    public function test_TC_E5_02_10_pending_request_never_changes_by_itself(): void
+    public function test_t_c_e5_02_10_pending_request_never_changes_by_itself(): void
     {
         $request = $this->submit(User::factory()->create(['status' => UserStatus::Active]));
         $before = $request->fresh()->getAttributes();
@@ -64,7 +64,7 @@ class PaymentRequestRecordsTest extends TestCase
         $this->assertSame(PaymentRequestStatus::Pending, $request->fresh()->status);
     }
 
-    public function test_TC_E5_05_09_cancelled_requests_keep_row_and_proof(): void
+    public function test_t_c_e5_05_09_cancelled_requests_keep_row_and_proof(): void
     {
         $user = User::factory()->create(['status' => UserStatus::Active]);
         $request = $this->submit($user);

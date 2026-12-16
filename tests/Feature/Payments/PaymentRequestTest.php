@@ -77,7 +77,7 @@ class PaymentRequestTest extends TestCase
         return PaymentRequest::factory()->create(['user_id' => $user->id, 'package_id' => ($package ?? Package::factory()->create())->id]);
     }
 
-    public function test_TC_E5_02_01_user_submits_a_request_with_one_proof_file(): void
+    public function test_t_c_e5_02_01_user_submits_a_request_with_one_proof_file(): void
     {
         $user = $this->user();
         $package = Package::factory()->create(['price' => 300]);
@@ -94,7 +94,7 @@ class PaymentRequestTest extends TestCase
         $response->assertJsonMissingPath('data.proof_path');
     }
 
-    public function test_TC_E5_02_02_missing_proof_gets_422(): void
+    public function test_t_c_e5_02_02_missing_proof_gets_422(): void
     {
         $package = Package::factory()->create();
 
@@ -104,7 +104,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame(0, PaymentRequest::count());
     }
 
-    public function test_TC_E5_02_03_wrong_type_size_or_magic_bytes_gets_422(): void
+    public function test_t_c_e5_02_03_wrong_type_size_or_magic_bytes_gets_422(): void
     {
         $user = $this->user();
         $fakePng = UploadedFile::fake()->createWithContent('proof.png', 'this is plain text, not an image');
@@ -119,14 +119,14 @@ class PaymentRequestTest extends TestCase
         $this->assertSame([], Storage::disk('private')->allFiles());
     }
 
-    public function test_TC_E5_02_03_a_pdf_with_pdf_magic_bytes_is_accepted(): void
+    public function test_t_c_e5_02_03_a_pdf_with_pdf_magic_bytes_is_accepted(): void
     {
         $pdf = UploadedFile::fake()->createWithContent('proof.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
 
         $this->submit($this->user(), null, ['proof' => $pdf])->assertCreated();
     }
 
-    public function test_TC_E5_02_05_request_freezes_package_snapshot_and_method_copy(): void
+    public function test_t_c_e5_02_05_request_freezes_package_snapshot_and_method_copy(): void
     {
         $package = Package::factory()->create(['price' => 450, 'ads_count' => 7, 'home_page_slots' => 2, 'max_images_per_ad' => 5]);
         $id = $this->submit($this->user(), $package)->assertCreated()->json('data.id');
@@ -142,7 +142,7 @@ class PaymentRequestTest extends TestCase
         $this->assertEquals(['id' => self::METHOD_ID, 'type' => 'manual', 'name' => ['ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'], 'instructions' => ['ar' => 'حوّل', 'en' => 'Transfer'], 'account_number' => '01000000000', 'enabled' => true], $request->method);
     }
 
-    public function test_TC_E5_02_06_package_not_on_sale_gets_409(): void
+    public function test_t_c_e5_02_06_package_not_on_sale_gets_409(): void
     {
         $this->submit($this->user(), Package::factory()->stopped()->create())
             ->assertStatus(409)->assertJsonPath('code', 'packages.not_on_sale');
@@ -151,7 +151,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame([], Storage::disk('private')->allFiles());
     }
 
-    public function test_TC_E5_02_07_second_pending_request_for_same_package_gets_409(): void
+    public function test_t_c_e5_02_07_second_pending_request_for_same_package_gets_409(): void
     {
         $user = $this->user();
         $package = Package::factory()->create();
@@ -163,7 +163,7 @@ class PaymentRequestTest extends TestCase
         $this->assertCount(1, Storage::disk('private')->allFiles());
     }
 
-    public function test_TC_E5_02_08_pending_requests_for_different_packages_are_allowed(): void
+    public function test_t_c_e5_02_08_pending_requests_for_different_packages_are_allowed(): void
     {
         $user = $this->user();
         $package = Package::factory()->create();
@@ -176,7 +176,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame(3, PaymentRequest::count());
     }
 
-    public function test_TC_E5_02_09_eleventh_request_in_an_hour_is_throttled(): void
+    public function test_t_c_e5_02_09_eleventh_request_in_an_hour_is_throttled(): void
     {
         $user = $this->user();
 
@@ -188,7 +188,7 @@ class PaymentRequestTest extends TestCase
         $this->submit($this->user())->assertCreated();
     }
 
-    public function test_TC_E5_02_11_owner_lists_and_reads_own_requests_and_proof(): void
+    public function test_t_c_e5_02_11_owner_lists_and_reads_own_requests_and_proof(): void
     {
         $user = $this->user();
         $first = $this->submit($user)->json('data.id');
@@ -205,7 +205,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame('nosniff', $proof->headers->get('X-Content-Type-Options'));
     }
 
-    public function test_TC_E5_02_12_another_users_request_or_proof_gets_404(): void
+    public function test_t_c_e5_02_12_another_users_request_or_proof_gets_404(): void
     {
         $this->getJson('/api/v1/me/payment-requests')->assertUnauthorized();
         $id = $this->submit($this->user())->json('data.id');
@@ -216,7 +216,7 @@ class PaymentRequestTest extends TestCase
         $this->actingAsUser($other)->getJson('/api/v1/me/payment-requests/999999')->assertNotFound();
     }
 
-    public function test_TC_E5_01_08_request_with_disabled_method_gets_422(): void
+    public function test_t_c_e5_01_08_request_with_disabled_method_gets_422(): void
     {
         $user = $this->user();
 
@@ -228,7 +228,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame([], Storage::disk('private')->allFiles());
     }
 
-    public function test_TC_E5_05_05_owner_cancels_a_pending_request_and_it_is_audited(): void
+    public function test_t_c_e5_05_05_owner_cancels_a_pending_request_and_it_is_audited(): void
     {
         $user = $this->user();
         $request = $this->pendingFor($user);
@@ -241,7 +241,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame([ActorType::User->value, $user->id], [$entry->actor_type, $entry->actor_id]);
     }
 
-    public function test_TC_E5_05_06_new_request_for_the_same_package_after_cancel_works(): void
+    public function test_t_c_e5_05_06_new_request_for_the_same_package_after_cancel_works(): void
     {
         $user = $this->user();
         $package = Package::factory()->create();
@@ -251,7 +251,7 @@ class PaymentRequestTest extends TestCase
         $this->submit($user, $package)->assertCreated();
     }
 
-    public function test_TC_E5_05_07_cancelling_a_final_request_gets_409(): void
+    public function test_t_c_e5_05_07_cancelling_a_final_request_gets_409(): void
     {
         $user = $this->user();
 
@@ -266,7 +266,7 @@ class PaymentRequestTest extends TestCase
         $this->assertSame(0, AuditEntry::where('event', 'payment.cancelled')->count());
     }
 
-    public function test_TC_E5_05_08_cancelling_another_users_request_gets_404(): void
+    public function test_t_c_e5_05_08_cancelling_another_users_request_gets_404(): void
     {
         $request = $this->pendingFor($this->user());
 

@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Audit\Enums\ActorType;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Audit\Repositories\AuditEntryRepository;
-use Modules\Identity\Models\User;
 use Modules\Audit\Support\AuditMasker;
+use Modules\Identity\Models\User;
 
 /**
  * Writes one audit entry. Call it inside the same DB::transaction as the
