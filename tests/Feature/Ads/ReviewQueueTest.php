@@ -4,16 +4,16 @@ namespace Tests\Feature\Ads;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdApproved;
 use Modules\Ads\Events\AdRejected;
-use Modules\Ads\Mail\AdApprovedMail;
-use Modules\Ads\Mail\AdRejectedMail;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdRevision;
+use Modules\Ads\Notifications\AdApprovedNotification;
+use Modules\Ads\Notifications\AdRejectedNotification;
 use Modules\Ads\Services\AllowanceService;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
@@ -185,7 +185,7 @@ class ReviewQueueTest extends TestCase
 
     public function test_t_c_e3_02_06_owner_is_emailed_and_events_fire_after_commit(): void
     {
-        Mail::fake();
+        Notification::fake();
         Event::fake([AdApproved::class, AdRejected::class]);
         $approved = $this->pendingAd();
         $rejected = $this->pendingAd();
@@ -193,13 +193,13 @@ class ReviewQueueTest extends TestCase
         $this->reviewer()->postJson("/api/v1/admin/ads/{$approved->id}/approve")->assertOk();
         $this->reviewer()->postJson("/api/v1/admin/ads/{$rejected->id}/reject", ['reason' => 'مخالف'])->assertOk();
 
-        Mail::assertQueued(AdApprovedMail::class, fn (AdApprovedMail $mail): bool => $mail->hasTo(User::query()->find($approved->user_id)->email));
-        Mail::assertQueued(AdRejectedMail::class, fn (AdRejectedMail $mail): bool => $mail->hasTo(User::query()->find($rejected->user_id)->email) && $mail->reason === 'مخالف');
+        Notification::assertSentTo(User::query()->find($approved->user_id), AdApprovedNotification::class);
+        Notification::assertSentTo(User::query()->find($rejected->user_id), AdRejectedNotification::class, fn (AdRejectedNotification $notification): bool => $notification->reason === 'مخالف');
         Event::assertDispatched(AdApproved::class, fn (AdApproved $event): bool => $event->adId === $approved->id);
         Event::assertDispatched(AdRejected::class, fn (AdRejected $event): bool => $event->adId === $rejected->id && $event->reason === 'مخالف');
 
         $this->reviewer()->postJson("/api/v1/admin/ads/{$approved->id}/approve")->assertStatus(409);
-        Mail::assertQueuedCount(2);
+        Notification::assertCount(2);
         Event::assertDispatchedTimes(AdApproved::class, 1);
     }
 

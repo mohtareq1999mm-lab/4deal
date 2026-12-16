@@ -29,7 +29,7 @@ Invoke by exact installed name. Not every on-disk skill is invocable in every se
 | Break work into issues | `to-tickets` |
 | Terms and decisions | `domain-modeling` |
 
-Do not run a full spec workflow for a trivial change. Issue tracker and label config live in `docs/agents/`.
+`implement-spec` always follows `IMPLEMENT_SPEC.md` in this folder. Do not run a full spec workflow for a trivial change. Issue tracker and label config live in `docs/agents/`.
 
 ## Selection rule
 

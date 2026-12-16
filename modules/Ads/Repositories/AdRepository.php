@@ -2,6 +2,7 @@
 
 namespace Modules\Ads\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Models\Ad;
@@ -35,7 +36,7 @@ interface AdRepository
     public function addMedia(Ad $ad, array $rows): void;
 
     /**
-     * The ads of a user that can hold a slot: not soft-deleted and not rejected (D7). Only the columns the slot rule
+     * The free ads of a user that can hold a slot: not soft-deleted, not rejected and not paid (D7; a paid ad holds a place in its subscription). Only the columns the slot rule
      * reads are loaded; AllowanceService decides which of them really hold one.
      *
      * @return Collection<int, Ad>
@@ -120,7 +121,36 @@ interface AdRepository
     public function createRevision(Ad $ad, array $attributes): AdRevision;
 
     /**
-     * Soft deletes the ad.
+     * Soft deletes the ad. A paid ad gives up its place in the subscription first (the unique index counts deleted rows).
      */
     public function delete(Ad $ad): void;
+
+    /**
+     * The live and paused ads of a subscription, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function publishedInSubscriptionForUpdate(int $subscriptionId): Collection;
+
+    /**
+     * The pending ads of a subscription, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function pendingInSubscriptionForUpdate(int $subscriptionId): Collection;
+
+    /**
+     * The ads the end of a subscription stopped (`stopped_at` set, not deleted) that belong to the user, oldest first by
+     * first publication (a never published ad by its submission), then id; locked. Call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function stoppedOfUserForUpdate(int $userId): Collection;
+
+    /**
+     * Every stopped ad of every user whose clock started at or before `$at`, locked; call inside a transaction.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function stoppedSinceForUpdate(CarbonInterface $at): Collection;
 }

@@ -4,6 +4,7 @@ namespace Modules\Ads;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -20,9 +21,11 @@ use Modules\Ads\Repositories\EloquentMediaUploadRepository;
 use Modules\Ads\Repositories\EloquentPublicAdRepository;
 use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Ads\Repositories\PublicAdRepository;
+use Modules\Ads\Services\StoppedAdService;
 use Modules\Ads\Support\AdCategoryUsage;
 use Modules\Ads\Support\AdLocationUsage;
 use Modules\Catalog\Contracts\CategoryUsage;
+use Modules\Subscriptions\Events\SubscriptionGranted;
 
 class AdsServiceProvider extends ServiceProvider
 {
@@ -42,6 +45,8 @@ class AdsServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/Views', 'ads');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class]);
+
+        Event::listen(SubscriptionGranted::class, fn (SubscriptionGranted $event) => app(StoppedAdService::class)->returnAfterGrant($event->subscription));
 
         RateLimiter::for('ad-contact', fn (Request $request) => Limit::perMinute(30)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('ad-uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));

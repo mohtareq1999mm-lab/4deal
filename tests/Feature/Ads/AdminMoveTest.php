@@ -4,14 +4,14 @@ namespace Tests\Feature\Ads;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Events\AdMoved;
-use Modules\Ads\Mail\AdMovedMail;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdFieldValue;
 use Modules\Ads\Models\AdMoveBatch;
 use Modules\Ads\Models\AdRevision;
+use Modules\Ads\Notifications\AdMovedNotification;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\CategoryField;
@@ -122,13 +122,13 @@ class AdminMoveTest extends TestCase
 
     public function test_t_c_e3_07_04_owner_is_emailed_after_a_single_move(): void
     {
-        Mail::fake();
+        Notification::fake();
         $ad = Ad::factory()->live()->create(['category_id' => $this->leaf()->id]);
 
         $this->mover()->postJson("/api/v1/admin/ads/{$ad->id}/move", ['category_id' => $this->leaf()->id])->assertOk();
 
-        Mail::assertQueued(AdMovedMail::class, fn (AdMovedMail $mail): bool => $mail->hasTo($ad->user->email) && $mail->adTitle === $ad->title);
-        Mail::assertQueuedCount(1);
+        Notification::assertSentTo($ad->user, AdMovedNotification::class, fn (AdMovedNotification $notification): bool => $notification->adTitle === $ad->title);
+        Notification::assertCount(1);
     }
 
     public function test_t_c_e3_07_05_move_is_audited_and_ad_moved_fires(): void
@@ -160,7 +160,7 @@ class AdminMoveTest extends TestCase
 
     public function test_t_c_e3_07_09_batch_move_of_a_selection_reports_failures(): void
     {
-        Mail::fake();
+        Notification::fake();
         $target = $this->leaf();
         $first = Ad::factory()->live()->create(['category_id' => $this->leaf()->id]);
         $second = Ad::factory()->create(['category_id' => $this->leaf()->id]);

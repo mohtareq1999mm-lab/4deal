@@ -79,11 +79,11 @@ class AllowanceService
     }
 
     /**
-     * When an expired ad can be renewed (D12, D13); null when it cannot be, or renewal is off.
+     * When an expired ad can be renewed (D12, D13); null when it cannot be, renewal is off, or the ad is paid (D14: a package renews it).
      */
     public function renewableAt(Ad $ad): ?CarbonImmutable
     {
-        if ($ad->status !== AdStatus::Expired || $ad->published_at === null || ! $this->renewalIsOn()) {
+        if ($ad->status !== AdStatus::Expired || $ad->published_at === null || $ad->subscription_id !== null || ! $this->renewalIsOn()) {
             return null;
         }
 

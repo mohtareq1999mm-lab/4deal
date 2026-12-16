@@ -36,6 +36,8 @@ class StoreCategoryRequest extends RenameCategoryRequest
              * @example 3
              */
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
+            /** Restricted category: free ads are refused in it and under it. Default false. */
+            'restricted' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -47,12 +47,13 @@ class AdInput
      * links) and `gallery` (upload ids). Values of fields that are not in the form are dropped.
      *
      * @param  array<string, mixed>  $input
+     * @param  array{images: int|null, videos: int|null}|null  $caps  Media counts of a paid ad (the subscription's limits).
      * @return array{title: string, description: string, price: int|null, area_id: int, phone: string|null, whatsapp: string|null, show_phone: bool, show_whatsapp: bool, values: array<int, mixed>, gallery: list<int>}
      *
      * @throws ValidationException
      * @throws ApiException
      */
-    public function validateFor(Category $category, array $input): array
+    public function validateFor(Category $category, array $input, ?array $caps = null): array
     {
         foreach (['phone', 'whatsapp'] as $key) {
             $number = $input[$key] ?? null;
@@ -60,7 +61,7 @@ class AdInput
         }
 
         $input['values'] = (array) ($input['values'] ?? []) + (array) ($input['media'] ?? []);
-        $validator = Validator::make($input, Arr::except(self::commonRules(), ['values', 'media']) + $this->fields->rules($category) + $this->fields->galleryRules($category));
+        $validator = Validator::make($input, Arr::except(self::commonRules(), ['values', 'media']) + $this->fields->rules($category, $caps) + $this->fields->galleryRules($category, caps: $caps));
         $validator->after(function ($validator) use ($category, $input): void {
             foreach ($this->fields->missingRequired($category, $input['values']) as $fieldId) {
                 if (! $validator->errors()->has("values.$fieldId")) {

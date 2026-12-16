@@ -65,6 +65,11 @@ enum ErrorCode: string
     case AdsRenewNotYet = 'ads.renew_not_yet';
     case AdsRevisionPending = 'ads.revision_pending';
     case AdsNeedsEdit = 'ads.needs_edit';
+    case AdsFreeResubmitNotAllowed = 'ads.free_resubmit_not_allowed';
+    case SubscriptionsNoAdsLeft = 'subscriptions.no_ads_left';
+    case SubscriptionsNotStarted = 'subscriptions.not_started';
+    case SubscriptionsEnded = 'subscriptions.ended';
+    case SubscriptionsNoHomePageLeft = 'subscriptions.no_home_page_left';
     case MediaInvalidUpload = 'media.invalid_upload';
     case ServerError = 'server.error';
 
@@ -74,7 +79,7 @@ enum ErrorCode: string
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::AdsContactRequired, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
-            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot => 409,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot, self::AdsFreeResubmitNotAllowed, self::SubscriptionsNoAdsLeft, self::SubscriptionsNotStarted, self::SubscriptionsEnded, self::SubscriptionsNoHomePageLeft => 409,
             self::AdsNeedsEdit => 422,
             self::AdsDeleteNotAllowed, self::AdsRenewalDisabled, self::AdsRenewNotYet, self::AdsRevisionPending => 409,
             self::CannotEditOwnRoles,self::CannotGrantUnheldPermission, self::RoleLocked => 403,

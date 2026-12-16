@@ -79,7 +79,14 @@ return [
         'renew_not_yet' => 'This ad cannot be renewed yet. Check the renewal date.',
         'revision_pending' => 'This ad has changes waiting for review. Wait for the decision before renewing.',
         'needs_edit' => 'Edit the ad and fill in the missing fields before renewing it.',
+        'free_resubmit_not_allowed' => 'This ad cannot be resubmitted as a free ad.',
         'contact_required' => 'Add at least one phone or WhatsApp number and choose to show it.',
+    ],
+    'subscriptions' => [
+        'no_ads_left' => 'This subscription has no ads left. Choose another subscription or wait for an ad to be rejected.',
+        'not_started' => 'This subscription has not started yet. You can post ads in it from its start date.',
+        'ended' => 'This subscription has ended.',
+        'no_home_page_left' => 'All the home page places of this subscription are in use. Switch another ad off first.',
     ],
     'media' => [
         'invalid_upload' => 'One of the uploaded files is missing, already used, too large or not an allowed format. Upload it again.',

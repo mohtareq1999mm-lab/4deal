@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Events\AdExpired;
 use Modules\Ads\Events\AdPurged;
+use Modules\Ads\Notifications\AdExpiredNotification;
 use Modules\Ads\Repositories\AdLifecycleRepository;
 use Modules\Ads\Repositories\AdRepository;
 
@@ -38,6 +39,7 @@ class AdRetentionService
 
                 $ad->status->assertCanMoveTo(AdStatus::Expired);
                 $this->ads->update($ad, ['status' => AdStatus::Expired]);
+                $ad->user->notify(new AdExpiredNotification($ad->id, $ad->title));
                 AdExpired::dispatch($ad->id, $ad->user_id);
 
                 return true;

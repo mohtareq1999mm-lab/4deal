@@ -16,6 +16,14 @@ class BusinessTime
         return CarbonImmutable::now($this->timezone());
     }
 
+    /**
+     * The same instant on the business clock, for showing it to people.
+     */
+    public function local(CarbonInterface $at): CarbonImmutable
+    {
+        return CarbonImmutable::instance($at)->setTimezone($this->timezone());
+    }
+
     public function startOfDay(CarbonInterface $at): CarbonImmutable
     {
         return CarbonImmutable::instance($at)->setTimezone($this->timezone())->startOfDay();
