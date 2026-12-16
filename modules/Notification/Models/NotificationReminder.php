@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $subject_type
  * @property string $subject_id
  * @property string $milestone
- * @property CarbonImmutable $sent_at
+ * @property CarbonImmutable $claimed_at
+ * @property string|null $notification_id
+ * @property CarbonImmutable|null $sent_at
  */
 class NotificationReminder extends Model
 {
@@ -19,6 +21,6 @@ class NotificationReminder extends Model
 
     protected function casts(): array
     {
-        return ['sent_at' => 'immutable_datetime'];
+        return ['claimed_at' => 'immutable_datetime', 'sent_at' => 'immutable_datetime'];
     }
 }

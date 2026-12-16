@@ -10,6 +10,7 @@ use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Services\CategoryTree;
+use Modules\Notification\Models\NotificationReminder;
 use Tests\Support\BuildsStoppedAds;
 use Tests\TestCase;
 
@@ -168,6 +169,9 @@ class StoppedAdsTest extends TestCase
         $this->tick();
         $this->tick();
         $this->assertSame(['ads_choice_open', 'ads_choice_24h'], $this->adsEvents());
+
+        // Notification::fake() delivers nothing, so mark the claims delivered the way NotificationSent does.
+        NotificationReminder::query()->update(['sent_at' => now()]);
 
         $this->travelTo($opened->copy()->addHours(42));
         $this->tick();

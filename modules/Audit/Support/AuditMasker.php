@@ -3,11 +3,13 @@
 namespace Modules\Audit\Support;
 
 /**
- * Removes secrets and partly masks emails and mobile numbers in audit values.
+ * Removes secrets and proof of payment file paths, and partly masks emails, mobile numbers and payment account numbers in audit values.
  */
 class AuditMasker
 {
-    private const SECRET_PATTERN = '/password|token|secret|otp|backup_code|verification_code|^code$/i';
+    private const SECRET_PATTERN = '/password|token|secret|otp|backup_code|verification_code|^code$|^proof/i';
+
+    private const ACCOUNT_PATTERN = '/account_number|iban/i';
 
     private const CONTACT_PATTERN = '/email|mobile|phone|whatsapp/i';
 
@@ -26,7 +28,9 @@ class AuditMasker
                 continue;
             }
 
-            if (is_array($value)) {
+            if (is_string($value) && preg_match(self::ACCOUNT_PATTERN, $key)) {
+                $masked[$key] = str_repeat('*', max(0, mb_strlen($value) - 4)).mb_substr($value, -4);
+            } elseif (is_array($value)) {
                 $masked[$key] = $this->mask($value);
             } elseif (is_string($value) && (preg_match(self::CONTACT_PATTERN, $key) || $this->isContactSettingValue($key, $values))) {
                 $masked[$key] = str_contains($value, '@') ? $this->maskEmail($value) : $this->maskMobile($value);

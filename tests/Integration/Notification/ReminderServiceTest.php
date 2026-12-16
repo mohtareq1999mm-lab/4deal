@@ -2,7 +2,11 @@
 
 namespace Tests\Integration\Notification;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\Queue;
 use Modules\Identity\Models\User;
 use Modules\Notification\Models\NotificationReminder;
 use Modules\Notification\Notifications\TestNotification;
@@ -97,4 +101,44 @@ class ReminderServiceTest extends TestCase
         $this->assertSame(0, NotificationReminder::count());
         $this->assertTrue($this->send($user));
     }
+
+    private function queuedNotification(): TestNotification
+    {
+        return new QueuedTestNotification('queued');
+    }
+
+    public function test_queued_send_that_never_delivers_is_retried_after_the_lease_and_not_before(): void
+    {
+        $user = User::factory()->create();
+        Queue::fake();
+
+        $this->assertTrue(app(ReminderService::class)->sendOnce($user, 'm', $this->queuedNotification()));
+        // Two calls at once, or a second call while the job may still run: one send.
+        $this->assertFalse(app(ReminderService::class)->sendOnce($user, 'm', $this->queuedNotification()));
+        Queue::assertPushed(SendQueuedNotifications::class, 1);
+        $this->assertNull(NotificationReminder::first()->sent_at);
+
+        // The job failed for good and nothing was delivered: the reminder is not lost.
+        $this->travelTo(now()->addHours(3));
+        $this->assertTrue(app(ReminderService::class)->sendOnce($user, 'm', $this->queuedNotification()));
+        Queue::assertPushed(SendQueuedNotifications::class, 2);
+        $this->assertSame(1, NotificationReminder::count());
+    }
+
+    public function test_delivered_queued_send_is_never_repeated(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertTrue(app(ReminderService::class)->sendOnce($user, 'm', $this->queuedNotification()));
+        $this->assertNotNull(NotificationReminder::first()->sent_at);
+
+        $this->travelTo(now()->addDays(2));
+        $this->assertFalse(app(ReminderService::class)->sendOnce($user, 'm', $this->queuedNotification()));
+        $this->assertSame(1, $user->notifications()->count());
+    }
+}
+
+class QueuedTestNotification extends TestNotification implements ShouldQueue
+{
+    use Queueable;
 }
