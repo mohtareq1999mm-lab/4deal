@@ -6,6 +6,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
@@ -102,6 +103,7 @@ class PaymentApprovalTest extends TestCase
 
     public function test_t_c_e5_06_01_invoice_exists_only_after_approval(): void
     {
+        Queue::fake(); // The PDF job is #78: until it runs the invoice has no file.
         $request = PaymentRequest::factory()->create();
         $this->assertSame(0, Invoice::count());
 
