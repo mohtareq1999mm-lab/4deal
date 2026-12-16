@@ -183,7 +183,7 @@ A file the owner sends straight to storage before saving the ad. An upload never
 A paid offer the Admin sells: a number of ads, a period, and rights (where its ads may appear and which restricted categories they may enter). The free allowance is not a package.
 
 **Subscription**
-One User's copy of a package, from a purchase or an Admin gift. It is approved (not started), active or ended. Later changes to the package do not change it. A User may hold several at once.
+One User's copy of a package, from a purchase or an Admin gift. A purchase is created when a payment request is approved. It is approved (not started), active or ended. Later changes to the package do not change it. A User may hold several at once.
 
 **Gift**
 A subscription the Admin gives a User, running exactly from the start date to the end date the Admin chose. No payment is involved.
@@ -214,3 +214,15 @@ A message about a change that concerns a User, shown in the app and sent by emai
 
 **Reminder**
 A Notification sent at a set point before or after a date, such as seven days before a subscription ends. Each reminder is sent once for its subject and point, even if the schedule runs twice.
+
+**Payment method**
+A way to pay outside the platform, such as a mobile wallet, with instructions and an account number. The Admin turns each one on or off.
+
+**Payment request**
+A User's request to buy a package, with proof of payment. It is pending, approved, rejected or cancelled. Only the Admin approves or rejects it; only its owner cancels it while it is pending.
+
+**Proof of payment**
+The file a User sends with a payment request to show that they paid. It is kept and never deleted.
+
+**Invoice**
+The record of an approved payment request, with a sequential number. It never changes after it is issued. It is an internal document, not a tax invoice, and has no tax lines.
