@@ -277,3 +277,6 @@ The user asked for a file that holds ClickUp changes that could not be made (dai
 
 ## 2026-12-16 - Local databases dropped
 On the user's request (confirmed) dropped 36 local MySQL databases on 127.0.0.1:3284: `4deal`, `4deal_testing` and every `4deal_*` test or ticket database, plus `catch_verify`. MySQL system databases kept. To work locally again: create `4deal` and `4deal_testing`, then `php artisan migrate --seed`; every ticket database was throwaway.
+
+## 2026-12-16 - Epic 5 ClickUp work added to docs/clickup.md
+ClickUp daily limit reached, so the approved Epic 5 ClickUp changes wait in `docs/clickup.md`: epic description with #71 and #72 to #79, three E5-05 renames, GitHub lines in the six stories, the 21 sub-task descriptions, assignees by role, then the `epic-5-plan` doc cleanup. Nothing changed in ClickUp.
