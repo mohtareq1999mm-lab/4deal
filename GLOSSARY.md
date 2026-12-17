@@ -219,7 +219,7 @@ A Notification sent at a set point before or after a date, such as seven days be
 A way to pay outside the platform, such as a mobile wallet, with instructions and an account number. The Admin turns each one on or off.
 
 **Payment request**
-A User's request to buy a package, with proof of payment. It is pending, approved, rejected or cancelled. Only the Admin approves or rejects it; only its owner cancels it while it is pending.
+A User's request to buy a package. It carries proof of payment, unless a coupon leaves nothing to pay. It is pending, approved, rejected or cancelled. Only the Admin approves or rejects it; only its owner cancels it while it is pending.
 
 **Proof of payment**
 The file a User sends with a payment request to show that they paid. It is kept and never deleted.

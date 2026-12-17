@@ -29,7 +29,7 @@ TEST subtasks are peer tests: run by someone other than the author. Write test c
 Decisions: D12, D14 in [PLAN.md](PLAN.md).
 
 - `GET admin/coupons` (`coupons.view`): paged; filters `partner_id`, `batch_id` and `status`; `meta` holds the counts by status for the current filter.
-- Status of a coupon, first match wins: `disabled` (coupon or batch disabled); `used` (at least one confirmed use); `reserved` (at least one reserved use); `expired` (end date passed; worked out, not stored); `unused`. Each coupon also shows its uses left.
+- Status of a coupon, first match wins: `used` (at least one confirmed use); `reserved` (at least one reserved use); `disabled` (coupon or batch disabled); `expired` (end date passed; worked out, not stored); `unused`. Each coupon also shows its uses left. A used coupon stays counted as `used` after it is disabled; a coupon both disabled and expired shows `disabled`.
 - `GET admin/coupons/{id}` (`coupons.view`): batch, partner, status, uses left, and each use with the User's name, email and mobile, the payment request id, the use state and the reserved, confirmed or released times.
 - A partner has no login in Release 1.
 
@@ -41,6 +41,6 @@ Criterion numbers refer to the bullets of "Criteria as decided", in order. Write
 |---|---|---|---|
 | TC-E6-05-01 | 1 | Feature | `test_TC_E6_05_01_list_filters_by_partner_batch_and_status` |
 | TC-E6-05-02 | 1, 2 | Feature | `test_TC_E6_05_02_counts_match_the_coupons_after_reserve_confirm_and_release` |
-| TC-E6-05-03 | 2 | Unit | `test_TC_E6_05_03_status_follows_the_order_disabled_used_reserved_expired_unused` |
+| TC-E6-05-03 | 2 | Unit | `test_TC_E6_05_03_status_follows_the_order_used_reserved_disabled_expired_unused` |
 | TC-E6-05-04 | 3 | Feature | `test_TC_E6_05_04_coupon_detail_shows_who_used_it_and_when` |
 | TC-E6-05-05 | 1, 3 | Feature | `test_TC_E6_05_05_dashboard_needs_coupons_view` |
