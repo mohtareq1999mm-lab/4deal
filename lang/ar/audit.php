@@ -46,5 +46,13 @@ return [
         'phone' => 'الهاتف',
         'note' => 'ملاحظة',
         'is_hidden' => 'مخفي',
+        'quantity' => 'الكمية',
+        'prefix' => 'البادئة',
+        'digits' => 'عدد الأرقام',
+        'discount_type' => 'نوع الخصم',
+        'discount_value' => 'قيمة الخصم',
+        'uses_per_coupon' => 'عدد استخدامات الكوبون',
+        'package_ids' => 'الباقات',
+        'partner_id' => 'الشريك',
     ],
 ];

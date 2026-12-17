@@ -28,9 +28,9 @@ class PartnerResource extends JsonResource
             'email' => $partner->email,
             'note' => $partner->note,
             'is_hidden' => $partner->is_hidden,
-            // shortcut: batches and coupons do not exist yet, so every count is 0; #91 (batches) and #93 (uses) fill them.
-            'batches_count' => 0,
-            'coupon_counts' => ['unused' => 0, 'reserved' => 0, 'used' => 0, 'expired' => 0, 'disabled' => 0],
+            // Set by PartnerService::withCounts. shortcut: reserved and used read 0 until coupon uses exist (#93).
+            'batches_count' => $partner->getAttribute('batches_count'),
+            'coupon_counts' => $partner->getAttribute('coupon_counts'),
         ];
     }
 }
