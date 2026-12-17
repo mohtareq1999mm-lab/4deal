@@ -22,7 +22,7 @@ use Modules\Identity\Models\User;
  * @property array{ar: string, en: ?string} $package_name
  * @property int $ads_count
  * @property int $period_days
- * @property array{ar: string, en: ?string} $method_name
+ * @property array{ar: string, en: ?string}|null $method_name Null when the request had no method (Epic 6, D13).
  * @property int $price
  * @property int $discount
  * @property int $total

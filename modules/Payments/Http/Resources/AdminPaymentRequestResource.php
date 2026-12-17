@@ -36,7 +36,7 @@ class AdminPaymentRequestResource extends JsonResource
             'user' => ['id' => $paymentRequest->user_id, 'name' => $paymentRequest->user?->name, 'email' => $paymentRequest->user?->email],
             'package_id' => $paymentRequest->package_id,
             'package_name' => ($name[app()->getLocale()] ?? null) ?: ($name['ar'] ?? ''),
-            'method' => PaymentMethod::fromArray($paymentRequest->method)->forLanguage(app()->getLocale()),
+            'method' => $paymentRequest->method === null ? null : PaymentMethod::fromArray($paymentRequest->method)->forLanguage(app()->getLocale()),
             'price' => $paymentRequest->price,
             'discount' => $paymentRequest->discount,
             'total' => $paymentRequest->total,

@@ -20,8 +20,8 @@ use Modules\Payments\Enums\PaymentRequestStatus;
  * @property int $package_id
  * @property PaymentRequestStatus $status
  * @property array<string, mixed> $package_snapshot `name` plus every field of `Subscription::COPIED_FIELDS`.
- * @property string $method_id
- * @property array{id: string, type: string, name: array{ar: string, en: ?string}, instructions: array{ar: string, en: ?string}, account_number: string, enabled: bool} $method
+ * @property string|null $method_id Null on a full-discount request (Epic 6, D13).
+ * @property array{id: string, type: string, name: array{ar: string, en: ?string}, instructions: array{ar: string, en: ?string}, account_number: string, enabled: bool}|null $method
  * @property int $price
  * @property int $discount
  * @property int $total
