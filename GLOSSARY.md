@@ -226,3 +226,15 @@ The file a User sends with a payment request to show that they paid. It is kept 
 
 **Invoice**
 The record of an approved payment request, with a sequential number. It never changes after it is issued. It is an internal document, not a tax invoice, and has no tax lines.
+
+**Partner**
+A business that made a coupon deal with 4Deal, such as a restaurant chain. A partner can be hidden. It has no login.
+
+**Coupon**
+One code a User enters when buying a package to get a discount. It belongs to one coupon batch and can be used a limited number of times, once per User.
+
+**Coupon batch**
+A set of coupons made at once for one partner, with the same discount, dates, packages and limits.
+
+**Coupon use**
+One claim on a coupon by a payment request. It is reserved when the request is sent, confirmed when the payment is approved, and released when the request is rejected or cancelled.
