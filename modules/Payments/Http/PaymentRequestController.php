@@ -19,24 +19,26 @@ class PaymentRequestController extends Controller
     /**
      * Send a payment request
      *
-     * Multipart. Pick a package that is on sale and an enabled payment method from `GET /payment-methods`, pay outside the platform, and send one proof file (JPG, PNG, WEBP or PDF, up to 5 MB, checked by its content). The request freezes the package name, price and terms and a copy of the method, so a later package or method change does not touch it. It stays `pending` until an Admin acts or you cancel it; it never changes by itself. Only one pending request per package; requests for different packages are allowed, and so is buying a package you already hold. At most 10 requests an hour.
+     * Multipart. Pick a package that is on sale and an enabled payment method from `GET /payment-methods`, pay outside the platform, and send one proof file (JPG, PNG, WEBP or PDF, up to 5 MB, checked by its content). The request freezes the package name, price and terms and a copy of the method, so a later package or method change does not touch it. It stays `pending` until an Admin acts or you cancel it; it never changes by itself. Only one pending request per package; requests for different packages are allowed, and so is buying a package you already hold. At most 10 requests an hour. An optional `coupon_code` (spaces and letter case ignored) takes the coupon discount off the price: the request stores `price`, `discount` and `total` and freezes the coupon code and its discount terms, and reserves one use of the coupon until an Admin approves (confirmed) or rejects, or you cancel (released). One coupon per request. A wrong code counts as one of 5 wrong attempts per user in 15 minutes, shared with `POST /me/coupons/check`.
      *
      * **Permission:** signed-in user (user bearer token); no Admin permission.
      *
      * **Errors**
      *
      * - 422 `validation.failed`: a missing or unknown `package_id`, a missing, unknown or disabled `method_id`, a missing proof, or a proof that is too big or not a JPG, PNG, WEBP or PDF.
+     * - 422 `coupons.invalid`, `coupons.expired`, `coupons.wrong_package`, `coupons.used_up`: the coupon is unknown, disabled or not started; past its end date; not for this package; or has no uses left or you already hold a use of it.
      * - 409 `packages.not_on_sale`: the package is not on sale.
      * - 409 `payments.request_pending`: you already have a pending request for this package.
+     * - 429 `auth.too_many_attempts`: 5 wrong coupon codes in 15 minutes.
      * - 429 `http.too_many_requests`: more than 10 requests in an hour.
      *
-     * **Tests:** TC-E5-02-01 to 09, TC-E5-01-08.
+     * **Tests:** TC-E5-02-01 to 09, TC-E5-01-08, TC-E6-03-01 to 13, TC-E6-04-01 to 08.
      *
-     * @errors validation.failed packages.not_on_sale payments.request_pending http.too_many_requests auth.unauthenticated
+     * @errors validation.failed coupons.invalid coupons.expired coupons.wrong_package coupons.used_up packages.not_on_sale payments.request_pending http.too_many_requests auth.too_many_attempts auth.unauthenticated
      */
     public function store(SubmitPaymentRequestRequest $request): JsonResponse
     {
-        $paymentRequest = $this->requests->submit($this->user($request), $request->integer('package_id'), (string) $request->input('method_id'), $request->file('proof'));
+        $paymentRequest = $this->requests->submit($this->user($request), $request->integer('package_id'), (string) $request->input('method_id'), $request->file('proof'), $request->input('coupon_code'));
 
         return ApiResponse::success(new PaymentRequestResource($paymentRequest), status: 201);
     }

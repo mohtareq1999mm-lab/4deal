@@ -25,6 +25,10 @@ use Modules\Payments\Enums\PaymentRequestStatus;
  * @property int $price
  * @property int $discount
  * @property int $total
+ * @property int|null $coupon_id The coupon used, frozen with its code and discount terms (Epic 6, D8).
+ * @property string|null $coupon_code
+ * @property string|null $coupon_discount_type percent or
+ * @property int|null $coupon_discount_value
  * @property string $proof_path
  * @property string|null $rejection_reason
  * @property int|null $reviewed_by Admin id.

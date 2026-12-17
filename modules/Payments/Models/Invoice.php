@@ -26,6 +26,10 @@ use Modules\Identity\Models\User;
  * @property int $price
  * @property int $discount
  * @property int $total
+ * @property int|null $coupon_id The coupon used, frozen with its code and discount terms (Epic 6, D8).
+ * @property string|null $coupon_code
+ * @property string|null $coupon_discount_type percent or
+ * @property int|null $coupon_discount_value
  * @property string $locale
  * @property string|null $signature_path Path on the private disk, as it was when the invoice was issued.
  * @property Carbon $issued_at

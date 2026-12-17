@@ -245,7 +245,7 @@ class CouponBatchesEndpointTest extends TestCase
         $admin->postJson("/api/v1/admin/partners/$partner->id/hide")->assertOk();
         $admin->postJson('/api/v1/admin/coupon-batches', $this->body($partner, $package))->assertStatus(422)->assertJsonValidationErrors('partner_id');
 
-        // "Still work": the batch stays unused and undisabled; using a coupon is #93.
+        // "Still work": the batch stays unused and undisabled; using one is in CouponPurchaseTest (TC-E6-01-04).
         $admin->getJson("/api/v1/admin/coupon-batches/$id")->assertOk()->assertJsonPath('data.is_disabled', false)->assertJsonPath('data.coupon_counts.unused', 5);
 
         $admin->postJson("/api/v1/admin/partners/$partner->id/show")->assertOk();

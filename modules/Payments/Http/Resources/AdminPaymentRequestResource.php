@@ -40,6 +40,7 @@ class AdminPaymentRequestResource extends JsonResource
             'price' => $paymentRequest->price,
             'discount' => $paymentRequest->discount,
             'total' => $paymentRequest->total,
+            'coupon_code' => $paymentRequest->coupon_code,
             'proof_url' => url("/api/v1/admin/payment-requests/{$paymentRequest->id}/proof"),
             'rejection_reason' => $paymentRequest->rejection_reason,
             'reviewed_at' => $paymentRequest->reviewed_at?->toIso8601String(),

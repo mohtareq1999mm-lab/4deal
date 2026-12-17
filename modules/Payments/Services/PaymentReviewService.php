@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Coupons\Services\CouponService;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Payments\Enums\PaymentRequestStatus;
 use Modules\Payments\Models\PaymentRequest;
@@ -33,6 +34,7 @@ class PaymentReviewService
         private PrivateFileStore $files,
         private AuditLogger $audit,
         private BusinessTime $time,
+        private CouponService $coupons,
     ) {}
 
     /**
@@ -97,6 +99,7 @@ class PaymentReviewService
                 'reviewed_by' => $admin->id,
                 'reviewed_at' => $this->time->now()->utc(),
             ]);
+            $this->coupons->release($request->id);
             $this->audit->log('payment.rejected', $request, ['status' => PaymentRequestStatus::Pending->value], ['status' => PaymentRequestStatus::Rejected->value], $reason, $admin);
             $this->users->find($request->user_id)->notify(new PaymentRejectedNotification($request->package_snapshot['name'], $reason));
 

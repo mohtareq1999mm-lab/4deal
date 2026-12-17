@@ -33,6 +33,7 @@ class InvoiceResource extends JsonResource
             'price' => $invoice->price,
             'discount' => $invoice->discount,
             'total' => $invoice->total,
+            'coupon_code' => $invoice->coupon_code,
             'pdf_ready' => $invoice->pdf_path !== null,
         ];
     }

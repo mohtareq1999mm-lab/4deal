@@ -75,6 +75,10 @@ enum ErrorCode: string
     case PaymentsRequestNotPending = 'payments.request_not_pending';
     case PaymentsInvoiceNotReady = 'payments.invoice_not_ready';
     case PackagesNotOnSale = 'packages.not_on_sale';
+    case CouponsInvalid = 'coupons.invalid';
+    case CouponsExpired = 'coupons.expired';
+    case CouponsWrongPackage = 'coupons.wrong_package';
+    case CouponsUsedUp = 'coupons.used_up';
     case ServerError = 'server.error';
 
     public function status(): int
@@ -82,7 +86,8 @@ enum ErrorCode: string
         return match ($this) {
             self::ValidationFailed, self::ArabicRequired, self::SettingsUnknownKey, self::EmailTaken, self::MobileTaken, self::ArabicDigitsNotAllowed,
             self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::AdsContactRequired, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
-            self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified => 422,
+            self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified,
+            self::CouponsInvalid, self::CouponsExpired, self::CouponsWrongPackage, self::CouponsUsedUp => 422,
             self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot, self::AdsFreeResubmitNotAllowed, self::SubscriptionsNoAdsLeft, self::SubscriptionsNotStarted, self::SubscriptionsEnded, self::SubscriptionsNoHomePageLeft => 409,
             self::AdsNeedsEdit => 422,
             self::PaymentsRequestPending, self::PaymentsRequestNotPending, self::PaymentsInvoiceNotReady, self::PackagesNotOnSale => 409,

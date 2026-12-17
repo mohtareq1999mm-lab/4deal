@@ -26,6 +26,39 @@ interface CouponRepository
      */
     public function findForUpdate(int $id): ?Coupon;
 
+    /**
+     * The coupon with its batch, by its normalised code.
+     */
+    public function findByCode(string $code): ?Coupon;
+
+    /**
+     * Same, and locks the coupon row until the transaction ends; call it inside a transaction.
+     */
+    public function findByCodeForUpdate(string $code): ?Coupon;
+
+    /**
+     * Reserved and confirmed uses of the coupon. With `$lock` they are read with a lock, so a use committed by a rival
+     * transaction after this one took its snapshot is still seen (D9).
+     */
+    public function heldUseCount(Coupon $coupon, bool $lock = false): int;
+
+    /**
+     * True when the User holds a reserved or confirmed use of the coupon (D2).
+     */
+    public function userHoldsUse(Coupon $coupon, int $userId): bool;
+
+    public function reserveUse(int $couponId, int $userId, int $paymentRequestId): void;
+
+    /**
+     * Reserved to confirmed for this request; nothing happens when it has no reserved use.
+     */
+    public function confirmUse(int $paymentRequestId): void;
+
+    /**
+     * Reserved to released for this request; nothing happens when it has no reserved use.
+     */
+    public function releaseUse(int $paymentRequestId): void;
+
     public function disable(Coupon $coupon): Coupon;
 
     /**
@@ -37,7 +70,6 @@ interface CouponRepository
 
     /**
      * Coupon counts by status (D12), grouped by batch or by partner, keyed by that id. A group without coupons is missing.
-     * shortcut: reserved and used are 0 until coupon uses exist (#93).
      *
      * @param  'batch'|'partner'  $groupBy
      * @param  list<int>  $ids

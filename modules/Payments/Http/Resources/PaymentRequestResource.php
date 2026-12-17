@@ -32,6 +32,7 @@ class PaymentRequestResource extends JsonResource
             'price' => $paymentRequest->price,
             'discount' => $paymentRequest->discount,
             'total' => $paymentRequest->total,
+            'coupon_code' => $paymentRequest->coupon_code,
             'rejection_reason' => $paymentRequest->rejection_reason,
             'created_at' => $paymentRequest->created_at->toIso8601String(),
             'updated_at' => $paymentRequest->updated_at->toIso8601String(),

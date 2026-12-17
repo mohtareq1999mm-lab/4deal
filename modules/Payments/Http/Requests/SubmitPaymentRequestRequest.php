@@ -30,6 +30,12 @@ class SubmitPaymentRequestRequest extends FormRequest
              * The proof of payment: one JPG, PNG, WEBP or PDF file, up to 5 MB, checked by its content.
              */
             'proof' => ['required', 'file'],
+            /**
+             * An optional coupon code. Spaces are removed and letters are upper-cased before the check. One coupon per request.
+             *
+             * @example ABC123456
+             */
+            'coupon_code' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

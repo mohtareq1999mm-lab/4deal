@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Coupons\Database\Factories\CouponFactory;
 use Modules\Coupons\Enums\CouponStatus;
+use Modules\Coupons\Enums\CouponUseState;
 
 /**
  * One code of a batch. Never deleted (D10).
@@ -41,11 +43,28 @@ class Coupon extends Model
     }
 
     /**
-     * D12, first match wins.
-     * shortcut: used and reserved need coupon uses (#93); until then they never match.
+     * @return HasMany<CouponUse, $this>
+     */
+    public function uses(): HasMany
+    {
+        return $this->hasMany(CouponUse::class);
+    }
+
+    /**
+     * D12, first match wins: used, reserved, disabled, expired, unused.
      */
     public function status(): CouponStatus
     {
+        $states = $this->uses->pluck('state');
+
+        if ($states->contains(CouponUseState::Confirmed)) {
+            return CouponStatus::Used;
+        }
+
+        if ($states->contains(CouponUseState::Reserved)) {
+            return CouponStatus::Reserved;
+        }
+
         if ($this->is_disabled || $this->batch->is_disabled) {
             return CouponStatus::Disabled;
         }

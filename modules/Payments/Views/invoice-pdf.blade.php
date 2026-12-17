@@ -43,7 +43,7 @@
         <td>{{ $t('package') }}: {{ $pick($invoice->package_name) }}<br><small>{{ $t('ads') }}: {{ $invoice->ads_count }} · {{ $t('period') }}: {{ $invoice->period_days }} {{ $t('days') }}</small></td>
         <td class="num">{{ $money($invoice->price) }}</td>
     </tr>
-    <tr><td>{{ $t('discount') }}</td><td class="num">{{ $money($invoice->discount) }}</td></tr>
+    <tr><td>{{ $t('discount') }}@if ($invoice->coupon_code) ({{ $t('coupon') }}: <span dir="ltr">{{ $invoice->coupon_code }}</span>)@endif</td><td class="num">{{ $money($invoice->discount) }}</td></tr>
     <tr class="total"><td>{{ $t('total') }}</td><td class="num">{{ $money($invoice->total) }}</td></tr>
 </table>
 </body>

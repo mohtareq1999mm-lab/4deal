@@ -96,6 +96,12 @@ return [
         'request_not_pending' => 'This payment request is no longer pending.',
         'invoice_not_ready' => 'The invoice file is not ready yet. Try again in a few minutes.',
     ],
+    'coupons' => [
+        'invalid' => 'This coupon code is not valid.',
+        'expired' => 'This coupon has expired.',
+        'wrong_package' => 'This coupon does not apply to the chosen package.',
+        'used_up' => 'This coupon has no uses left, or you have already used it.',
+    ],
     'packages' => [
         'not_on_sale' => 'This package is not on sale.',
     ],

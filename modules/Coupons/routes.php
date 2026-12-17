@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Coupons\Http\CouponBatchController;
+use Modules\Coupons\Http\CouponCheckController;
 use Modules\Coupons\Http\CouponController;
 use Modules\Coupons\Http\PartnerController;
 
@@ -22,6 +23,8 @@ Route::prefix('admin/coupon-batches')->middleware(['auth:admin', 'account.active
     Route::post('{batch}/disable', [CouponBatchController::class, 'disable'])->middleware('permission:coupons.manage');
     Route::get('{batch}/codes.csv', [CouponBatchController::class, 'codes'])->middleware('permission:coupons.manage');
 });
+
+Route::post('me/coupons/check', CouponCheckController::class)->middleware(['auth:api', 'account.active:api']);
 
 Route::post('admin/coupons/{coupon}/disable', [CouponController::class, 'disable'])
     ->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:coupons.manage'])

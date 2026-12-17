@@ -16,6 +16,7 @@ return [
     'item' => 'Item',
     'amount' => 'Amount',
     'discount' => 'Discount',
+    'coupon' => 'Coupon',
     'total' => 'Total',
     'egp' => 'EGP',
 ];
