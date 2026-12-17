@@ -1,6 +1,6 @@
 # Epic 6: Coupons
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-17. 6 stories, 20 sub-tasks, all status Open, all stories tagged `confirmed`, `p1`, wave 4 (E6-01 sprint-6, the others sprint-7). No assignees yet. Descriptions in ClickUp are still the original ones; they are rewritten only after the grilling and the user's go-ahead.
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-17. 6 stories, 20 sub-tasks, all status Open, all stories tagged `confirmed`, `p1`, wave 4 (E6-01 sprint-6, the others sprint-7). Assignees set 2026-12-17 by role, like Epic 5: BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed, the epic and the six stories to all four. The epic and stories are `in progress`. ClickUp is up to date as of 2026-12-17: the epic, story and sub-task descriptions follow PLAN.md and carry the GitHub ticket (spec #89, tickets #90 to #96).
 
 Epic task: [Epic 6: Coupons](https://app.clickup.com/t/123nktk1171), priority normal, tags `epic-6`, `wave-4`.
 

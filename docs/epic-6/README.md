@@ -12,8 +12,18 @@ Status: pulled from ClickUp and grilled 2026-12-17, decisions D1 to D20 in [PLAN
 |---|---|---|---|---|
 | E6-06 | Full-discount coupons | P1 | sprint-7 | [E6-06-full-discount-coupons.md](E6-06-full-discount-coupons.md) |
 
-All stories: status Open, decision status Confirmed, tags e/e/ui as listed in each file. 6 stories, 20 sub-tasks. No assignees in ClickUp yet.
+All stories: status Open, decision status Confirmed, tags e/e/ui as listed in each file. 6 stories, 20 sub-tasks. Assignees set 2026-12-17 (see [tasks.md](tasks.md)).
 
 ## GitHub
 
-Not created yet (spec and tickets wait for the grilling).
+Spec #89. Tickets, all `ready-for-agent`, sub-issues of #89:
+
+| Ticket | Work | Stories | Blocked by |
+|---|---|---|---|
+| #90 | Coupons module, partners and permissions | E6-01 | |
+| #91 | Coupon batches, code generation, disable, CSV | E6-02 | #90 |
+| #92 | Epic 5 columns nullable for requests without a method or proof (D13) | E6-06 | |
+| #93 | Coupon on the purchase: check, attempt limit, reserve, confirm, release | E6-03, E6-04 | #91 |
+| #94 | Full-discount requests | E6-06 | #92, #93 |
+| #95 | Coupon dashboard | E6-05 | #93 |
+| #96 | Epic close | all | #90 to #95 |

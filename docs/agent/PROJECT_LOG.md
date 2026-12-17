@@ -357,3 +357,7 @@ Grilled Epic 6 with the user (Q1 to Q20, all approved). Wrote `docs/epic-6/PLAN.
 ## 2026-12-17 - Epic 6: glossary and coupon status order
 
 GLOSSARY.md "Payment request": now says it carries proof of payment unless a coupon leaves nothing to pay (user approved the wording). E6-05 and PLAN D12: coupon status order is used, reserved, disabled, expired, unused (first match wins), so a used coupon stays in the used count after it is disabled; disabled and expired shows disabled; TC-E6-05-03 renamed to match. Commit trailer stays as the rule says. No ClickUp, GitHub or Epic 5 change.
+
+## 2026-12-17 - Epic 6 GitHub and ClickUp, build started
+
+User approved GitHub and ClickUp changes and Epic 5 change T3 (D13). GitHub: spec #89 and tickets #90 to #96, sub-issues of #89 with blocked-by links (a scripting mistake made #90 to #93 with wrong titles first; edited to the right titles and bodies, verified links). ClickUp: epic and six stories set to in progress; assignees by role (BE and TEST to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed, epic and stories to all four); the epic, 6 story and 20 sub-task descriptions rewritten to follow PLAN.md with the GitHub ticket (27 update calls, all succeeded). Build: implementers started for #90 and #92; the rest wait for their blockers.
