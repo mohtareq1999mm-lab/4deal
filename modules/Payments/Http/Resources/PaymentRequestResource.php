@@ -28,7 +28,7 @@ class PaymentRequestResource extends JsonResource
             'status' => $paymentRequest->status->value,
             'package_id' => $paymentRequest->package_id,
             'package_name' => ($name[app()->getLocale()] ?? null) ?: ($name['ar'] ?? ''),
-            'method' => PaymentMethod::fromArray($paymentRequest->method)->forLanguage(app()->getLocale()),
+            'method' => $paymentRequest->method === null ? null : PaymentMethod::fromArray($paymentRequest->method)->forLanguage(app()->getLocale()),
             'price' => $paymentRequest->price,
             'discount' => $paymentRequest->discount,
             'total' => $paymentRequest->total,

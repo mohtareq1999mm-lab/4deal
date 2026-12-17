@@ -44,7 +44,7 @@ class InvoiceService
             'package_name' => $terms['name'],
             'ads_count' => $terms['ads_count'],
             'period_days' => $terms['period_days'],
-            'method_name' => $request->method['name'],
+            'method_name' => $request->method['name'] ?? null,
             'price' => $request->price,
             'discount' => $request->discount,
             'total' => $request->total,

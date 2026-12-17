@@ -33,7 +33,9 @@
     @if ($invoice->user_mobile)
         <tr><th>{{ $t('mobile') }}</th><td dir="ltr">{{ $invoice->user_mobile }}</td></tr>
     @endif
-    <tr><th>{{ $t('method') }}</th><td>{{ $pick($invoice->method_name) }}</td></tr>
+    @if ($invoice->method_name)
+        <tr><th>{{ $t('method') }}</th><td>{{ $pick($invoice->method_name) }}</td></tr>
+    @endif
 </table>
 <table class="lines">
     <tr><th>{{ $t('item') }}</th><th class="num">{{ $t('amount') }}</th></tr>
