@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\Coupons\Enums\CouponUseState;
+use Modules\Identity\Models\User;
 
 /**
  * One use of a coupon by one User for one payment request (D2, D9). The request id is a plain number (D20).
@@ -39,5 +40,13 @@ class CouponUse extends Model
     public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

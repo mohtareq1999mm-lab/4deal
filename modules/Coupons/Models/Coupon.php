@@ -51,6 +51,16 @@ class Coupon extends Model
     }
 
     /**
+     * Uses the batch still allows: reserved and confirmed uses count against the limit (D2).
+     */
+    public function usesLeft(): int
+    {
+        $held = $this->uses->filter(fn (CouponUse $use): bool => $use->state !== CouponUseState::Released)->count();
+
+        return max(0, $this->batch->uses_per_coupon - $held);
+    }
+
+    /**
      * D12, first match wins: used, reserved, disabled, expired, unused.
      */
     public function status(): CouponStatus

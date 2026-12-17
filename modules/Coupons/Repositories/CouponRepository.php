@@ -2,7 +2,9 @@
 
 namespace Modules\Coupons\Repositories;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\LazyCollection;
+use Modules\Coupons\Enums\CouponStatus;
 use Modules\Coupons\Models\Coupon;
 use Modules\Coupons\Models\CouponBatch;
 
@@ -76,4 +78,23 @@ interface CouponRepository
      * @return array<int, array{unused: int, reserved: int, used: int, expired: int, disabled: int}>
      */
     public function countsByStatus(string $groupBy, array $ids): array;
+
+    /**
+     * Newest first, each with its batch, partner and uses loaded; filtered by partner, batch and status (D12).
+     *
+     * @return LengthAwarePaginator<int, Coupon>
+     */
+    public function paginateFiltered(int $perPage, ?int $partnerId, ?int $batchId, ?CouponStatus $status): LengthAwarePaginator;
+
+    /**
+     * Coupon counts by status for the partner and batch filter, whatever the status filter.
+     *
+     * @return array{unused: int, reserved: int, used: int, expired: int, disabled: int}
+     */
+    public function countsForFilter(?int $partnerId, ?int $batchId): array;
+
+    /**
+     * The coupon with its batch, partner and every use with its User, oldest use first.
+     */
+    public function findWithDetail(int $id): ?Coupon;
 }

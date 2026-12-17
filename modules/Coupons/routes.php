@@ -26,6 +26,11 @@ Route::prefix('admin/coupon-batches')->middleware(['auth:admin', 'account.active
 
 Route::post('me/coupons/check', CouponCheckController::class)->middleware(['auth:api', 'account.active:api']);
 
+Route::prefix('admin/coupons')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:coupons.view'])->group(function (): void {
+    Route::get('/', [CouponController::class, 'index']);
+    Route::get('{coupon}', [CouponController::class, 'show'])->whereNumber('coupon');
+});
+
 Route::post('admin/coupons/{coupon}/disable', [CouponController::class, 'disable'])
     ->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:coupons.manage'])
     ->whereNumber('coupon');
