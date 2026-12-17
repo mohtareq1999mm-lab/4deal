@@ -46,5 +46,13 @@ return [
         'phone' => 'Phone',
         'note' => 'Note',
         'is_hidden' => 'Hidden',
+        'quantity' => 'Quantity',
+        'prefix' => 'Prefix',
+        'digits' => 'Number of digits',
+        'discount_type' => 'Discount type',
+        'discount_value' => 'Discount value',
+        'uses_per_coupon' => 'Uses per coupon',
+        'package_ids' => 'Packages',
+        'partner_id' => 'Partner',
     ],
 ];

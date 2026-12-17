@@ -49,7 +49,7 @@ class PartnerController extends Controller
      */
     public function show(Partner $partner): JsonResponse
     {
-        return ApiResponse::success(new PartnerResource($partner));
+        return ApiResponse::success(new PartnerResource($this->partners->withCounts($partner)));
     }
 
     /**
