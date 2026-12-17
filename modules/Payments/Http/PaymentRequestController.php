@@ -25,20 +25,20 @@ class PaymentRequestController extends Controller
      *
      * **Errors**
      *
-     * - 422 `validation.failed`: a missing or unknown `package_id`, a missing, unknown or disabled `method_id`, a missing proof, or a proof that is too big or not a JPG, PNG, WEBP or PDF.
+     * - 422 `validation.failed`: a missing or unknown `package_id`, an unknown or disabled `method_id`, a method or proof missing when the total is above 0, a method or proof sent when the total is 0 after the coupon (full discount, no payment details needed), or a proof that is too big or not a JPG, PNG, WEBP or PDF.
      * - 422 `coupons.invalid`, `coupons.expired`, `coupons.wrong_package`, `coupons.used_up`: the coupon is unknown, disabled or not started; past its end date; not for this package; or has no uses left or you already hold a use of it.
      * - 409 `packages.not_on_sale`: the package is not on sale.
      * - 409 `payments.request_pending`: you already have a pending request for this package.
      * - 429 `auth.too_many_attempts`: 5 wrong coupon codes in 15 minutes.
      * - 429 `http.too_many_requests`: more than 10 requests in an hour.
      *
-     * **Tests:** TC-E5-02-01 to 09, TC-E5-01-08, TC-E6-03-01 to 13, TC-E6-04-01 to 08.
+     * **Tests:** TC-E5-02-01 to 09, TC-E5-01-08, TC-E6-03-01 to 13, TC-E6-04-01 to 08, TC-E6-06-01 to 05, TC-E6-06-08, TC-E6-06-09.
      *
      * @errors validation.failed coupons.invalid coupons.expired coupons.wrong_package coupons.used_up packages.not_on_sale payments.request_pending http.too_many_requests auth.too_many_attempts auth.unauthenticated
      */
     public function store(SubmitPaymentRequestRequest $request): JsonResponse
     {
-        $paymentRequest = $this->requests->submit($this->user($request), $request->integer('package_id'), (string) $request->input('method_id'), $request->file('proof'), $request->input('coupon_code'));
+        $paymentRequest = $this->requests->submit($this->user($request), $request->integer('package_id'), $request->input('method_id'), $request->file('proof'), $request->input('coupon_code'));
 
         return ApiResponse::success(new PaymentRequestResource($paymentRequest), status: 201);
     }
@@ -86,7 +86,7 @@ class PaymentRequestController extends Controller
      *
      * **Permission:** signed-in user (user bearer token); no Admin permission.
      *
-     * **Errors:** 404 `http.not_found` when there is no such request, it is not yours, or the file is missing.
+     * **Errors:** 404 `http.not_found` when there is no such request, it is not yours, or there is no file (a zero-total request has no proof).
      *
      * **Tests:** TC-E5-02-11, TC-E5-02-12.
      *

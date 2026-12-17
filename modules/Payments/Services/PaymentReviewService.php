@@ -76,7 +76,7 @@ class PaymentReviewService
      */
     public function proofOf(int $id): Response
     {
-        return $this->files->stream($this->find($id)->proof_path);
+        return $this->files->stream($this->find($id)->proof_path ?? throw new ApiException(ErrorCode::NotFound));
     }
 
     /**

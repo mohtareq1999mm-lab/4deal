@@ -195,7 +195,7 @@ class CouponPurchaseTest extends TestCase
 
         $fixed = Package::factory()->create(['price' => 100]);
         $big = $this->coupon($fixed, ['discount_type' => 'fixed', 'discount_value' => 500]);
-        $this->submit($this->user(), $fixed, $big->code)->assertCreated()->assertJsonPath('data.discount', 100)->assertJsonPath('data.total', 0);
+        $this->actingAsUser($this->user())->post('/api/v1/me/payment-requests', ['package_id' => $fixed->id, 'coupon_code' => $big->code], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('data.discount', 100)->assertJsonPath('data.total', 0);
 
         $plain = $this->submit($this->user(), $package, null)->assertCreated()->assertJsonPath('data.coupon_code', null);
         $this->assertSame(0, $plain->json('data.discount'));

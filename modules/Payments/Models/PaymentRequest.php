@@ -29,7 +29,7 @@ use Modules\Payments\Enums\PaymentRequestStatus;
  * @property string|null $coupon_code
  * @property string|null $coupon_discount_type percent or
  * @property int|null $coupon_discount_value
- * @property string $proof_path
+ * @property string|null $proof_path
  * @property string|null $rejection_reason
  * @property int|null $reviewed_by Admin id.
  * @property Carbon|null $reviewed_at
