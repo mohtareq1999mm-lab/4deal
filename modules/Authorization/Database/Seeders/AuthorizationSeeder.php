@@ -14,7 +14,7 @@ class AuthorizationSeeder extends Seeder
 
         $roles = [
             'مراجع إعلانات' => ['users.view', 'settings.view'],
-            'مسؤول مدفوعات' => ['settings.view', 'settings.update_payment_methods', 'payments.view', 'payments.approve', 'payments.reject'],
+            'مسؤول مدفوعات' => ['settings.view', 'settings.update_payment_methods', 'payments.view', 'payments.approve', 'payments.reject', 'coupons.view', 'coupons.manage'],
             'مدير محتوى' => ['settings.view', 'legal.edit', 'legal.publish'],
             'خدمة عملاء' => ['users.view', 'users.suspend', 'users.activate', 'users.release_mobile'],
             'مدير العمليات' => [

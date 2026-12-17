@@ -42,5 +42,9 @@ return [
         'package' => 'Package',
         'starts_at' => 'Start date',
         'ends_at' => 'End date',
+        'contact_name' => 'Contact name',
+        'phone' => 'Phone',
+        'note' => 'Note',
+        'is_hidden' => 'Hidden',
     ],
 ];
