@@ -4,15 +4,20 @@ ClickUp: [Epic 6: Coupons](https://app.clickup.com/t/123nktk1171) (pulled 2026-1
 
 Coupons come in batches under a partner, and every code is unique, limited and traceable.
 
-Status: pulled from ClickUp and grilled 2026-12-17, decisions D1 to D20 in [PLAN.md](PLAN.md); not built yet. Epic 6 needs four Epic 5 columns made nullable (PLAN.md "Depends on Epic 5"), not done until the user confirms. Depends on Epic 5 ([docs/epic-5](../epic-5/README.md)): coupons plug into the payment request, the approval and the invoice, which Epic 5 built with price, discount (always 0) and 	otal already stored. Each story file lists the ClickUp criteria word for word; the section Criteria as decided is filled after the grilling.
+Status: backend built on branch `epic-6` (spec #89, tickets #90 to #95 closed, epic close #96). Decisions D1 to D20 are in [PLAN.md](PLAN.md); what was built, the Epic 5 changes, known limits and open items are in [IMPLEMENTATION.md](IMPLEMENTATION.md). Depends on Epic 5 ([docs/epic-5](../epic-5/README.md)): coupons plug into the payment request, the approval and the invoice. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
 | Id | Story | Priority | Sprint | File |
 |---|---|---|---|---|
+| E6-01 | Partners | P1 | sprint-6 | [E6-01-partners.md](E6-01-partners.md) |
+| E6-02 | Create a coupon batch | P1 | sprint-7 | [E6-02-create-a-coupon-batch.md](E6-02-create-a-coupon-batch.md) |
+| E6-03 | Use a coupon on a purchase | P1 | sprint-7 | [E6-03-use-a-coupon-on-a-purchase.md](E6-03-use-a-coupon-on-a-purchase.md) |
+| E6-04 | Reserve, confirm and release | P1 | sprint-7 | [E6-04-reserve-confirm-and-release.md](E6-04-reserve-confirm-and-release.md) |
+| E6-05 | Coupon dashboard | P1 | sprint-7 | [E6-05-coupon-dashboard.md](E6-05-coupon-dashboard.md) |
 | E6-06 | Full-discount coupons | P1 | sprint-7 | [E6-06-full-discount-coupons.md](E6-06-full-discount-coupons.md) |
 
-All stories: status Open, decision status Confirmed, tags e/e/ui as listed in each file. 6 stories, 20 sub-tasks. Assignees set 2026-12-17 (see [tasks.md](tasks.md)).
+All stories: decision status Confirmed. 6 stories, 20 sub-tasks. Assignees and ClickUp links are in [tasks.md](tasks.md).
 
 ## GitHub
 
