@@ -19,13 +19,16 @@ class PaymentsOfficerRoleTest extends TestCase
 
     private const PAYMENT_PERMISSIONS = ['payments.view', 'payments.approve', 'payments.reject'];
 
+    /** Epic 6 D14: the role also manages coupons. */
+    private const COUPON_PERMISSIONS = ['coupons.view', 'coupons.manage'];
+
     public function test_t_c_e5_03_08_payments_officer_role_holds_the_three_permissions(): void
     {
         $this->seed(AuthorizationSeeder::class);
 
         $held = Role::findByName(self::ROLE, 'admin')->permissions->pluck('name')->all();
 
-        $this->assertEqualsCanonicalizing(['settings.view', 'settings.update_payment_methods', ...self::PAYMENT_PERMISSIONS], $held);
+        $this->assertEqualsCanonicalizing(['settings.view', 'settings.update_payment_methods', ...self::PAYMENT_PERMISSIONS, ...self::COUPON_PERMISSIONS], $held);
     }
 
     public function test_t_c_e5_03_08_an_existing_role_gets_them_when_the_seeder_runs_again(): void
@@ -38,7 +41,7 @@ class PaymentsOfficerRoleTest extends TestCase
         $this->seed(AuthorizationSeeder::class);
 
         $held = Role::findByName(self::ROLE, 'admin')->permissions->pluck('name')->all();
-        $this->assertEqualsCanonicalizing(['settings.view', 'settings.update_payment_methods', ...self::PAYMENT_PERMISSIONS], $held);
+        $this->assertEqualsCanonicalizing(['settings.view', 'settings.update_payment_methods', ...self::PAYMENT_PERMISSIONS, ...self::COUPON_PERMISSIONS], $held);
     }
 
     public function test_t_c_e5_03_08_super_admin_gets_them_through_sync(): void

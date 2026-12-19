@@ -7,6 +7,7 @@ use Modules\Ads\AdsServiceProvider;
 use Modules\Audit\AuditServiceProvider;
 use Modules\Authorization\AuthorizationServiceProvider;
 use Modules\Catalog\CatalogServiceProvider;
+use Modules\Coupons\CouponsServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
 use Modules\Locations\LocationsServiceProvider;
 use Modules\Notification\NotificationServiceProvider;
@@ -28,4 +29,5 @@ return [
     AdsServiceProvider::class,
     SubscriptionsServiceProvider::class,
     PaymentsServiceProvider::class,
+    CouponsServiceProvider::class,
 ];

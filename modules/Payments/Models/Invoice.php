@@ -22,10 +22,14 @@ use Modules\Identity\Models\User;
  * @property array{ar: string, en: ?string} $package_name
  * @property int $ads_count
  * @property int $period_days
- * @property array{ar: string, en: ?string} $method_name
+ * @property array{ar: string, en: ?string}|null $method_name Null when the request had no method (Epic 6, D13).
  * @property int $price
  * @property int $discount
  * @property int $total
+ * @property int|null $coupon_id The coupon used, frozen with its code and discount terms (Epic 6, D8).
+ * @property string|null $coupon_code
+ * @property string|null $coupon_discount_type percent or
+ * @property int|null $coupon_discount_value
  * @property string $locale
  * @property string|null $signature_path Path on the private disk, as it was when the invoice was issued.
  * @property Carbon $issued_at

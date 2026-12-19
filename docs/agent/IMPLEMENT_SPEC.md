@@ -12,8 +12,8 @@ These are the rules for every run of the `implement-spec` skill in this repo (`/
 ## Branches and worktrees
 
 1. The integration branch is `epic-N`. It starts from the newest branch that holds the code the epic depends on, so docs and earlier epics are already in it. Push it before the first ticket.
-2. The main folder stays on the integration branch. It is where merges happen. Never switch branches there while implementers run.
-3. Each ticket gets its own worktree and branch, created from the integration tip. The implementer confirms this before it starts, merges the integration tip into its branch before it reports, and does not push.
+2. **No worktrees and no extra folders, ever.** Never run `git worktree add`, never clone or copy the project, never create a folder beside `4deal` (user rule, 2026-12-17; it overrides the skill). All work happens inside the one project folder, which is checked out on the integration branch.
+3. Tickets are built one at a time, directly on the integration branch in the project folder, one commit per ticket (or on a short ticket branch made with `git switch -c` in the same folder and merged back). Two implementers never edit the folder at the same time. The implementer does not push.
 4. No pull request to `dev` unless the user asks for one. Say in the final report that the branch is unmerged.
 
 ## Implementer rules
@@ -32,7 +32,7 @@ Every implementer prompt names the ticket, the notes file and its own database. 
 ### Environment lessons for implementers
 
 - Windows with PowerShell. The Bash tool may be broken. PHP 8.4 is at `%USERPROFILE%\.laramonster\php\8.4\php.exe`. Set `OPENSSL_CONF` to `%USERPROFILE%\.laramonster\php\8.4\extras\ssl\openssl.cnf`.
-- A new worktree has no `.env` and no vendor. Copy `.env.example`, run `php artisan key:generate`, and run `composer install` in the worktree. A junction to the main `vendor` loads the wrong autoloader.
+- The project folder already has `.env` and `vendor`. Never create a worktree or a copy to get a clean one.
 - Local MySQL is `127.0.0.1:3284`, user `root`, no password. Create one database per ticket. `phpunit.xml` hard-codes `DB_DATABASE=4deal_testing`, which other sessions share, so always set `$env:DB_DATABASE` in the shell before running tests.
 - CI runs MySQL 8, which reorders JSON object keys. Use `assertEquals`, never `assertSame`, on JSON columns.
 - Never write files with PowerShell `Set-Content -Encoding utf8` or `Out-File`: Windows PowerShell 5.1 adds a UTF-8 BOM and PHP then fatals on the namespace line. Use the Edit and Write tools, or `[IO.File]::WriteAllText` with `UTF8Encoding($false)`.

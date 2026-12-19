@@ -13,6 +13,15 @@ use Modules\Authorization\Repositories\RoleRepository;
  */
 class PermissionService
 {
+    /**
+     * New permissions that a sync also gives to these roles when they already exist.
+     *
+     * @var array<string, list<string>>
+     */
+    private const DEFAULT_ROLE_PERMISSIONS = [
+        'مسؤول مدفوعات' => ['coupons.view', 'coupons.manage'],
+    ];
+
     public function __construct(
         private PermissionRegistry $registry,
         private RoleRepository $roles,
@@ -56,11 +65,30 @@ class PermissionService
 
         $role = $this->roles->findOrCreate(RoleService::SUPER_ADMIN);
         $this->roles->giveEveryPermission($role);
+        $this->grantNewPermissionsToDefaultRoles($created);
 
         if ($created !== []) {
             $this->audit->log('permissions.synced', $role, new: ['permissions' => $created]);
         }
 
         return $created;
+    }
+
+    /**
+     * Gives an existing role the new permissions it holds by default (Epic 6 D14). Only permissions created in this
+     * sync are given, so a permission an Admin later removed from the role stays removed.
+     *
+     * @param  array<int, string>  $created
+     */
+    private function grantNewPermissionsToDefaultRoles(array $created): void
+    {
+        foreach (self::DEFAULT_ROLE_PERMISSIONS as $roleName => $permissions) {
+            $new = array_values(array_intersect($permissions, $created));
+            $role = $new === [] ? null : $this->roles->findByName($roleName);
+
+            if ($role !== null) {
+                $this->roles->givePermissions($role, $new);
+            }
+        }
     }
 }

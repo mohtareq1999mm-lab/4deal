@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Coupons\Services\CouponService;
 use Modules\Identity\Repositories\UserRepository;
 use Modules\Payments\Enums\PaymentRequestStatus;
 use Modules\Payments\Jobs\ProcessInvoiceDocument;
@@ -35,6 +36,7 @@ class PaymentApprovalService
         private InvoiceService $invoices,
         private AuditLogger $audit,
         private BusinessTime $time,
+        private CouponService $coupons,
     ) {}
 
     /**
@@ -59,6 +61,7 @@ class PaymentApprovalService
             $subscription = $this->subscriptions->grant($user, $package, SubscriptionSource::Purchase, terms: $request->package_snapshot);
             $invoice = $this->invoices->issue($request, $user, $subscription);
 
+            $this->coupons->confirm($request->id);
             $this->requests->update($request, [
                 'status' => PaymentRequestStatus::Approved,
                 'reviewed_by' => $admin->id,
