@@ -110,7 +110,7 @@ class EloquentCouponRepository implements CouponRepository
             ->groupBy($column)
             ->addSelect(DB::raw("$column as group_id"))
             ->get();
-        $counts = [];
+        $counts = array_fill_keys($ids, $this->countsOf(null));
         foreach ($rows as $row) {
             $counts[(int) $row->getAttribute('group_id')] = $this->countsOf($row);
         }
@@ -134,9 +134,9 @@ class EloquentCouponRepository implements CouponRepository
         return $this->countsOf($this->withCounts($this->filtered($partnerId, $batchId))->first());
     }
 
-    public function findWithDetail(int $id): ?Coupon
+    public function findWithDetail(int $id): Coupon
     {
-        return Coupon::query()->with(['batch.partner', 'uses' => fn ($uses) => $uses->with('user')->orderBy('id')])->find($id);
+        return Coupon::query()->with(['batch.partner', 'uses' => fn ($uses) => $uses->with('user')->orderBy('id')])->findOrFail($id);
     }
 
     /**

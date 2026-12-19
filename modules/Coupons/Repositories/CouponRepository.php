@@ -71,7 +71,7 @@ interface CouponRepository
     public function streamForBatch(CouponBatch $batch): LazyCollection;
 
     /**
-     * Coupon counts by status (D12), grouped by batch or by partner, keyed by that id. A group without coupons is missing.
+     * Coupon counts by status (D12), grouped by batch or by partner, keyed by that id. A group without coupons gets zeros.
      *
      * @param  'batch'|'partner'  $groupBy
      * @param  list<int>  $ids
@@ -94,7 +94,7 @@ interface CouponRepository
     public function countsForFilter(?int $partnerId, ?int $batchId): array;
 
     /**
-     * The coupon with its batch, partner and every use with its User, oldest use first.
+     * The coupon with its batch, partner and every use with its User, oldest use first. 404 for an unknown id.
      */
-    public function findWithDetail(int $id): ?Coupon;
+    public function findWithDetail(int $id): Coupon;
 }

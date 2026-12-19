@@ -126,7 +126,7 @@ class PartnerController extends Controller
      */
     public function unhide(Request $request, Partner $partner): JsonResponse
     {
-        return ApiResponse::success(new PartnerResource($this->partners->show($this->admin($request), $partner)));
+        return ApiResponse::success(new PartnerResource($this->partners->unhide($this->admin($request), $partner)));
     }
 
     private function admin(Request $request): Admin

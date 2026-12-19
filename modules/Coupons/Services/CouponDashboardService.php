@@ -2,7 +2,6 @@
 
 namespace Modules\Coupons\Services;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Coupons\Enums\CouponStatus;
 use Modules\Coupons\Models\Coupon;
@@ -26,11 +25,8 @@ class CouponDashboardService
         ];
     }
 
-    /**
-     * @throws ModelNotFoundException 404 for an unknown id
-     */
     public function detail(int $id): Coupon
     {
-        return $this->coupons->findWithDetail($id) ?? throw (new ModelNotFoundException)->setModel(Coupon::class, [$id]);
+        return $this->coupons->findWithDetail($id);
     }
 }

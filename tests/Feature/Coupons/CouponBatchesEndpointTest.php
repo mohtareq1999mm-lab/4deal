@@ -3,12 +3,21 @@
 namespace Tests\Feature\Coupons;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Models\AuditEntry;
+use Modules\Coupons\Enums\CouponUseState;
 use Modules\Coupons\Models\Coupon;
 use Modules\Coupons\Models\CouponBatch;
+use Modules\Coupons\Models\CouponUse;
 use Modules\Coupons\Models\Partner;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Models\User;
+use Modules\Payments\Services\PaymentApprovalService;
+use Modules\Settings\Settings;
 use Modules\Subscriptions\Models\Package;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Spatie\Permission\Models\Role;
@@ -186,6 +195,49 @@ class CouponBatchesEndpointTest extends TestCase
         $this->assertSame(1, AuditEntry::where('event', 'coupon_batch.disabled')->where('subject_id', $id)->count());
         $this->assertSame(5, Coupon::where('coupon_batch_id', $id)->count());
         $admin->deleteJson("/api/v1/admin/coupon-batches/$id")->assertStatus(405);
+    }
+
+    public function test_t_c_e6_02_08_disabled_batch_or_coupon_takes_no_new_use_and_keeps_reserved_ones(): void
+    {
+        Storage::fake('private');
+        Queue::fake();
+        $methodId = '11111111-1111-4111-8111-111111111111';
+        app(Settings::class)->set('payment_methods', [
+            ['id' => $methodId, 'type' => 'manual', 'name' => ['ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'], 'instructions' => ['ar' => 'حوّل', 'en' => 'Transfer'], 'account_number' => '01000000000', 'enabled' => true],
+        ]);
+        $package = Package::factory()->create();
+        $batch = CouponBatch::factory()->create(['package_ids' => [$package->id]]);
+        $byCoupon = Coupon::factory()->for($batch, 'batch')->create();
+        $byBatch = Coupon::factory()->for($batch, 'batch')->create();
+        $user = fn (): User => User::factory()->create(['status' => UserStatus::Active]);
+        $asUser = function (User $user): static {
+            $this->app['auth']->forgetGuards();
+            app('tymon.jwt')->unsetToken();
+
+            return $this->withToken(JWTAuth::fromUser($user));
+        };
+        $requestIds = [];
+        foreach ([$byCoupon, $byBatch] as $coupon) {
+            $requestIds[] = $asUser($user())->post('/api/v1/me/payment-requests', [
+                'package_id' => $package->id, 'method_id' => $methodId, 'coupon_code' => $coupon->code,
+                'proof' => UploadedFile::fake()->image('proof.png', 100, 100),
+            ], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+        }
+
+        $admin = $this->manager();
+        $admin->postJson("/api/v1/admin/coupons/$byCoupon->id/disable")->assertOk();
+        $admin->postJson("/api/v1/admin/coupon-batches/$batch->id/disable")->assertOk();
+
+        foreach ([$byCoupon, $byBatch] as $coupon) {
+            $asUser($user())->postJson('/api/v1/me/coupons/check', ['package_id' => $package->id, 'coupon_code' => $coupon->code])
+                ->assertStatus(422)->assertJsonPath('code', 'coupons.invalid');
+        }
+        $this->assertSame(2, CouponUse::where('state', CouponUseState::Reserved)->count());
+
+        foreach ($requestIds as $requestId) {
+            app(PaymentApprovalService::class)->approve(Admin::factory()->create(), $requestId);
+        }
+        $this->assertSame(2, CouponUse::where('state', CouponUseState::Confirmed)->count());
     }
 
     public function test_t_c_e6_02_09_codes_csv_lists_every_coupon_and_is_audited(): void

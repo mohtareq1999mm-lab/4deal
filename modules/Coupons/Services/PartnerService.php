@@ -16,6 +16,8 @@ use Modules\Coupons\Repositories\PartnerRepository;
  */
 class PartnerService
 {
+    use AttachesCouponCounts;
+
     private const AUDITED_FIELDS = ['name', 'contact_name', 'phone', 'email', 'note', 'is_hidden'];
 
     public function __construct(
@@ -50,13 +52,11 @@ class PartnerService
      */
     private function attachCounts(iterable $partners): void
     {
-        $ids = array_map(fn (Partner $partner): int => $partner->id, [...$partners]);
-        $batches = $this->batches->countByPartner($ids);
-        $coupons = $this->coupons->countsByStatus('partner', $ids);
+        $this->attachCouponCounts('partner', $partners);
+        $batches = $this->batches->countByPartner(array_map(fn (Partner $partner): int => $partner->id, [...$partners]));
 
         foreach ($partners as $partner) {
             $partner->setAttribute('batches_count', $batches[$partner->id] ?? 0);
-            $partner->setAttribute('coupon_counts', $coupons[$partner->id] ?? ['unused' => 0, 'reserved' => 0, 'used' => 0, 'expired' => 0, 'disabled' => 0]);
         }
     }
 
@@ -105,7 +105,7 @@ class PartnerService
         return $this->setHidden($actor, $partner, true, 'partner.hidden');
     }
 
-    public function show(Admin $actor, Partner $partner): Partner
+    public function unhide(Admin $actor, Partner $partner): Partner
     {
         return $this->setHidden($actor, $partner, false, 'partner.shown');
     }

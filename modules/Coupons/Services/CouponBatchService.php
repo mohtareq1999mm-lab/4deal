@@ -20,6 +20,8 @@ use Modules\Coupons\Support\CouponCodeGenerator;
  */
 class CouponBatchService
 {
+    use AttachesCouponCounts;
+
     private const AUDITED_FIELDS = ['partner_id', 'name', 'quantity', 'prefix', 'digits', 'discount_type', 'discount_value', 'uses_per_coupon', 'package_ids'];
 
     public function __construct(
@@ -58,14 +60,15 @@ class CouponBatchService
     public function create(Admin $actor, array $values): CouponBatch
     {
         return DB::transaction(function () use ($actor, $values): CouponBatch {
-            $batch = $this->batches->create(array_intersect_key($values, array_flip(self::AUDITED_FIELDS)) + [
+            $audited = array_intersect_key($values, array_flip(self::AUDITED_FIELDS));
+            $batch = $this->batches->create($audited + [
                 'starts_at' => $this->time->fromCairoDate($values['starts_at'])[0]->utc(),
                 'ends_at' => $this->time->fromCairoDate($values['ends_at'])[1]->utc(),
                 'is_disabled' => false,
             ]);
 
             $this->coupons->insertForBatch($batch, $this->uniqueCodes($values['prefix'], $values['digits'], $values['quantity']));
-            $this->audit->log('coupon_batch.created', $batch, new: array_intersect_key($values, array_flip(self::AUDITED_FIELDS)) + ['starts_at' => $values['starts_at'], 'ends_at' => $values['ends_at']], actor: $actor);
+            $this->audit->log('coupon_batch.created', $batch, new: $audited + ['starts_at' => $values['starts_at'], 'ends_at' => $values['ends_at']], actor: $actor);
 
             return $this->withCounts($batch);
         });
@@ -178,11 +181,6 @@ class CouponBatchService
      */
     private function attachCounts(iterable $batches): void
     {
-        $ids = array_map(fn (CouponBatch $batch): int => $batch->id, [...$batches]);
-        $counts = $this->coupons->countsByStatus('batch', $ids);
-
-        foreach ($batches as $batch) {
-            $batch->coupon_counts = $counts[$batch->id] ?? ['unused' => 0, 'reserved' => 0, 'used' => 0, 'expired' => 0, 'disabled' => 0];
-        }
+        $this->attachCouponCounts('batch', $batches);
     }
 }
