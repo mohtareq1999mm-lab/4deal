@@ -2,7 +2,7 @@
 
 ClickUp: [E7-04 Category page order](https://app.clickup.com/t/123nktk118q) (pulled 2026-12-20). Priority: P0. Teams: BE, FE. Sprint: sprint-8. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #104. Spec #99.
 
 User story: As an advertiser with a package, I want my ad shown first in its category, so that more buyers see it.
 

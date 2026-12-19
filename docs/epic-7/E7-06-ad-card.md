@@ -2,7 +2,7 @@
 
 ClickUp: [E7-06 Ad card](https://app.clickup.com/t/123nktk118t) (pulled 2026-12-20). Priority: P0. Teams: FE, UI. Sprint: sprint-8. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: card data in #102. Spec #99.
 
 User story: As a visitor, I want a clear card for each ad, so that I can compare quickly.
 

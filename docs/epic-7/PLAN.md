@@ -1,6 +1,6 @@
 # Epic 7 (Search and discovery): Plan
 
-Status: **confirmed 2026-12-20**. No code until the user says to start the build. Branch: `epic-7`, from `main` at `fc43301` (Epic 6 merged to `dev` and `main`).
+Status: **confirmed 2026-12-20**. No code until the user says to start the build. GitHub: spec #99, tickets #100 to #106 (2026-12-20). ClickUp: descriptions, assignees and statuses updated 2026-12-20. Branch: `epic-7`, from `main` at `fc43301` (Epic 6 merged to `dev` and `main`).
 
 Story specs: `docs/epic-7/E7-NN-*.md`. Task list and links: `docs/epic-7/tasks.md`.
 

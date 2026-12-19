@@ -1,6 +1,6 @@
 # Epic 7: Search and discovery
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 7 stories, 23 sub-tasks, all status Open, all tagged `confirmed`, `p0`, wave 4 (E7-01 and E7-02 sprint-7, the others sprint-8). No assignees yet.
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 7 stories, 23 sub-tasks, all tagged `confirmed`, `p0`, wave 4 (E7-01 and E7-02 sprint-7, the others sprint-8). Assignees set 2026-12-20 by role, like Epic 5 and 6: BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed, the epic and the seven stories to all four. The epic and stories are `in progress`; the sub-tasks are Open. ClickUp is up to date as of 2026-12-20: every description keeps the ClickUp text and adds the decisions and the GitHub ticket (spec #99, tickets #100 to #106).
 
 Epic task: [Epic 7: Search and discovery](https://app.clickup.com/t/123nktk1172), priority high, tags `epic-7`, `wave-4`.
 

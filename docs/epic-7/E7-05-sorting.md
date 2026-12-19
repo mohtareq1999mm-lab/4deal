@@ -2,7 +2,7 @@
 
 ClickUp: [E7-05 Sorting](https://app.clickup.com/t/123nktk118r) (pulled 2026-12-20). Priority: P0. Teams: BE, FE. Sprint: sprint-8. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #104 (sorting); review columns in #100. Spec #99.
 
 User story: As a visitor, I want to sort results, so that I see the best ones first.
 

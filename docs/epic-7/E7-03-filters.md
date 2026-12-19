@@ -2,7 +2,7 @@
 
 ClickUp: [E7-03 Filters](https://app.clickup.com/t/123nktk118p) (pulled 2026-12-20). Priority: P0. Teams: BE, FE, UI. Sprint: sprint-8. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #103. Spec #99.
 
 User story: As a visitor, I want to filter results, so that I can narrow them down.
 

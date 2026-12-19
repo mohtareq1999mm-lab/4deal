@@ -2,7 +2,7 @@
 
 ClickUp: [E7-02 Keyword search](https://app.clickup.com/t/123nktk118n) (pulled 2026-12-20). Priority: P0. Teams: BE, FE, UI. Sprint: sprint-7. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #102 (search endpoint, 503 and alerts); normalizer in #100. Spec #99.
 
 User story: As a visitor, I want to search by a word, so that I find what I need.
 

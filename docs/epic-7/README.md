@@ -4,7 +4,7 @@ ClickUp: [Epic 7: Search and discovery](https://app.clickup.com/t/123nktk1172) (
 
 Visitors find ads by word, category, location and fields, and see them in a clear order. A separate search engine, run in Docker, holds a copy of the live ads.
 
-Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D22 in [PLAN.md](PLAN.md); not built yet. Changes to Epic 2 and Epic 3 (hidden category or area, D14, D18) are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
+Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D22 in [PLAN.md](PLAN.md); GitHub spec and tickets created and ClickUp updated 2026-12-20; not built yet. Changes to Epic 2 and Epic 3 (hidden category or area, D14, D18) are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
@@ -22,4 +22,14 @@ All stories: decision status Confirmed. 7 stories, 23 sub-tasks. Assignees and C
 
 ## GitHub
 
-Not created yet.
+Spec #99. Tickets, all `ready-for-agent`, sub-issues of #99:
+
+| Ticket | Work | Stories | Blocked by |
+|---|---|---|---|
+| #100 | Search engine and index (Docker, CI, normalizer, reindex) | E7-01, E7-02, E7-05 | |
+| #101 | Hidden category or area hides its ads from visitors | E7-01, E7-07 | #100 |
+| #102 | Keyword search endpoint, card data, 503 and search alerts | E7-02, E7-06 | #100 |
+| #103 | Filters | E7-03 | #102 |
+| #104 | Category page order and sorting | E7-04, E7-05 | #102 |
+| #105 | Ad page additions | E7-07 | #100 |
+| #106 | Epic close | all | #100 to #105 |

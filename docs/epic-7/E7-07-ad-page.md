@@ -2,7 +2,7 @@
 
 ClickUp: [E7-07 Ad page](https://app.clickup.com/t/123nktk118u) (pulled 2026-12-20). Priority: P0. Teams: BE, FE, UI. Sprint: sprint-8. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #105 (ad page additions), #101 (hidden rule). Spec #99.
 
 User story: As a visitor, I want a full ad page, so that I can judge the ad before contacting.
 

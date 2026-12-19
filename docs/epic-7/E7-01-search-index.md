@@ -2,7 +2,7 @@
 
 ClickUp: [E7-01 Search index](https://app.clickup.com/t/123nktk118m) (pulled 2026-12-20). Priority: P0. Teams: BE. Sprint: sprint-7. Decision status: Confirmed.
 
-GitHub: not created yet.
+GitHub: #100 (engine and index), #101 (hidden rule). Spec #99.
 
 User story: As the platform, we want the search engine to mirror the live ads, so that visitors only find ads they may see.
 
