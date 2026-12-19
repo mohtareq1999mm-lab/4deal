@@ -19,7 +19,7 @@ Admin endpoints need a bearer token of an Admin with `locations.manage` and a ch
 
 - Two levels: a governorate (no parent) and an area (parent is a governorate). An area cannot have areas.
 - Names: Arabic is required, English is optional and falls back to Arabic in public lists.
-- Hide: a hidden location leaves the public list; a hidden governorate hides all its areas. Accounts and ads that already use it keep it. Nobody can newly choose a hidden area.
+- Hide: a hidden location leaves the public list; a hidden governorate hides all its areas. Accounts and ads that already use it keep it. Nobody can newly choose a hidden area. Since Epic 7 D14 (2026-12-20) an ad in a hidden area or governorate is not shown to visitors (not in search, ad page 404); the owner still sees it. Hiding a location with live ads first warns the Admin with the count (Epic 7 D17, built in Epic 7).
 - Remove: refused while the location has areas or anything uses it (an account today; ads join in Epic 3). Hide it instead.
 - Seeded data: `LocationsSeeder` adds 27 governorates with areas as editable sample reference data.
 - The tree is cached and every write clears the cache.

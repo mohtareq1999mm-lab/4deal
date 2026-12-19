@@ -105,7 +105,7 @@ One choice of a single-choice or multiple-choice category field. It belongs to t
 A category field that a subcategory receives from its ancestors. It is shown before the subcategory's own fields and cannot be removed there.
 
 **Hidden**
-The state of a category, category field, option or location that is kept but no longer offered for new input. Saved values stay. Ads that already exist in a hidden category keep working as before until they expire. Hiding a category also hides everything under it. Not the same as Suspend or Deactivate.
+The state of a category, category field, option or location that is kept but no longer offered for new input. Saved values stay. Ads in a hidden category or area are not shown to visitors, but their owners still see them and their time keeps running. Hiding a category also hides everything under it. Not the same as Suspend or Deactivate.
 
 **Move (a category)**
 Give a category a new parent, or make it a main category. Everything under it moves with it, and the ads stay in their categories.
@@ -238,3 +238,27 @@ A set of coupons made at once for one partner, with the same discount, dates, pa
 
 **Coupon use**
 One claim on a coupon by a payment request. It is reserved when the request is sent, confirmed when the payment is approved, and released when the request is rejected or cancelled.
+
+**Search index**
+The copy of the visible live ads that the search engine holds. It is rebuilt from the ads and never edited by hand.
+
+**Keyword search**
+Finding ads by a word typed by a visitor. Arabic letter variants and digit forms count as the same.
+
+**Filter**
+A condition a visitor sets to narrow the ads: category, location, or a category field the Admin marked as filterable.
+
+**Category page**
+The list of live ads under a category, in the category page order: pinned ads, then the paid queue, then free ads, newest first.
+
+**Featured**
+The badge of an ad published under a subscription.
+
+**New (an ad)**
+The badge of an ad published less than 24 hours ago. A renewal counts as a new publication.
+
+**Ad card**
+The fixed short view of an ad in a list: first image, title, location, time since posting, price when there is one, and the Featured and New badges.
+
+**Good review**
+A review of an ad with 4 or 5 stars.
