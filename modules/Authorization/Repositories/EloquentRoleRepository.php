@@ -75,4 +75,14 @@ class EloquentRoleRepository implements RoleRepository
     {
         $role->syncPermissions(Permission::where('guard_name', self::GUARD)->get());
     }
+
+    public function findByName(string $name): ?Role
+    {
+        return Role::query()->where('guard_name', self::GUARD)->where('name', $name)->first();
+    }
+
+    public function givePermissions(Role $role, array $names): void
+    {
+        $role->givePermissionTo($names);
+    }
 }

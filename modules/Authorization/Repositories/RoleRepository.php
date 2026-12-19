@@ -50,4 +50,13 @@ interface RoleRepository
     public function findOrCreate(string $name): Role;
 
     public function giveEveryPermission(Role $role): void;
+
+    public function findByName(string $name): ?Role;
+
+    /**
+     * Adds the permissions to the ones the role already holds.
+     *
+     * @param  array<int, string>  $names
+     */
+    public function givePermissions(Role $role, array $names): void;
 }

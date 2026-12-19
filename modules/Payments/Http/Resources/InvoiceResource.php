@@ -29,10 +29,11 @@ class InvoiceResource extends JsonResource
             'package_name' => ($invoice->package_name[$locale] ?? null) ?: ($invoice->package_name['ar'] ?? ''),
             'ads_count' => $invoice->ads_count,
             'period_days' => $invoice->period_days,
-            'method' => ($invoice->method_name[$locale] ?? null) ?: ($invoice->method_name['ar'] ?? ''),
+            'method' => $invoice->method_name === null ? null : (($invoice->method_name[$locale] ?? null) ?: ($invoice->method_name['ar'] ?? '')),
             'price' => $invoice->price,
             'discount' => $invoice->discount,
             'total' => $invoice->total,
+            'coupon_code' => $invoice->coupon_code,
             'pdf_ready' => $invoice->pdf_path !== null,
         ];
     }
