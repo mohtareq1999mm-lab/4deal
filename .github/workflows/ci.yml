@@ -28,12 +28,27 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      meilisearch:
+        image: getmeili/meilisearch:v1.60.2
+        env:
+          MEILI_MASTER_KEY: ci-meilisearch-master-key
+          MEILI_ENV: development
+          MEILI_NO_ANALYTICS: "true"
+        ports:
+          - 7700:7700
+        options: >-
+          --health-cmd="curl -fsS http://127.0.0.1:7700/health"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_DATABASE: 4deal_testing
       DB_USERNAME: root
       DB_PASSWORD: password
+      MEILISEARCH_HOST: http://127.0.0.1:7700
+      MEILISEARCH_KEY: ci-meilisearch-master-key
     steps:
       - uses: actions/checkout@v4
         with:

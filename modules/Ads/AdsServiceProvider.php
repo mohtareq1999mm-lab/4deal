@@ -11,12 +11,17 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Ads\Console\CleanMediaCommand;
 use Modules\Ads\Console\ExpireAdsCommand;
 use Modules\Ads\Console\PurgeAdsCommand;
+use Modules\Ads\Console\ReindexAdsCommand;
+use Modules\Ads\Events\AdMoved;
+use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Repositories\AdLifecycleRepository;
 use Modules\Ads\Repositories\AdMoveRepository;
 use Modules\Ads\Repositories\AdRepository;
+use Modules\Ads\Repositories\AdSearchRepository;
 use Modules\Ads\Repositories\EloquentAdLifecycleRepository;
 use Modules\Ads\Repositories\EloquentAdMoveRepository;
 use Modules\Ads\Repositories\EloquentAdRepository;
+use Modules\Ads\Repositories\EloquentAdSearchRepository;
 use Modules\Ads\Repositories\EloquentMediaUploadRepository;
 use Modules\Ads\Repositories\EloquentPublicAdRepository;
 use Modules\Ads\Repositories\MediaUploadRepository;
@@ -25,6 +30,10 @@ use Modules\Ads\Services\StoppedAdService;
 use Modules\Ads\Support\AdCategoryUsage;
 use Modules\Ads\Support\AdLocationUsage;
 use Modules\Catalog\Contracts\CategoryUsage;
+use Modules\Catalog\Events\CategorySubtreeMoved;
+use Modules\Catalog\Models\Category;
+use Modules\Catalog\Models\CategoryFieldOption;
+use Modules\Locations\Models\Location;
 use Modules\Subscriptions\Events\SubscriptionGranted;
 
 class AdsServiceProvider extends ServiceProvider
@@ -32,6 +41,7 @@ class AdsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AdRepository::class, EloquentAdRepository::class);
+        $this->app->bind(AdSearchRepository::class, EloquentAdSearchRepository::class);
         $this->app->bind(AdMoveRepository::class, EloquentAdMoveRepository::class);
         $this->app->bind(PublicAdRepository::class, EloquentPublicAdRepository::class);
         $this->app->bind(MediaUploadRepository::class, EloquentMediaUploadRepository::class);
@@ -44,9 +54,16 @@ class AdsServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/Views', 'ads');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
-        $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class]);
+        $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class, ReindexAdsCommand::class]);
 
         Event::listen(SubscriptionGranted::class, fn (SubscriptionGranted $event) => app(StoppedAdService::class)->returnAfterGrant($event->subscription));
+
+        // Search index (Epic 7 D5): an ad's own save is synced by Scout; these changes reach other ads.
+        Event::listen(AdMoved::class, fn (AdMoved $event) => ReindexAds::dispatch(adIds: [$event->adId]));
+        Event::listen(CategorySubtreeMoved::class, fn (CategorySubtreeMoved $event) => ReindexAds::dispatch(categoryRootIds: [$event->categoryId]));
+        Category::updated(fn (Category $category) => $category->wasChanged(['name', 'hidden_at']) && ReindexAds::dispatch(categoryRootIds: [$category->id]));
+        Location::updated(fn (Location $location) => $location->wasChanged(['name', 'hidden_at']) && ReindexAds::dispatch(locationIds: [$location->id]));
+        CategoryFieldOption::updated(fn (CategoryFieldOption $option) => $option->wasChanged(['name', 'hidden_at']) && ReindexAds::dispatch(optionIds: [$option->id]));
 
         RateLimiter::for('ad-contact', fn (Request $request) => Limit::perMinute(30)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('ad-uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip()));

@@ -189,28 +189,41 @@ If `php --ini` shows no loaded `php.ini` (zip or OpenSSL missing), restore the P
 
 ---
 
-## 7. Search engine (Epic 7: available after the Epic 7 build)
+## 7. Search engine (Epic 7)
+
+Built in ticket #100: Docker, Scout settings, `ads:reindex`. The `search:check` commands arrive with ticket #102 and are marked below.
 
 ```bash
-# Start Meilisearch for local development (Docker; port 127.0.0.1:7700, data in the meilisearch-data volume)
+# Start Meilisearch for local development (Docker; port 127.0.0.1:7700, data in the meilisearch-data volume).
+# Needs MEILISEARCH_KEY in .env (the master key, at least 16 bytes); .env.example has a local value
 docker compose up -d meilisearch
 
 # See whether it is running and healthy
 docker compose ps meilisearch
 
-# Restart a hung or unhealthy engine (crashes and reboots restart automatically), then check search again
+# Restart a hung or unhealthy engine (crashes and reboots restart automatically)
 docker compose restart meilisearch
-php artisan search:check
+
+# Give the index its search settings (searchable, filterable and sortable attributes). Run on every deploy and after the
+# engine lost its data; ads:reindex below also applies them
+php artisan scout:sync-index-settings
 
 # Rebuild the whole search index from the database into a fresh index and swap it in (search stays up meanwhile).
-# Run after a restore, after the engine lost its data, or when the index is out of step
+# Run after a restore, after the engine lost its data, or when the index is out of step. An ad saved while it runs
+# is picked up at its next save
 php artisan ads:reindex
 
-# Check the engine once (also scheduled every minute; emails ALERT_EMAIL when search goes down, every 30 minutes while down, and once when back)
+# Search tests run against the real engine on their own index prefix (needs docker compose up -d meilisearch)
+php artisan test --compact tests/Integration/Search
+
+# Added by ticket #102 (not built yet): check the engine once (also scheduled every minute; emails ALERT_EMAIL when search
+# goes down, every 30 minutes while down, and once when back)
 php artisan search:check
 
-# Send a test search alert email to ALERT_EMAIL and print the recipient (fails with exit code 1 when ALERT_EMAIL is empty). Run after every deploy
+# Added by ticket #102 (not built yet): send a test search alert email to ALERT_EMAIL and print the recipient (fails with exit code 1 when ALERT_EMAIL is empty). Run after every deploy
 php artisan search:check --test-alert
 ```
 
-Production needs `ALERT_EMAIL` set, a working mailer, the scheduler cron (`* * * * * php artisan schedule:run`), and `MEILI_ENV=production` with a master key of at least 16 bytes.
+Index updates run on the queue (default connection `failover`), so keep the queue worker running: `php artisan queue:work`. A failed update is retried 5 times with a growing backoff, then lands in `failed_jobs` and sends the failed-job alert.
+
+Production needs `ALERT_EMAIL` set, a working mailer, the scheduler cron (`* * * * * php artisan schedule:run`), `MEILI_ENV=production` with a master key of at least 16 bytes, and `MEILI_MAX_INDEXING_MEMORY`, `MEILI_MAX_INDEXING_THREADS` and `MEILI_MEM_LIMIT` as in `docs/epic-7/PLAN.md` D15.

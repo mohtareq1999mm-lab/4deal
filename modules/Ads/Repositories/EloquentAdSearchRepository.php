@@ -1,0 +1,55 @@
+<?php
+
+namespace Modules\Ads\Repositories;
+
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdFieldValue;
+use Modules\Locations\Models\Location;
+
+class EloquentAdSearchRepository implements AdSearchRepository
+{
+    public function findManyForIndex(array $ids): Collection
+    {
+        return Ad::query()->with('fieldValues')->whereKey($ids)->get();
+    }
+
+    public function liveIdsInCategories(array $categoryIds): array
+    {
+        return $this->ids(Ad::query()->whereIn('category_id', $categoryIds));
+    }
+
+    public function liveIdsInLocations(array $locationIds): array
+    {
+        $areaIds = Location::query()->whereIn('parent_id', $locationIds)->pluck('id')->all();
+
+        return $this->ids(Ad::query()->whereIn('area_id', [...$locationIds, ...$areaIds]));
+    }
+
+    public function liveIdsWithOptions(array $optionIds): array
+    {
+        $adIds = AdFieldValue::query()->whereIn('option_id', $optionIds)->distinct()->pluck('ad_id')->all();
+
+        return $this->ids(Ad::query()->whereKey($adIds));
+    }
+
+    public function eachLiveChunk(int $size, Closure $callback): void
+    {
+        Ad::query()->with('fieldValues')
+            ->where('status', AdStatus::Live->value)
+            ->where('expires_at', '>', now())
+            ->chunkById($size, fn (Collection $ads) => $callback($ads));
+    }
+
+    /**
+     * @param  Builder<Ad>  $query
+     * @return list<int>
+     */
+    private function ids($query): array
+    {
+        return $query->where('status', AdStatus::Live->value)->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
+}
