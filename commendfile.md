@@ -216,11 +216,11 @@ php artisan ads:reindex
 # Search tests run against the real engine on their own index prefix (needs docker compose up -d meilisearch)
 php artisan test --compact tests/Integration/Search
 
-# Added by ticket #102 (not built yet): check the engine once (also scheduled every minute; emails ALERT_EMAIL when search
+# Check the engine once (also scheduled every minute in routes/console.php; emails ALERT_EMAIL when search
 # goes down, every 30 minutes while down, and once when back)
 php artisan search:check
 
-# Added by ticket #102 (not built yet): send a test search alert email to ALERT_EMAIL and print the recipient (fails with exit code 1 when ALERT_EMAIL is empty). Run after every deploy
+# Send a test search alert email to ALERT_EMAIL and print the recipient (fails with exit code 1 when ALERT_EMAIL is empty). Run after every deploy
 php artisan search:check --test-alert
 ```
 

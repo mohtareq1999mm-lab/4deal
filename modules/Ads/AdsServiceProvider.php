@@ -12,6 +12,7 @@ use Modules\Ads\Console\CleanMediaCommand;
 use Modules\Ads\Console\ExpireAdsCommand;
 use Modules\Ads\Console\PurgeAdsCommand;
 use Modules\Ads\Console\ReindexAdsCommand;
+use Modules\Ads\Console\SearchCheckCommand;
 use Modules\Ads\Events\AdMoved;
 use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Repositories\AdLifecycleRepository;
@@ -25,7 +26,9 @@ use Modules\Ads\Repositories\EloquentAdSearchRepository;
 use Modules\Ads\Repositories\EloquentMediaUploadRepository;
 use Modules\Ads\Repositories\EloquentPublicAdRepository;
 use Modules\Ads\Repositories\MediaUploadRepository;
+use Modules\Ads\Repositories\MeilisearchPublicAdSearchRepository;
 use Modules\Ads\Repositories\PublicAdRepository;
+use Modules\Ads\Repositories\PublicAdSearchRepository;
 use Modules\Ads\Services\StoppedAdService;
 use Modules\Ads\Support\AdCategoryUsage;
 use Modules\Ads\Support\AdLiveCount;
@@ -45,6 +48,7 @@ class AdsServiceProvider extends ServiceProvider
     {
         $this->app->bind(AdRepository::class, EloquentAdRepository::class);
         $this->app->bind(AdSearchRepository::class, EloquentAdSearchRepository::class);
+        $this->app->bind(PublicAdSearchRepository::class, MeilisearchPublicAdSearchRepository::class);
         $this->app->bind(AdMoveRepository::class, EloquentAdMoveRepository::class);
         $this->app->bind(PublicAdRepository::class, EloquentPublicAdRepository::class);
         $this->app->bind(MediaUploadRepository::class, EloquentMediaUploadRepository::class);
@@ -59,7 +63,7 @@ class AdsServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/Views', 'ads');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
-        $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class, ReindexAdsCommand::class]);
+        $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class, ReindexAdsCommand::class, SearchCheckCommand::class]);
 
         Event::listen(SubscriptionGranted::class, fn (SubscriptionGranted $event) => app(StoppedAdService::class)->returnAfterGrant($event->subscription));
 

@@ -10,6 +10,7 @@ use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
 use Modules\Ads\Http\OwnerAdLifecycleController;
 use Modules\Ads\Http\PublicAdController;
+use Modules\Ads\Http\PublicAdSearchController;
 
 // The group is prefixed `api/v1` by AdsServiceProvider.
 Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
@@ -46,6 +47,8 @@ Route::prefix('admin/ads')->middleware(['auth:admin', 'account.active:admin', 'a
     Route::post('{ad}/suspend', [AdminAdSuspensionController::class, 'suspend'])->whereNumber('ad');
     Route::post('{ad}/reinstate', [AdminAdSuspensionController::class, 'reinstate'])->whereNumber('ad');
 });
+
+Route::get('ads', [PublicAdSearchController::class, 'index']);
 
 // `{ad}` is the number or `{number}-{anything}` (D35); the controller takes the number.
 Route::get('ads/{ad}', [PublicAdController::class, 'show'])->where('ad', '\d+(-.*)?');

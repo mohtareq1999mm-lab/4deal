@@ -81,6 +81,7 @@ enum ErrorCode: string
     case CouponsExpired = 'coupons.expired';
     case CouponsWrongPackage = 'coupons.wrong_package';
     case CouponsUsedUp = 'coupons.used_up';
+    case SearchUnavailable = 'search.unavailable';
     case ServerError = 'server.error';
 
     public function status(): int
@@ -101,7 +102,19 @@ enum ErrorCode: string
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
             self::TooManyRequests, self::TooManyAttempts => 429,
+            self::SearchUnavailable => 503,
             self::ServerError => 500,
+        };
+    }
+
+    /**
+     * Seconds a client should wait before it tries again, for the codes that mean "try later".
+     */
+    public function retryAfter(): ?int
+    {
+        return match ($this) {
+            self::SearchUnavailable => 30,
+            default => null,
         };
     }
 

@@ -107,6 +107,9 @@ return [
     'packages' => [
         'not_on_sale' => 'This package is not on sale.',
     ],
+    'search' => [
+        'unavailable' => 'Search is unavailable right now. Please try again shortly.',
+    ],
     'server' => [
         'error' => 'An unexpected error occurred.',
     ],

@@ -78,6 +78,8 @@ class ApiResponse
             $body['meta'] = $meta;
         }
 
-        return response()->json($body + ['request_id' => Context::get('request_id')], $code->status());
+        $headers = $code->retryAfter() === null ? [] : ['Retry-After' => (string) $code->retryAfter()];
+
+        return response()->json($body + ['request_id' => Context::get('request_id')], $code->status(), $headers);
     }
 }
