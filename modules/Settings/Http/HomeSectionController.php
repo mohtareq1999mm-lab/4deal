@@ -108,12 +108,12 @@ class HomeSectionController extends Controller
      *
      * @errors http.not_found
      */
-    #[Response(204, 'Deleted.')]
-    public function destroy(Request $request, int $section): \Illuminate\Http\Response
+    #[Response(200, 'Deleted. `data` is null and `message` is translated from `Accept-Language`.')]
+    public function destroy(Request $request, int $section): JsonResponse
     {
         $this->sections->delete($this->admin($request), $section);
 
-        return response()->noContent();
+        return ApiResponse::message('home_section_deleted');
     }
 
     /**
@@ -123,11 +123,14 @@ class HomeSectionController extends Controller
      *
      * **Permission:** `home.edit` (Admin bearer token).
      *
-     * **Errors:** 409 `ads.invalid_state`: the list is not exactly the current sections.
+     * **Errors**
+     *
+     * - 422 `validation.failed`: `order` is missing or not a list of ids.
+     * - 409 `ads.invalid_state`: the list is not exactly the current sections.
      *
      * **Tests:** TC-E8-03-01, TC-E8-03-04, TC-E8-03-09.
      *
-     * @errors ads.invalid_state
+     * @errors validation.failed ads.invalid_state
      */
     #[Response(200, 'The sections in the new order under `sections`.')]
     public function reorder(ReorderHomeSectionsRequest $request): JsonResponse

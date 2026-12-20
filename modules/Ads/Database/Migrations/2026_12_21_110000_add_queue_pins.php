@@ -9,12 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('ads', function (Blueprint $table) {
-            // The place in the Admin's pinned block (null: not pinned); the lowest number is first (Epic 8 D5).
+            /** The place in the Admin's pinned block (null: not pinned); the lowest number is first (Epic 8 D5). */
             $table->unsignedInteger('queue_pin_position')->nullable()->after('queue_position');
         });
 
         Schema::table('category_queues', function (Blueprint $table) {
-            // When the current turn started, for the Admin queue screen (D4).
+            /** When the current turn started, for the Admin queue screen (D4). */
             $table->timestamp('turn_started_at')->nullable()->after('first_ad_id');
         });
     }

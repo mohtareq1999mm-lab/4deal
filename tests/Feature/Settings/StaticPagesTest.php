@@ -172,9 +172,18 @@ class StaticPagesTest extends TestCase
 
     public function test_t_c_e8_07_10_publish_is_audited(): void
     {
-        $this->publishedPage('about', 'نبذة');
+        $this->publishedPage('about', 'نبذة', 'About');
+        $this->publishedPage('about', 'نبذة جديدة');
 
         $this->assertTrue(AuditEntry::where('event', 'page.published')->whereNotNull('actor_id')->exists());
-        $this->assertTrue(AuditEntry::where('event', 'page.draft_saved')->exists());
+
+        $draft = AuditEntry::where('event', 'page.draft_saved')->orderByDesc('id')->firstOrFail()->properties;
+        $this->assertSame(['ar' => 'نبذة', 'en' => 'About'], $draft['old']['draft']);
+        $this->assertSame(['ar' => 'نبذة', 'en' => 'About'], $draft['old']['published']);
+        $this->assertSame(['ar' => 'نبذة جديدة'], $draft['new']['draft']);
+
+        $published = AuditEntry::where('event', 'page.published')->orderByDesc('id')->firstOrFail()->properties;
+        $this->assertSame(['ar' => 'نبذة', 'en' => 'About'], $published['old']['published']);
+        $this->assertSame(['ar' => 'نبذة جديدة'], $published['new']['published'], 'old and new copies, both languages, are in the entry');
     }
 }

@@ -86,4 +86,11 @@ interface AdQueueRepository
      * @return list<int>
      */
     public function adIdsInSubscription(int $subscriptionId): array;
+
+    /**
+     * Ads still in a queue whose subscription is no longer running (ended or not active).
+     *
+     * @return list<int>
+     */
+    public function endedAdIds(): array;
 }

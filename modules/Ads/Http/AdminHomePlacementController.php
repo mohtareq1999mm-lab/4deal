@@ -118,12 +118,12 @@ class AdminHomePlacementController extends Controller
      *
      * @errors ads.invalid_state http.not_found
      */
-    #[Response(200, 'An empty answer.')]
+    #[Response(200, 'Ended. `data` is null and `message` is translated from `Accept-Language`.')]
     public function destroy(Request $request, int $placement): JsonResponse
     {
         $this->placements->end($this->admin($request), $placement);
 
-        return ApiResponse::success(null);
+        return ApiResponse::message('home_placement_ended');
     }
 
     /**

@@ -284,4 +284,77 @@ class CategoryQueueTest extends TestCase
         $this->assertSame([$other->id], $this->ids(['category' => $leaf->id]));
         $this->assertNull($b->refresh()->queue_category_id);
     }
+
+    public function test_t_c_e8_01_12_ad_returning_after_a_suspension_enters_at_the_end(): void
+    {
+        $leaf = $this->leaf();
+        $a = $this->paidAd($leaf);
+        $b = $this->paidAd($leaf);
+
+        $b->update(['status' => AdStatus::Suspended, 'status_before_suspension' => AdStatus::Live]);
+        $this->assertSame([$a->id], $this->queue($leaf));
+        $b->update(['status' => AdStatus::Live, 'status_before_suspension' => null]);
+
+        $this->assertSame([$a->id, $b->id], $this->queue($leaf));
+    }
+
+    public function test_t_c_e8_01_13_ad_returning_after_its_category_is_hidden_then_shown_enters_at_the_end(): void
+    {
+        $leaf = $this->leaf();
+        $a = $this->paidAd($leaf);
+        $b = $this->paidAd($leaf);
+
+        $leaf->update(['hidden_at' => now()]);
+        $this->assertSame([], $this->queue($leaf));
+        $leaf->update(['hidden_at' => null]);
+
+        $this->assertSame([$a->id, $b->id], $this->queue($leaf), 'both return in the order they had, none jumps to first');
+        $this->assertSame([$a->id, $b->id], $this->ids(['category' => $leaf->id]));
+    }
+
+    public function test_t_c_e8_01_14_stopped_ad_returned_by_a_new_subscription_enters_at_the_end(): void
+    {
+        $leaf = $this->leaf();
+        $a = $this->paidAd($leaf);
+        $b = $this->paidAd($leaf);
+        $this->assertSame([$b->id, $a->id], $this->queue($leaf));
+
+        $b->update(['status' => AdStatus::Expired, 'stopped_at' => now()]);
+        $this->assertSame([$a->id], $this->queue($leaf));
+        $b->update(['status' => AdStatus::Live, 'stopped_at' => null, 'subscription_id' => $this->subscription()->id, 'subscription_position' => 1]);
+
+        $this->assertSame([$a->id, $b->id], $this->queue($leaf));
+    }
+
+    public function test_t_c_e8_01_15_moved_paused_ad_gets_its_first_entry_when_the_owner_resumes_it(): void
+    {
+        $leaf = $this->leaf();
+        $a = $this->paidAd($leaf);
+        $free = Ad::factory()->live()->create(['category_id' => $leaf->id, 'status' => AdStatus::Paused]);
+
+        $free->update(['source' => 'subscription', 'subscription_id' => $this->subscription()->id, 'subscription_position' => 1]);
+        $this->assertSame([$a->id], $this->queue($leaf), 'paused: no entry yet');
+
+        $free->update(['status' => AdStatus::Live]);
+
+        $this->assertSame([$free->id, $a->id], $this->queue($leaf), 'the first entry takes first place');
+    }
+
+    public function test_t_c_e8_01_16_ad_whose_subscription_has_ended_is_not_queued_and_the_job_drops_it(): void
+    {
+        $leaf = $this->leaf();
+        $a = $this->paidAd($leaf);
+        $subscription = $this->subscription();
+        $b = $this->paidAd($leaf, $subscription);
+        $this->assertSame([$b->id, $a->id], $this->queue($leaf));
+
+        $subscription->update(['ends_at' => now()->subMinute()]);
+        $this->artisan('ads:rotate-queues')->assertSuccessful();
+
+        $this->assertSame([$a->id], $this->queue($leaf), 'the job drops an ad whose subscription ended, still active until the tick');
+        $this->assertNull($b->refresh()->queue_category_id);
+
+        $late = $this->paidAd($leaf, $subscription);
+        $this->assertNull($late->refresh()->queue_category_id, 'an ad of an ended subscription does not enter');
+    }
 }

@@ -79,8 +79,10 @@ class StaticPageService
         $content = array_filter($content, fn (?string $text): bool => $text !== null && $text !== '');
 
         return DB::transaction(function () use ($actor, $key, $content): array {
-            $page = $this->pages->saveDraft($this->pages->lockByKeyOrFail($key), $content);
-            $this->audit->log('page.draft_saved', $page, new: ['key' => $key], actor: $actor);
+            $page = $this->pages->lockByKeyOrFail($key);
+            $old = $this->snapshot($page);
+            $page = $this->pages->saveDraft($page, $content);
+            $this->audit->log('page.draft_saved', $page, $old, $this->snapshot($page), actor: $actor);
 
             return $this->forAdmin($page);
         });
@@ -98,11 +100,22 @@ class StaticPageService
                 throw new ApiException(ErrorCode::ValidationFailed, ['draft' => [__('errors.legal.no_draft')]]);
             }
 
+            $old = $this->snapshot($page);
             $this->pages->publish($page);
-            $this->audit->log('page.published', $page, new: ['key' => $key], actor: $actor);
+            $this->audit->log('page.published', $page, $old, $this->snapshot($page), actor: $actor);
 
             return $this->forAdmin($page);
         });
+    }
+
+    /**
+     * The draft and published copies in both languages, for the audit entry.
+     *
+     * @return array<string, mixed>
+     */
+    private function snapshot($page): array
+    {
+        return ['key' => $page->key, 'draft' => $page->getTranslations('draft'), 'published' => $page->getTranslations('published')];
     }
 
     /**

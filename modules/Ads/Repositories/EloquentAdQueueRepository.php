@@ -125,4 +125,9 @@ class EloquentAdQueueRepository implements AdQueueRepository
     {
         return Ad::query()->where('subscription_id', $subscriptionId)->pluck('id')->map(fn ($id): int => (int) $id)->all();
     }
+
+    public function endedAdIds(): array
+    {
+        return Ad::query()->whereNotNull('queue_category_id')->whereDoesntHave('subscription', fn ($query) => $query->running())->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
 }

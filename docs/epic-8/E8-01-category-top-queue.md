@@ -46,3 +46,8 @@ Decisions: D1, D2, D3, D4, D7, D16 in [PLAN.md](PLAN.md).
 | TC-E8-01-09 | 4 | Feature | `test_TC_E8_01_09_many_ads_of_one_user_all_enter_the_queue` |
 | TC-E8-01-10 | 5 | Feature | `test_TC_E8_01_10_parent_category_page_is_newest_first_and_search_ignores_the_queue` |
 | TC-E8-01-11 | 1 | Feature | `test_TC_E8_01_11_ending_subscription_removes_its_ads_from_the_queue` |
+| TC-E8-01-12 | 2 | Feature | `test_TC_E8_01_12_ad_returning_after_a_suspension_enters_at_the_end` |
+| TC-E8-01-13 | 2 | Feature | `test_TC_E8_01_13_ad_returning_after_its_category_is_hidden_then_shown_enters_at_the_end` |
+| TC-E8-01-14 | 2 | Feature | `test_TC_E8_01_14_stopped_ad_returned_by_a_new_subscription_enters_at_the_end` |
+| TC-E8-01-15 | 2 | Feature | `test_TC_E8_01_15_moved_paused_ad_gets_its_first_entry_when_the_owner_resumes_it` |
+| TC-E8-01-16 | 1 | Feature | `test_TC_E8_01_16_ad_whose_subscription_has_ended_is_not_queued_and_the_job_drops_it` |

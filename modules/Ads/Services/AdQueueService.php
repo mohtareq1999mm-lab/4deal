@@ -9,11 +9,10 @@ use Modules\Ads\Repositories\AdQueueRepository;
 use Modules\Ads\Support\AdSearchDocument;
 use Modules\Catalog\Repositories\CategoryRepository;
 use Modules\Settings\Settings;
-use Modules\Subscriptions\Enums\SubscriptionStatus;
 
 /**
  * The category-top queue (Epic 8 D1 to D4, D16). An ad is in its leaf category's queue only while it is live, visible and
- * under an active subscription whose package allows top of category. The ad's first entry ever takes first place; every
+ * under a running subscription (active and not ended, as Subscription::isRunning) whose package allows top of category. The ad's first entry ever takes first place; every
  * other entry goes to the end. The first ad keeps its place for `top_of_category_hours`, then `rotateDue()` moves it to the
  * end. The turn end is stored when the turn starts, so a changed setting applies from the next turn.
  */
@@ -85,6 +84,8 @@ class AdQueueService
     {
         $rotated = 0;
 
+        $this->syncAds($this->queue->endedAdIds());
+
         foreach ($this->queue->categoryIdsDue(now()) as $categoryId) {
             $rotated += (int) DB::transaction(function () use ($categoryId): bool {
                 $turn = $this->queue->lockTurn($categoryId);
@@ -148,7 +149,7 @@ class AdQueueService
         $subscription = $ad->subscription;
 
         return $subscription !== null
-            && $subscription->status === SubscriptionStatus::Active
+            && $subscription->isRunning()
             && $subscription->top_of_category
             && $this->document->shouldBeSearchable($ad)
             && ! $this->categories->hasChildren($ad->category);

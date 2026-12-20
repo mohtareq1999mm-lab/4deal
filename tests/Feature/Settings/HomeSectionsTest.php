@@ -10,6 +10,7 @@ use Modules\Admin\Models\Admin;
 use Modules\Ads\Models\MediaUpload;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Catalog\Models\Category;
+use Modules\Catalog\Services\CategoryService;
 use Modules\Catalog\Services\CategoryTree;
 use Modules\Settings\Services\HomePageService;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
@@ -117,7 +118,7 @@ class HomeSectionsTest extends TestCase
 
         $id = $this->text('نص قديم')->json('data.id');
         $this->putJson(self::SECTIONS."/$id", ['content' => ['ar' => 'نص جديد'], 'is_hidden' => true])->assertOk()->assertJsonPath('data.content.ar', 'نص جديد')->assertJsonPath('data.is_hidden', true);
-        $this->deleteJson(self::SECTIONS."/$id")->assertNoContent();
+        $this->deleteJson(self::SECTIONS."/$id")->assertOk()->assertJsonPath('data', null)->assertJsonPath('message', __('messages.home_section_deleted'));
         $this->putJson(self::SECTIONS."/$id", ['content' => ['ar' => 'نص']])->assertNotFound();
 
         $order = collect($this->getJson(self::SECTIONS)->json('data.sections'))->pluck('id')->reverse()->values()->all();
@@ -132,7 +133,7 @@ class HomeSectionsTest extends TestCase
 
         $this->postJson(self::SECTIONS, ['type' => 'ads_slider', 'content' => ['ar' => 'إعلانات أخرى']])->assertStatus(422)->assertJsonPath('code', 'validation.failed')->assertJsonStructure(['errors' => ['type']]);
 
-        $this->deleteJson(self::SECTIONS."/$first")->assertNoContent();
+        $this->deleteJson(self::SECTIONS."/$first")->assertOk()->assertJsonPath('data', null)->assertJsonPath('message', __('messages.home_section_deleted'));
         $this->postJson(self::SECTIONS, ['type' => 'ads_slider', 'content' => ['ar' => 'إعلانات أخرى']])->assertCreated();
     }
 
@@ -222,7 +223,7 @@ class HomeSectionsTest extends TestCase
         $this->assertCount(1, $this->home(), 'hiding shows at once');
 
         $this->putJson(self::SECTIONS.'/order', ['order' => [$other, $id]])->assertOk();
-        $this->deleteJson(self::SECTIONS."/$id")->assertNoContent();
+        $this->deleteJson(self::SECTIONS."/$id")->assertOk()->assertJsonPath('data', null)->assertJsonPath('message', __('messages.home_section_deleted'));
         $this->assertCount(0, $this->home(), 'a delete shows at once');
 
         // Not an Admin change: written straight to the table, it shows only after the cache is cleared or expires.
@@ -269,5 +270,28 @@ class HomeSectionsTest extends TestCase
         $updated = AuditEntry::query()->where('event', 'home.section_updated')->firstOrFail();
         $this->assertSame('admin', $updated->actor_type);
         $this->assertNotNull($updated->actor_id);
+    }
+
+    public function test_t_c_e8_03_10_hiding_showing_renaming_or_removing_a_category_clears_the_home_cache(): void
+    {
+        $admin = Admin::factory()->create();
+        $categories = app(CategoryService::class);
+        $main = Category::factory()->create();
+        $this->editor()->postJson(self::SECTIONS, ['type' => 'categories', 'category_ids' => [$main->id]])->assertCreated();
+        $names = fn (): array => array_column($this->home()[0]['categories'], 'name');
+
+        $this->assertCount(1, $names());
+
+        $categories->hide($admin, $main, true);
+        $this->assertSame([], $names(), 'a hidden category leaves the section at once');
+
+        $categories->show($admin, $main);
+        $this->assertCount(1, $names(), 'a shown category returns at once');
+
+        $categories->rename($admin, $main, ['ar' => 'اسم جديد']);
+        $this->assertSame(['اسم جديد'], $names());
+
+        $categories->remove($admin, $main);
+        $this->assertSame([], $names(), 'a removed category leaves the section at once');
     }
 }

@@ -16,5 +16,7 @@ return [
     'field_options_reordered' => 'Options reordered.',
     'locations_reordered' => 'Locations reordered.',
     'location_removed' => 'Location removed.',
+    'home_section_deleted' => 'Home section deleted.',
+    'home_placement_ended' => 'Placement ended.',
     'ad_contact_event_recorded' => 'Contact event recorded.',
 ];

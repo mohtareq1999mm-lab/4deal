@@ -261,7 +261,7 @@ class HomePlacementTest extends TestCase
 
         $this->putJson(self::PLACEMENTS.'/order', ['ids' => [$id]])->assertOk();
         $this->putJson(self::PLACEMENTS."/{$id}", ['ends_at' => $this->hour(-1)])->assertStatus(422);
-        $this->deleteJson(self::PLACEMENTS."/{$id}")->assertOk();
+        $this->deleteJson(self::PLACEMENTS."/{$id}")->assertOk()->assertJsonPath('data', null)->assertJsonPath('message', __('messages.home_placement_ended'));
         $this->deleteJson(self::PLACEMENTS."/{$id}")->assertStatus(409);
 
         $this->assertSame([1, 1, 1], [$this->audited('home_placement.reordered'), $this->audited('home_placement.ended'), $this->audited('home_placement.updated')]);

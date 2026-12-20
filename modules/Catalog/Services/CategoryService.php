@@ -18,6 +18,7 @@ use Modules\Catalog\Models\Category;
 use Modules\Catalog\Repositories\CategoryFieldRepository;
 use Modules\Catalog\Repositories\CategoryRepository;
 use Modules\Catalog\Repositories\FieldTypeRepository;
+use Modules\Settings\Services\HomePageService;
 use Throwable;
 
 /**
@@ -40,6 +41,7 @@ class CategoryService
         private CategoryFieldRepository $fields,
         private FieldTypeRepository $fieldTypes,
         private CategoryLiveAds $liveAds,
+        private HomePageService $homePage,
     ) {}
 
     /**
@@ -109,7 +111,7 @@ class CategoryService
             throw $e;
         }
 
-        $this->tree->forget();
+        $this->forgetCaches();
 
         return $category;
     }
@@ -130,7 +132,7 @@ class CategoryService
             $this->audit->log('category.updated', $category, $old, $new, actor: $actor);
         });
 
-        $this->tree->forget();
+        $this->forgetCaches();
 
         return $category;
     }
@@ -157,7 +159,7 @@ class CategoryService
             throw $e;
         }
 
-        $this->tree->forget();
+        $this->forgetCaches();
 
         try {
             $this->deleteImage($oldPath);
@@ -189,7 +191,7 @@ class CategoryService
             $this->audit->log('category.reordered', $parent, ['order' => $current], ['order' => $ids], actor: $actor);
         });
 
-        $this->tree->forget();
+        $this->forgetCaches();
     }
 
     /**
@@ -255,7 +257,7 @@ class CategoryService
         }
 
         [$oldParentId, $subtreeIds] = $moved;
-        $this->tree->forget();
+        $this->forgetCaches();
         CategorySubtreeMoved::dispatch($category->id, $oldParentId, $parentId, $subtreeIds);
 
         return $category;
@@ -299,7 +301,7 @@ class CategoryService
             $this->categories->delete($category);
         });
 
-        $this->tree->forget();
+        $this->forgetCaches();
 
         try {
             $this->deleteImage($path);
@@ -356,9 +358,18 @@ class CategoryService
             $this->audit->log($hidden ? 'category.hidden' : 'category.shown', $category, actor: $actor);
         });
 
-        $this->tree->forget();
+        $this->forgetCaches();
 
         return $category;
+    }
+
+    /**
+     * The home page shows main categories by name and visibility (Epic 8 D22), so its cache goes with the tree cache.
+     */
+    private function forgetCaches(): void
+    {
+        $this->tree->forget();
+        $this->homePage->forget();
     }
 
     private function assertParentAcceptsChild(?Category $parent): void
