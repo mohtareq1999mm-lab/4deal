@@ -94,8 +94,9 @@ class ReviewModerationTest extends TestCase
         $ad = Ad::factory()->live()->create();
         $review = $this->writeReview($ad, ['ad_stars' => 5, 'comment' => 'ممتاز']);
 
-        // The public list (TC-E9-01-09) is #129; here pending shows only to its author and counts nowhere.
+        // Pending shows only to its author, not in the public list, and counts nowhere.
         $this->actingAsUser($this->reviewer($review))->getJson("/api/v1/ads/{$ad->id}/my-review")->assertOk()->assertJsonPath('data.status', 'pending');
+        $this->getJson("/api/v1/ads/{$ad->id}/reviews")->assertOk()->assertJsonPath('meta.total', 0);
         $this->assertSame(['review_count' => 0, 'good_review_count' => 0, 'rating_average' => 0.0], $this->numbers($ad));
 
         $this->moderator()->postJson("/api/v1/admin/reviews/{$review->id}/approve")
@@ -104,6 +105,7 @@ class ReviewModerationTest extends TestCase
             ->assertJsonPath('data.status', 'approved');
 
         $this->assertSame(['review_count' => 1, 'good_review_count' => 1, 'rating_average' => 5.0], $this->numbers($ad));
+        $this->getJson("/api/v1/ads/{$ad->id}/reviews")->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.comment', 'ممتاز');
     }
 
     public function test_t_c_e9_02_02_an_edit_removes_it_from_the_counts_until_approved(): void

@@ -41,6 +41,13 @@ interface ReviewRepository
     public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator;
 
     /**
+     * The approved reviews of the ad (D13), newest first, with their reviewer.
+     *
+     * @return LengthAwarePaginator<int, Review>
+     */
+    public function paginateApproved(int $adId, int $perPage): LengthAwarePaginator;
+
+    /**
      * The ad's numbers from its approved reviews (D9): their count, how many have 4 or 5 ad stars, and the average ad stars (0 when none).
      *
      * @return array{review_count: int, good_review_count: int, rating_average: float}
@@ -51,4 +58,11 @@ interface ReviewRepository
      * Recomputes and stores the advertiser rating (D10) from their approved reviews that have advertiser stars, on any ad.
      */
     public function refreshAdvertiserRating(int $advertiserId): void;
+
+    /**
+     * The stored advertiser rating (D10); average 0 and count 0 when none is stored.
+     *
+     * @return array{average: float, count: int}
+     */
+    public function advertiserRating(int $advertiserId): array;
 }

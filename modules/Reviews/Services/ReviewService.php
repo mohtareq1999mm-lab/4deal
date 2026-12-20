@@ -4,6 +4,7 @@ namespace Modules\Reviews\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Modules\Ads\Services\PublicAdService;
 use Modules\Reviews\Enums\ReviewStatus;
@@ -55,6 +56,20 @@ class ReviewService
             // Two requests at once: the unique (ad_id, user_id) key lets only one through.
             throw new ApiException(ErrorCode::ReviewsAlreadyExists);
         }
+    }
+
+    /**
+     * The public list (D13): approved reviews of a public ad, newest first.
+     *
+     * @return LengthAwarePaginator<int, Review>
+     *
+     * @throws ApiException 404 when the ad is not public, the same rule as the ad page.
+     */
+    public function approved(int $adId, int $perPage): LengthAwarePaginator
+    {
+        $this->ads->find($adId);
+
+        return $this->reviews->paginateApproved($adId, $perPage);
     }
 
     /**

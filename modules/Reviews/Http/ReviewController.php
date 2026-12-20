@@ -10,11 +10,35 @@ use Illuminate\Http\Request;
 use Modules\Identity\Models\User;
 use Modules\Reviews\Http\Requests\ReviewRequest;
 use Modules\Reviews\Http\Resources\MyReviewResource;
+use Modules\Reviews\Http\Resources\PublicReviewResource;
 use Modules\Reviews\Services\ReviewService;
 
 class ReviewController extends Controller
 {
     public function __construct(private ReviewService $reviews) {}
+
+    /**
+     * List the reviews of an ad
+     *
+     * Open to visitors. The approved reviews of a public ad, newest first, paginated (`per_page` 1 to 100, default 15). Pending and rejected reviews never show. Each item: `ad_stars`, `advertiser_stars` (null when not given), `comment` (null when not given), `reviewer_name` (the first word of the reviewer's name only) and `created_at`. Only a public ad has a list: the same rule as `GET /ads/{ad}`.
+     *
+     * **Permission:** none (public).
+     *
+     * **Errors**
+     *
+     * - 404 `http.not_found`: no such ad, or it is not public.
+     *
+     * **Tests:** TC-E9-01-07, TC-E9-01-09, TC-E9-02-01.
+     *
+     * @errors http.not_found
+     */
+    #[Response(200, 'A page of approved reviews (`meta` has `page`, `per_page`, `total`, `last_page`).')]
+    public function index(Request $request, int $ad): JsonResponse
+    {
+        $page = $this->reviews->approved($ad, ApiResponse::perPage($request));
+
+        return ApiResponse::success(PublicReviewResource::collection($page->items())->resolve(), ApiResponse::pageMeta($page));
+    }
 
     /**
      * Review an ad

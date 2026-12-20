@@ -49,6 +49,17 @@ class EloquentReviewRepository implements ReviewRepository
             ->paginate($perPage);
     }
 
+    public function paginateApproved(int $adId, int $perPage): LengthAwarePaginator
+    {
+        return Review::query()
+            ->with('user:id,name')
+            ->where('ad_id', $adId)
+            ->where('status', ReviewStatus::Approved->value)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
     public function adNumbers(int $adId): array
     {
         $row = Review::query()
@@ -79,5 +90,12 @@ class EloquentReviewRepository implements ReviewRepository
             ['advertiser_id' => $advertiserId],
             ['count' => (int) ($row->total ?? 0), 'average' => round((float) ($row->average ?? 0), 2)],
         );
+    }
+
+    public function advertiserRating(int $advertiserId): array
+    {
+        $rating = AdvertiserRating::query()->find($advertiserId);
+
+        return ['average' => (float) ($rating->average ?? 0), 'count' => (int) ($rating->count ?? 0)];
     }
 }

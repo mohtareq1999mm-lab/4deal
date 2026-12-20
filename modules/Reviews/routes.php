@@ -5,6 +5,8 @@ use Modules\Reviews\Http\AdminReviewController;
 use Modules\Reviews\Http\ReviewController;
 
 // The group is prefixed `api/v1` by ReviewsServiceProvider.
+Route::get('ads/{ad}/reviews', [ReviewController::class, 'index'])->whereNumber('ad');
+
 Route::middleware(['auth:api', 'account.active:api'])->group(function (): void {
     Route::post('ads/{ad}/reviews', [ReviewController::class, 'store'])->whereNumber('ad');
     Route::get('ads/{ad}/my-review', [ReviewController::class, 'show'])->whereNumber('ad');

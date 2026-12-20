@@ -4,8 +4,10 @@ namespace Modules\Reviews;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Ads\Contracts\AdvertiserRatings;
 use Modules\Reviews\Repositories\EloquentReviewRepository;
 use Modules\Reviews\Repositories\ReviewRepository;
+use Modules\Reviews\Support\StoredAdvertiserRatings;
 
 /**
  * Reviews of ads and their advertisers (Epic 9).
@@ -15,6 +17,7 @@ class ReviewsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ReviewRepository::class, EloquentReviewRepository::class);
+        $this->app->bind(AdvertiserRatings::class, StoredAdvertiserRatings::class);
     }
 
     public function boot(): void

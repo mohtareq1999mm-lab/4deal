@@ -153,9 +153,6 @@ class WriteReviewTest extends TestCase
         $this->assertDatabaseCount('reviews', 2);
     }
 
-    /**
-     * The public list that leaves pending reviews out is TC-E9-01-09 (#129); here the new review is pending.
-     */
     public function test_t_c_e9_01_07_new_review_is_pending_and_not_shown(): void
     {
         $ad = Ad::factory()->live()->create();
@@ -168,6 +165,9 @@ class WriteReviewTest extends TestCase
             ->assertJsonPath('data.rejection_reason', null);
 
         $this->assertDatabaseHas('reviews', ['ad_id' => $ad->id, 'user_id' => $user->id, 'status' => 'pending']);
+
+        $this->getJson("/api/v1/ads/{$ad->id}/reviews")->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.total', 0);
+        $this->getJson("/api/v1/ads/{$ad->id}")->assertOk()->assertJsonPath('data.rating.ad_review_count', 0);
     }
 
     public function test_t_c_e9_01_10_my_review_shows_status_and_reason_and_404_when_none(): void
