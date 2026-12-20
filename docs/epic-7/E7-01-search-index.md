@@ -32,7 +32,7 @@ Decisions: D1, D3, D4, D5, D14, D15, D17, D21, D22 in [PLAN.md](PLAN.md).
 4. Hiding a category or location that holds live ads answers 409 `catalog.hide_has_live_ads` or `locations.hide_has_live_ads` with `meta.live_ads_count`; the Admin confirms with `confirm: true`. With no affected ads, hiding works at once.
 5. `php artisan ads:reindex` builds a fresh index from the database and swaps it in; search stays up during the rebuild and returns the same results afterwards.
 6. Index jobs: 5 tries with a growing backoff; a final failure lands in `failed_jobs` and sends the failed-job alert email.
-7. `php artisan search:check` runs every minute; it emails `ALERT_EMAIL` when search goes down, every 30 minutes while down, and once when it is back. `--test-alert` sends a test email and fails with exit code 1 when `ALERT_EMAIL` is empty.
+7. `php artisan search:check` runs every minute; it emails `ALERT_EMAIL` when search goes down, every 30 minutes while down, and once when it is back (a down mail that could not be sent is tried again on the next run, and no recovery mail follows it). `--test-alert` sends a test email and fails with exit code 1 when `ALERT_EMAIL` is empty.
 
 ## Test cases
 
@@ -50,5 +50,8 @@ Criterion numbers refer to "Criteria as decided", in order. Write each test befo
 | TC-E7-01-08 | 7 | Feature | `test_TC_E7_01_08_search_check_alerts_once_on_down_and_once_on_recovery` |
 | TC-E7-01-09 | 7 | Feature | `test_TC_E7_01_09_test_alert_sends_one_email_and_fails_without_alert_email` |
 | TC-E7-01-10 | 3 | Integration | `test_TC_E7_01_10_an_ad_save_succeeds_while_the_engine_is_down` |
+| TC-E7-01-11 | 7 | Feature | `test_TC_E7_01_11_search_check_alerts_when_the_engine_is_healthy_but_rejects_the_search` |
+| TC-E7-01-12 | 7 | Feature | `test_TC_E7_01_12_search_check_alerts_when_the_index_is_lost_and_is_up_with_an_empty_index` |
+| TC-E7-01-13 | 7 | Feature | `test_TC_E7_01_13_a_down_alert_that_could_not_be_sent_is_retried_and_sends_no_recovery_mail` |
 
 Rewritten Epic 2 and Epic 3 cases (D18): TC-E2-01-27 (ads under a hidden category are not in search) is TC-E7-01-04; TC-E2-01-34 (reindex after `CategorySubtreeMoved`) is TC-E7-01-03.

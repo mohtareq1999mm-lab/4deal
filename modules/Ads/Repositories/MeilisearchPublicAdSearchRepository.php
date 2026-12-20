@@ -4,7 +4,6 @@ namespace Modules\Ads\Repositories;
 
 use App\Support\Search\SearchEngineClient;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Meilisearch\Exceptions\ApiException;
 use Modules\Ads\Models\Ad;
 
 class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
@@ -47,16 +46,7 @@ class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
             $options['sort'] = $sortRules;
         }
 
-        try {
-            $result = SearchEngineClient::make()->index((new Ad)->searchableAs())->search($query, $options);
-        } catch (ApiException $exception) {
-            // Before the first `ads:reindex` the index does not exist yet: nothing is live, not an outage.
-            if ($exception->errorCode !== 'index_not_found') {
-                throw $exception;
-            }
-
-            return new LengthAwarePaginator([], 0, $perPage, $page);
-        }
+        $result = SearchEngineClient::make()->index((new Ad)->searchableAs())->search($query, $options);
 
         $ids = array_map(fn (array $hit): int => (int) $hit['id'], $result->getHits());
         $ads = Ad::query()

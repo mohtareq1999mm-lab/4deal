@@ -15,6 +15,7 @@ use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdFieldValue;
 use Modules\Ads\Models\AdRevision;
+use Modules\Ads\Repositories\AdRepository;
 use Modules\Ads\Services\AdLifecycleService;
 use Modules\Ads\Services\AdMoveService;
 use Modules\Ads\Services\AdRetentionService;
@@ -25,6 +26,12 @@ use Modules\Catalog\Models\CategoryField;
 use Modules\Catalog\Models\CategoryFieldOption;
 use Modules\Catalog\Services\CategoryService;
 use Modules\Locations\Models\Location;
+use Modules\Locations\Services\LocationTree;
+use Modules\Subscriptions\Enums\SubscriptionSource;
+use Modules\Subscriptions\Models\Package;
+use Modules\Subscriptions\Models\Subscription;
+use Modules\Subscriptions\Services\SubscriptionService;
+use Modules\Subscriptions\Services\SubscriptionTickService;
 use Tests\Support\UsesSearchEngine;
 use Tests\TestCase;
 
@@ -158,6 +165,63 @@ class AdSearchIndexTest extends TestCase
         app(AdRetentionService::class)->expire();
         $this->assertSame(AdStatus::Expired, $ad->fresh()->status);
         $this->assertSame([], $this->indexedAdIds(), 'expire');
+
+        $this->stopRenewMoveRejectDeleteAndPurgeUpdateTheIndex($admin);
+    }
+
+    /**
+     * The rest of TC-E7-01-02: the changes the ad's own save carries to the index (D5): stop, renew, move into a package,
+     * reject, delete and purge.
+     */
+    private function stopRenewMoveRejectDeleteAndPurgeUpdateTheIndex(Admin $admin): void
+    {
+        $leaf = $this->leaf();
+        app(LocationTree::class)->forget();
+
+        $subscription = Subscription::factory()->active()->create(['ends_at' => now()->subMinute()]);
+        $stopped = Ad::factory()->inSubscription($subscription, 1)->live()->create(['category_id' => $leaf->id]);
+        $this->assertSame([$stopped->id], $this->indexedAdIds(), 'a paid ad is indexed');
+        app(SubscriptionTickService::class)->run();
+        $this->assertNotNull($stopped->fresh()->stopped_at);
+        $this->assertSame([], $this->indexedAdIds(), 'stop (the subscription ended)');
+
+        $renewable = Ad::factory()->expired()->create(['category_id' => $leaf->id, 'published_at' => now()->subMonths(2), 'expires_at' => now()->subMonth()]);
+        $this->assertSame([], $this->indexedAdIds(), 'an expired ad is not indexed');
+        $oldPublishedAt = $renewable->published_at->timestamp;
+        app(AdLifecycleService::class)->renew($renewable->user, $renewable->id);
+        $this->assertSame([$renewable->id], $this->indexedAdIds(), 'renew');
+        $this->assertGreaterThan($oldPublishedAt, $this->indexedDocument($renewable->id)['published_at'], 'renew');
+
+        $free = Ad::factory()->live()->create(['category_id' => $leaf->id]);
+        app(LocationTree::class)->forget();
+        $package = app(SubscriptionService::class)->grant($free->user, Package::factory()->create(['ads_count' => 2, 'period_days' => 30]), SubscriptionSource::AdminGift, now()->subDay(), now()->addDays(30));
+        $this->assertFalse($this->indexedDocument($free->id)['is_featured']);
+        app(AdLifecycleService::class)->moveToSubscription($free->user, $free->id, $package->id);
+        $document = $this->indexedDocument($free->id);
+        $this->assertTrue($document['is_featured'], 'move into a package');
+        $this->assertSame($package->ends_at->timestamp, $document['expires_at'], 'move into a package');
+
+        $pending = Ad::factory()->pending()->create(['category_id' => $leaf->id]);
+        app(AdReviewService::class)->reject($admin, $pending->id, 'الصور غير واضحة');
+        $this->assertNotContains($pending->id, $this->indexedAdIds(), 'reject of a pending ad');
+
+        $edited = Ad::factory()->live()->create(['category_id' => $leaf->id, 'title' => 'العنوان الحالي']);
+        AdRevision::factory()->create(['ad_id' => $edited->id, 'type' => 'edit', 'category_id' => $edited->category_id, 'payload' => [
+            'title' => 'عنوان مرفوض', 'description' => 'وصف', 'price' => 10, 'area_id' => $edited->area_id, 'phone' => $edited->phone, 'category_id' => $edited->category_id,
+        ]]);
+        app(AdReviewService::class)->reject($admin, $edited->id, 'مخالف');
+        $this->assertSame('العنوان الحالي', $this->indexedDocument($edited->id)['title'], 'a rejected edit never reaches the index');
+
+        $doomed = Ad::factory()->live()->create(['category_id' => $leaf->id]);
+        $this->assertContains($doomed->id, $this->indexedAdIds());
+        app(AdRepository::class)->delete($doomed);
+        $this->assertNotContains($doomed->id, $this->indexedAdIds(), 'delete');
+
+        $this->searchClient()->index($this->searchIndexName())->addDocuments([['id' => $doomed->id, 'title' => 'stale']], 'id');
+        $this->assertContains($doomed->id, $this->indexedAdIds());
+        $doomed->forceFill(['deleted_at' => now()->subMonths(2)])->saveQuietly();
+        $this->assertGreaterThanOrEqual(1, app(AdRetentionService::class)->purge());
+        $this->assertNotContains($doomed->id, $this->indexedAdIds(), 'purge');
     }
 
     public function test_t_c_e7_01_03_admin_move_and_category_subtree_move_reindex_with_new_ancestors(): void
@@ -268,6 +332,7 @@ class AdSearchIndexTest extends TestCase
         Mail::fake();
         Config::set('queue.failed_alert_email', 'ops@example.test');
         $this->engineIsDown();
+        $this->freezeTime();
 
         $ad = Ad::factory()->live()->create();
         $this->assertSame(1, DB::table('jobs')->count());
@@ -287,9 +352,7 @@ class AdSearchIndexTest extends TestCase
 
         $this->assertSame(1, DB::table('failed_jobs')->count(), 'the fifth failure lands in failed_jobs');
         $this->assertSame(0, DB::table('jobs')->count());
-        $this->assertSame($delays, array_values(array_unique($delays)));
-        $this->assertSame($delays, collect($delays)->sort()->values()->all(), 'the backoff grows');
-        $this->assertGreaterThan($delays[0], $delays[3]);
+        $this->assertSame([10, 30, 120, 600], $delays, 'the backoff after each of the first four failures, in seconds');
         Mail::assertSent(FailedJobAlertMail::class, fn ($mail) => $mail->hasTo('ops@example.test'));
 
         $this->assertNotNull($ad->fresh());
@@ -297,7 +360,7 @@ class AdSearchIndexTest extends TestCase
 
     public function test_t_c_e7_01_10_an_ad_save_succeeds_while_the_engine_is_down(): void
     {
-        $this->engineIsDown();
+        $this->engineIsDown('failover');
 
         $ad = Ad::factory()->live()->create();
         $ad->update(['title' => 'عنوان آخر']);
@@ -327,9 +390,16 @@ class AdSearchIndexTest extends TestCase
         $this->assertEquals(4.5, $this->indexedDocument($rated->id)['rating_average']);
     }
 
-    private function engineIsDown(): void
+    /**
+     * `failover` is the real default (D5); Redis is made unreachable so it fails over to the database queue, whatever the machine runs.
+     */
+    private function engineIsDown(string $queue = 'database'): void
     {
-        Config::set('queue.default', 'database');
+        Config::set('queue.default', $queue);
+        Config::set('database.redis.default.port', 1);
+        $this->app->forgetInstance('redis');
+        $this->app->forgetInstance('queue');
+        $this->app->forgetInstance('queue.connection');
         $this->useSearchHost('http://127.0.0.1:1');
     }
 
