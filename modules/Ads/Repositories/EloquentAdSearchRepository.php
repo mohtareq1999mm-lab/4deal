@@ -17,6 +17,12 @@ class EloquentAdSearchRepository implements AdSearchRepository
         return Ad::query()->with('fieldValues')->whereKey($ids)->get();
     }
 
+    public function storeReviewNumbers(int $adId, array $numbers): void
+    {
+        // A query update fires no model events, so Scout does not sync on its own; the caller reindexes.
+        Ad::withTrashed()->whereKey($adId)->update($numbers);
+    }
+
     public function liveIdsInCategories(array $categoryIds): array
     {
         return $this->ids(Ad::query()->whereIn('category_id', $categoryIds));

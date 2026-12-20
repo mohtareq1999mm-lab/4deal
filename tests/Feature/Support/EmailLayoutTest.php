@@ -20,6 +20,7 @@ use Modules\Identity\Mail\PasswordChangedMail;
 use Modules\Identity\Mail\VerificationCodeMail;
 use Modules\Payments\Mail\PaymentConfirmedMail;
 use Modules\Payments\Mail\PaymentRejectedMail;
+use Modules\Reviews\Mail\ReviewRejectedMail;
 use Modules\Settings\Mail\PaymentMethodsChangedMail;
 use Modules\Subscriptions\Mail\GiftReceivedMail;
 use Modules\Subscriptions\Mail\SubscriptionAdsMail;
@@ -59,6 +60,7 @@ class EmailLayoutTest extends TestCase
             'stopped ads' => new SubscriptionAdsMail('ads_returned', ['count' => 2, 'left' => 1, 'package' => 'Gold'], $locale),
             'payment confirmed' => new PaymentConfirmedMail('Gold', 500, 'INV-2026-000001', 'invoices/x.pdf', $locale),
             'payment rejected' => new PaymentRejectedMail('Gold', 'Blurry proof', $locale),
+            'review rejected' => new ReviewRejectedMail('Ad', 'Remove the phone number', $locale),
             'failed job alert' => new FailedJobAlertMail('Job', 'boom', 2),
             'search alert' => new SearchAlertMail('down', 'Search is down.'),
         ];

@@ -2,6 +2,7 @@
 
 namespace Modules\Reviews\Repositories;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Reviews\Models\Review;
 
 interface ReviewRepository
@@ -20,4 +21,34 @@ interface ReviewRepository
      * @param  array<string, mixed>  $attributes
      */
     public function update(Review $review, array $attributes): Review;
+
+    /**
+     * The review with its ad (deleted ads included) and reviewer, as the Admin sees it (D15).
+     */
+    public function findForAdmin(int $reviewId): ?Review;
+
+    /**
+     * The review locked for a moderation decision, with its ad and reviewer.
+     */
+    public function findForUpdate(int $reviewId): ?Review;
+
+    /**
+     * The review queue (D15), oldest first.
+     *
+     * @param  array{status?: string, ad_id?: int, from?: string, to?: string}  $filters  `from` and `to` are UTC date-times.
+     * @return LengthAwarePaginator<int, Review>
+     */
+    public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator;
+
+    /**
+     * The ad's numbers from its approved reviews (D9): their count, how many have 4 or 5 ad stars, and the average ad stars (0 when none).
+     *
+     * @return array{review_count: int, good_review_count: int, rating_average: float}
+     */
+    public function adNumbers(int $adId): array;
+
+    /**
+     * Recomputes and stores the advertiser rating (D10) from their approved reviews that have advertiser stars, on any ad.
+     */
+    public function refreshAdvertiserRating(int $advertiserId): void;
 }

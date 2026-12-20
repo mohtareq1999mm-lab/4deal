@@ -15,7 +15,7 @@ use Modules\Reviews\Repositories\ReviewRepository;
  */
 class ReviewService
 {
-    public function __construct(private ReviewRepository $reviews, private PublicAdService $ads) {}
+    public function __construct(private ReviewRepository $reviews, private PublicAdService $ads, private ReviewNumbersService $numbers) {}
 
     /**
      * Order of the checks: no such ad (404), own ad, no reveal, ad state, second review.
@@ -67,7 +67,7 @@ class ReviewService
 
     /**
      * Any edit sends the review back to pending (D5): an approved one leaves the counts until approved again, a rejected one
-     * is resubmitted, a pending one is updated in place. The old rejection reason is cleared.
+     * is resubmitted, a pending one is updated in place. The old rejection reason is cleared. The numbers are recomputed (D9, D10).
      *
      * @param  array{ad_stars: int, advertiser_stars?: int|null, comment?: string|null}  $values
      *
@@ -75,10 +75,13 @@ class ReviewService
      */
     public function update(int $userId, int $adId, array $values): Review
     {
-        return $this->reviews->update($this->mine($userId, $adId), $this->content($values) + [
+        $review = $this->reviews->update($this->mine($userId, $adId), $this->content($values) + [
             'status' => ReviewStatus::Pending,
             'rejection_reason' => null,
         ]);
+        $this->numbers->refresh([$review->ad_id], [$review->advertiser_id]);
+
+        return $review;
     }
 
     /**
