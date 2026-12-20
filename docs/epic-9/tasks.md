@@ -1,6 +1,6 @@
 # Epic 9: Reviews and reports
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 5 stories, 18 sub-tasks, all tagged `confirmed`, `p1`, wave 6 (E9-01 sprint-9, the others sprint-10). No assignees yet. The epic, the stories and all sub-tasks are Open. ClickUp not changed yet.
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 5 stories, 18 sub-tasks, all tagged `confirmed`, `p1`, wave 6 (E9-01 sprint-9, the others sprint-10). Assignees set 2026-12-20 by role, like Epic 8: BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed, the epic and the five stories to all four. The epic and story descriptions keep the ClickUp text and add the criteria as decided; a comment on each names the GitHub spec #125 and its tickets. The epic, the stories and all sub-tasks are Open.
 
 Epic task: [Epic 9: Reviews and reports](https://app.clickup.com/t/123nktk1174), priority normal, tags `epic-9`, `wave-6`.
 

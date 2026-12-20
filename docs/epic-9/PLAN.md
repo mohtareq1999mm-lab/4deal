@@ -1,6 +1,6 @@
 # Epic 9 (Reviews and reports): Plan
 
-Status: **confirmed 2026-12-20**. Not built. GitHub spec and tickets: not created yet. ClickUp: not changed. Branch: `epic-9`, from `main` at `2f6d306` (Epics 1 to 8 and 11 merged; `dev` holds the same code).
+Status: **confirmed 2026-12-20**. Not built. GitHub: spec #125, tickets #126 to #133 (2026-12-20). ClickUp: descriptions, assignees and GitHub links updated 2026-12-20. Branch: `epic-9`, from `main` at `2f6d306` (Epics 1 to 8 and 11 merged; `dev` holds the same code).
 
 Story specs: `docs/epic-9/E9-NN-*.md`. Task list and links: `docs/epic-9/tasks.md`.
 

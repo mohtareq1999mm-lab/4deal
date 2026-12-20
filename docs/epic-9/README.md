@@ -4,7 +4,7 @@ ClickUp: [Epic 9: Reviews and reports](https://app.clickup.com/t/123nktk1174) (p
 
 Buyers who contacted an advertiser can rate the ad and the advertiser, and any user can report a harmful ad.
 
-Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md). Not built. GitHub spec and tickets not created; ClickUp not changed. Pointer lines to Epic 9 were added in the Epic 3 and Epic 7 docs (listed in PLAN.md). Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
+Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md). GitHub spec and tickets created and ClickUp updated 2026-12-20. Not built. Pointer lines to Epic 9 were added in the Epic 3 and Epic 7 docs (listed in PLAN.md). Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
@@ -17,6 +17,21 @@ Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN
 | E9-05 | Handle reports | P1 | sprint-10 | [E9-05-handle-reports.md](E9-05-handle-reports.md) |
 
 All stories: decision status Confirmed. 5 stories, 18 sub-tasks. ClickUp links are in [tasks.md](tasks.md).
+
+## GitHub
+
+Spec #125. Tickets, all `ready-for-agent`, sub-issues of #125:
+
+| Ticket | Work | Stories | Blocked by |
+|---|---|---|---|
+| #126 | Permissions and the ads reviewer grant | E9-05 | |
+| #127 | Write, edit and my-review | E9-01 | |
+| #128 | Review moderation, ad counts and advertiser rating | E9-02, E9-03 | #126, #127 |
+| #129 | Rating box and public review list | E9-01 | #128 |
+| #130 | Report reasons and reporting an ad | E9-04 | #126 |
+| #131 | Report queue: dismiss and suspend from a report | E9-05 | #130 |
+| #132 | Purge clean-up of reviews and reports | E9-03, E9-05 | #128, #130 |
+| #133 | Epic close | all | #126 to #132 |
 
 ## What earlier epics already built
 
