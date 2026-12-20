@@ -460,3 +460,7 @@ Grilling done with the user (Q1 to Q24, approved). Written `docs/epic-8/PLAN.md`
 ## 2026-12-20 - Epic 8 spec, tickets and ClickUp
 
 Committed the Epic 8 docs (`epic-8` pushed). to-spec: seams confirmed by the user (HTTP API, Artisan and scheduled jobs with `travelTo`, real Meilisearch); GitHub spec #109 and tickets #110 to #118 (`ready-for-agent`, sub-issues of #109, native blocked-by links). ClickUp: epic and 8 stories `in progress` with all four assignees; BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed (4 `task.update_many` calls); epic and story descriptions keep the ClickUp text and add decisions and tickets (9 calls). Sub-task descriptions unchanged. `docs/clickup.md` empty. Not built yet. **Open:** `.junie/` restore and Epic 7 review findings (user to decide).
+
+## 2026-12-20 - Epic 8 #110 permissions and content manager grant
+
+Added `placements.manage` (Ads enum), `home.edit`, `pages.edit`, `pages.publish` (Settings enum) with ar/en labels (`modules/Authorization/lang`). `PermissionService` default grants now include the content manager role (`مدير محتوى`) for the three, only in the run that creates them; a missing role is skipped with a `Log::warning` and a console warning, exit 0 (D23, D24). `AuthorizationSeeder` gives the three. Tests TC-E8-07-08 and 09 in `PermissionsSyncTest`. Ran: Integration 183, System 35, Unit 133, Feature Authorization+Settings 31 all passed; Pint and PHPStan clean. The warning also fires for the payments role when missing.
