@@ -4,11 +4,16 @@ namespace Tests\Feature\Ads;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Models\AdContactEvent;
 use Modules\Catalog\Models\Category;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Models\User;
+use Modules\Locations\Models\Location;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\TestCase;
 
 /**
- * TC-E3-09-01, 02, 07 (public part), TC-E3-10-02, 03 and TC-E2-01-32: `GET /api/v1/ads/{ad}`.
+ * TC-E3-09-01, 02, 07 (public part), TC-E3-10-02, 03 and TC-E7-07-04 (was TC-E2-01-32): `GET /api/v1/ads/{ad}`.
  */
 class PublicAdTest extends TestCase
 {
@@ -84,15 +89,39 @@ class PublicAdTest extends TestCase
         $this->getJson("/api/v1/ads/{$deleted->id}")->assertStatus(404);
     }
 
-    public function test_t_c_e2_01_32_ad_page_shows_real_name_of_hidden_category(): void
+    public function test_t_c_e7_07_04_ad_in_hidden_category_or_area_answers_404_to_visitors_and_contact_reveal(): void
     {
-        $category = Category::factory()->hidden()->create(['name' => ['ar' => 'سيارات مخفية', 'en' => 'Hidden cars']]);
-        $ad = Ad::factory()->live()->create(['category_id' => $category->id]);
+        $user = User::factory()->create(['status' => UserStatus::Active]);
+        $governorate = Location::factory()->create();
+        $area = Location::factory()->areaOf($governorate)->create();
+        $main = Category::factory()->create();
+        $leaf = Category::factory()->childOf($main)->create();
+        $ad = Ad::factory()->live()->create(['category_id' => $leaf->id, 'area_id' => $area->id, 'phone' => '+201001234567', 'show_phone' => true]);
 
-        $this->getJson("/api/v1/ads/{$ad->id}")
-            ->assertOk()
-            ->assertJsonPath('data.category.id', $category->id)
-            ->assertJsonPath('data.category.name', 'Hidden cars');
-        $this->getJson("/api/v1/ads/{$ad->id}", ['Accept-Language' => 'ar'])->assertJsonPath('data.category.name', 'سيارات مخفية');
+        $this->app['auth']->forgetGuards();
+        app('tymon.jwt')->unsetToken();
+        $this->withToken(JWTAuth::fromUser($user));
+
+        $isPublic = function () use ($ad): void {
+            $this->getJson("/api/v1/ads/{$ad->id}")->assertOk();
+            $this->postJson("/api/v1/ads/{$ad->id}/contact")->assertOk();
+        };
+        $isHidden = function () use ($ad): void {
+            $this->getJson("/api/v1/ads/{$ad->id}")->assertStatus(404);
+            $this->postJson("/api/v1/ads/{$ad->id}/contact")->assertStatus(404);
+            $this->postJson("/api/v1/ads/{$ad->id}/contact-events", ['type' => 'call'])->assertStatus(404);
+        };
+
+        $isPublic();
+
+        foreach ([$leaf, $main, $area, $governorate] as $hidable) {
+            $hidable->update(['hidden_at' => now()]);
+            $isHidden();
+            $hidable->update(['hidden_at' => null]);
+            $isPublic();
+        }
+
+        // Only the five reveals on a visible ad were recorded; no hidden call recorded anything.
+        $this->assertSame(5, AdContactEvent::query()->count());
     }
 }

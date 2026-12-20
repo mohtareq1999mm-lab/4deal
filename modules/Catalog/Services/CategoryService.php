@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Catalog\Contracts\CategoryLiveAds;
 use Modules\Catalog\Contracts\CategoryUsage;
 use Modules\Catalog\Events\CategorySubtreeMoved;
 use Modules\Catalog\Models\Category;
@@ -38,6 +39,7 @@ class CategoryService
         private CategoryFieldLabels $labels,
         private CategoryFieldRepository $fields,
         private FieldTypeRepository $fieldTypes,
+        private CategoryLiveAds $liveAds,
     ) {}
 
     /**
@@ -247,9 +249,14 @@ class CategoryService
         return $category;
     }
 
-    public function hide(Admin $actor, Category $category): Category
+    /**
+     * @param  bool  $confirm  Hide even when live ads sit under the category (Epic 7 D17).
+     *
+     * @throws ApiException 409 catalog.hide_has_live_ads with meta.live_ads_count.
+     */
+    public function hide(Admin $actor, Category $category, bool $confirm = false): Category
     {
-        return $this->setHidden($actor, $category, true);
+        return $this->setHidden($actor, $category, true, $confirm);
     }
 
     public function show(Admin $actor, Category $category): Category
@@ -318,13 +325,19 @@ class CategoryService
     /**
      * Writes only the category's own hidden_at; the children are hidden by computation and ads are never touched.
      */
-    private function setHidden(Admin $actor, Category $category, bool $hidden): Category
+    private function setHidden(Admin $actor, Category $category, bool $hidden, bool $confirm = false): Category
     {
-        DB::transaction(function () use ($actor, &$category, $hidden): void {
+        DB::transaction(function () use ($actor, &$category, $hidden, $confirm): void {
             $category = $this->categories->findForUpdate($category->id) ?? $category;
 
             if (($category->hidden_at !== null) === $hidden) {
                 return;
+            }
+
+            $liveAds = $hidden && ! $confirm ? $this->liveAds->countLiveAds($this->subtreeOf($category)[0]) : 0;
+
+            if ($liveAds > 0) {
+                throw new ApiException(ErrorCode::CatalogHideHasLiveAds, meta: ['live_ads_count' => $liveAds]);
             }
 
             $this->categories->update($category, ['hidden_at' => $hidden ? now() : null]);

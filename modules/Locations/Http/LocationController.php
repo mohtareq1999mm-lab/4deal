@@ -8,6 +8,7 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
+use Modules\Locations\Http\Requests\HideLocationRequest;
 use Modules\Locations\Http\Requests\RenameLocationRequest;
 use Modules\Locations\Http\Requests\ReorderLocationsRequest;
 use Modules\Locations\Http\Requests\StoreLocationRequest;
@@ -111,18 +112,23 @@ class LocationController extends Controller
     /**
      * Hide a location
      *
-     * Hidden locations leave the public tree; a hidden governorate hides all its areas. Accounts and ads that already use the location keep it (hide never clears a saved area), but nobody can newly choose a hidden area. Hiding a hidden location changes and audits nothing. Audited as `location.hidden`.
+     * Hidden locations leave the public tree; a hidden governorate hides all its areas. Accounts and ads that already use the location keep it (hide never clears a saved area), but nobody can newly choose a hidden area. Visitors no longer see the ads in a hidden location (or in the areas of a hidden governorate): they leave search and their ad page and contact reveal answer 404 (Epic 7 D14); the owner still sees them in their own list. When live, unexpired ads sit in the location, the first call answers 409 `locations.hide_has_live_ads` with `meta.live_ads_count`; show the count to the Admin, then repeat the call with `confirm: true`. With no such ads it hides at once. Hiding a hidden location changes and audits nothing. Audited as `location.hidden`.
      *
      * **Permission:** `locations.manage` (Admin bearer token).
      *
-     * **Errors:** only the common ones (404 `http.not_found` for an unknown id).
+     * **Errors**
      *
-     * **Tests:** TC-E2-07-04, TC-E2-07-06, TC-E2-07-08.
+     * - 409 `locations.hide_has_live_ads`: live ads sit in the location and `confirm` is not true; `meta.live_ads_count` holds the count.
+     * - 404 `http.not_found`: unknown id.
+     *
+     * **Tests:** TC-E2-07-04, TC-E2-07-06, TC-E2-07-08, TC-E7-01-05.
+     *
+     * @errors locations.hide_has_live_ads
      */
     #[Response(200, 'The location with `is_hidden: true`.', examples: [LocationDocExamples::LOCATION_HIDDEN_OK])]
-    public function hide(Request $request, Location $location): JsonResponse
+    public function hide(HideLocationRequest $request, Location $location): JsonResponse
     {
-        return ApiResponse::success(new LocationResource($this->locations->hide($this->admin($request), $location)));
+        return ApiResponse::success(new LocationResource($this->locations->hide($this->admin($request), $location, $request->boolean('confirm'))));
     }
 
     /**

@@ -204,7 +204,7 @@ class AdSearchIndexTest extends TestCase
         $this->assertStringContainsString('ازرق', $this->indexedDocument($ad->id)['options_text']);
     }
 
-    public function test_hiding_and_showing_a_category_or_area_takes_its_ads_out_and_puts_them_back(): void
+    public function test_t_c_e7_01_04_hiding_and_showing_a_category_or_area_removes_and_restores_its_ads(): void
     {
         $main = Category::factory()->create();
         $leaf = $this->leaf($main);

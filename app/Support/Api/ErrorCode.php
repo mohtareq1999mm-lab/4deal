@@ -50,6 +50,8 @@ enum ErrorCode: string
     case LocationsInUse = 'locations.in_use';
     case LocationsMustBeArea = 'locations.must_be_area';
     case CatalogCategoryHasAds = 'catalog.category_has_ads';
+    case CatalogHideHasLiveAds = 'catalog.hide_has_live_ads';
+    case LocationsHideHasLiveAds = 'locations.hide_has_live_ads';
     case CatalogMaxDepthExceeded = 'catalog.max_depth_exceeded';
     case CatalogCategoryHasChildren = 'catalog.category_has_children';
     case CatalogCategoryNotPostable = 'catalog.category_not_postable';
@@ -88,7 +90,7 @@ enum ErrorCode: string
             self::SettingsOutOfLimits, self::SettingsInvalidImage, self::LocationsInvalidParent, self::LocationsMustBeArea, self::CatalogMaxDepthExceeded, self::CatalogCategoryNotPostable, self::MediaInvalidUpload, self::AdsContactRequired, self::CatalogInvalidParent, self::CatalogFieldNotFilterable, self::CatalogLabelTaken,
             self::CurrentPasswordWrong, self::CodeInvalid, self::CodeExpired, self::CodeBurned, self::BackupCodeInvalid, self::ChallengeInvalid, self::CaptchaFailed, self::GoogleEmailUnverified,
             self::CouponsInvalid, self::CouponsExpired, self::CouponsWrongPackage, self::CouponsUsedUp => 422,
-            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot, self::AdsFreeResubmitNotAllowed, self::SubscriptionsNoAdsLeft, self::SubscriptionsNotStarted, self::SubscriptionsEnded, self::SubscriptionsNoHomePageLeft => 409,
+            self::LegalVersionLocked, self::LastSuperAdmin, self::UserStateInvalid, self::LocationsInUse, self::CatalogHideHasLiveAds, self::LocationsHideHasLiveAds, self::CatalogCategoryHasAds, self::CatalogCategoryHasChildren, self::CatalogSystemField, self::AdsInvalidState, self::AdsNoFreeSlot, self::AdsFreeResubmitNotAllowed, self::SubscriptionsNoAdsLeft, self::SubscriptionsNotStarted, self::SubscriptionsEnded, self::SubscriptionsNoHomePageLeft => 409,
             self::AdsNeedsEdit => 422,
             self::PaymentsRequestPending, self::PaymentsRequestNotPending, self::PaymentsInvoiceNotReady, self::PackagesNotOnSale => 409,
             self::AdsDeleteNotAllowed, self::AdsRenewalDisabled, self::AdsRenewNotYet, self::AdsRevisionPending => 409,

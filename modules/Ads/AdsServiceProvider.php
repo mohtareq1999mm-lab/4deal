@@ -28,11 +28,14 @@ use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Ads\Repositories\PublicAdRepository;
 use Modules\Ads\Services\StoppedAdService;
 use Modules\Ads\Support\AdCategoryUsage;
+use Modules\Ads\Support\AdLiveCount;
 use Modules\Ads\Support\AdLocationUsage;
+use Modules\Catalog\Contracts\CategoryLiveAds;
 use Modules\Catalog\Contracts\CategoryUsage;
 use Modules\Catalog\Events\CategorySubtreeMoved;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\CategoryFieldOption;
+use Modules\Locations\Contracts\LocationLiveAds;
 use Modules\Locations\Models\Location;
 use Modules\Subscriptions\Events\SubscriptionGranted;
 
@@ -47,6 +50,8 @@ class AdsServiceProvider extends ServiceProvider
         $this->app->bind(MediaUploadRepository::class, EloquentMediaUploadRepository::class);
         $this->app->bind(AdLifecycleRepository::class, EloquentAdLifecycleRepository::class);
         $this->app->bind(CategoryUsage::class, AdCategoryUsage::class);
+        $this->app->bind(CategoryLiveAds::class, AdLiveCount::class);
+        $this->app->bind(LocationLiveAds::class, AdLiveCount::class);
         $this->app->tag(AdLocationUsage::class, 'location.usage');
     }
 

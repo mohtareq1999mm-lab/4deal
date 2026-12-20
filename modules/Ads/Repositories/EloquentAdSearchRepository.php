@@ -29,6 +29,18 @@ class EloquentAdSearchRepository implements AdSearchRepository
         return $this->ids(Ad::query()->whereIn('area_id', [...$locationIds, ...$areaIds]));
     }
 
+    public function countLiveInCategories(array $categoryIds): int
+    {
+        return $this->liveUnexpired(Ad::query()->whereIn('category_id', $categoryIds))->count();
+    }
+
+    public function countLiveInLocation(int $locationId): int
+    {
+        $areaIds = Location::query()->where('parent_id', $locationId)->pluck('id')->all();
+
+        return $this->liveUnexpired(Ad::query()->whereIn('area_id', [$locationId, ...$areaIds]))->count();
+    }
+
     public function liveIdsWithOptions(array $optionIds): array
     {
         $adIds = AdFieldValue::query()->whereIn('option_id', $optionIds)->distinct()->pluck('ad_id')->all();
@@ -42,6 +54,15 @@ class EloquentAdSearchRepository implements AdSearchRepository
             ->where('status', AdStatus::Live->value)
             ->where('expires_at', '>', now())
             ->chunkById($size, fn (Collection $ads) => $callback($ads));
+    }
+
+    /**
+     * @param  Builder<Ad>  $query
+     * @return Builder<Ad>
+     */
+    private function liveUnexpired(Builder $query): Builder
+    {
+        return $query->where('status', AdStatus::Live->value)->where('expires_at', '>', now());
     }
 
     /**

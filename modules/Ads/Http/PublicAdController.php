@@ -19,7 +19,7 @@ class PublicAdController extends Controller
     /**
      * Show a public ad
      *
-     * Open to visitors. `{ad}` is the ad number or `{number}-{anything}`; only the number is used. The answer carries the canonical `path` (`/ads/{id}-{slug}`, Arabic letters kept); the frontend redirects when the address differs. Contact numbers are never in this response, only `contact.has_phone` and `contact.has_whatsapp`. The category name is the real one, also for a hidden category.
+     * Open to visitors. `{ad}` is the ad number or `{number}-{anything}`; only the number is used. The answer carries the canonical `path` (`/ads/{id}-{slug}`, Arabic letters kept); the frontend redirects when the address differs. Contact numbers are never in this response, only `contact.has_phone` and `contact.has_whatsapp`. An ad whose category (or any ancestor) or area (or its governorate) is hidden answers 404 like a missing ad (Epic 7 D14); the same holds for the contact reveal and the contact events.
      *
      * Only a `live` ad that has not passed `expires_at` is public; pending, paused, rejected, expired, suspended and deleted ads answer 404.
      *
@@ -29,7 +29,7 @@ class PublicAdController extends Controller
      *
      * - 404 `http.not_found`: no such ad, or it is not public.
      *
-     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E2-01-32.
+     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E7-07-04.
      *
      * @errors http.not_found
      */
@@ -52,7 +52,7 @@ class PublicAdController extends Controller
      * - 401 `auth.unauthenticated`: no valid user token.
      * - 429 `http.too_many_requests`: over the limit.
      *
-     * **Tests:** TC-E3-09-03, TC-E3-09-04, TC-E3-09-05, TC-E3-09-06, TC-E3-09-07.
+     * **Tests:** TC-E3-09-03, TC-E3-09-04, TC-E3-09-05, TC-E3-09-06, TC-E3-09-07, TC-E7-07-04.
      *
      * @errors http.not_found
      */
@@ -79,7 +79,7 @@ class PublicAdController extends Controller
      * - 401 `auth.unauthenticated`: no valid user token.
      * - 429 `http.too_many_requests`: over the limit.
      *
-     * **Tests:** TC-E3-09-05, TC-E3-09-06, TC-E3-09-07.
+     * **Tests:** TC-E3-09-05, TC-E3-09-06, TC-E3-09-07, TC-E7-07-04.
      *
      * @errors validation.failed http.not_found
      */

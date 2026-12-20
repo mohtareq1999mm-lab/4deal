@@ -36,6 +36,18 @@ interface AdSearchRepository
     public function liveIdsInLocations(array $locationIds): array;
 
     /**
+     * How many live, unexpired ads sit in the categories (the hide warning, Epic 7 D17).
+     *
+     * @param  list<int>  $categoryIds
+     */
+    public function countLiveInCategories(array $categoryIds): int;
+
+    /**
+     * How many live, unexpired ads sit in the area, or in any area of the governorate.
+     */
+    public function countLiveInLocation(int $locationId): int;
+
+    /**
      * @param  list<int>  $optionIds
      * @return list<int>
      */

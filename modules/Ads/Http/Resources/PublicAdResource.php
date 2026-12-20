@@ -14,7 +14,7 @@ use Modules\Locations\Services\LocationRules;
 
 /**
  * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
- * The category name is the real one, also for a hidden category.
+ * The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
  *
  * @property Ad $resource
  */
