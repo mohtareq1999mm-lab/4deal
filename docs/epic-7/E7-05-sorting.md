@@ -10,7 +10,7 @@ User story: As a visitor, I want to sort results, so that I see the best ones fi
 
 1. Sorting by most good reviews counts reviews with 4 or 5 stars, and ties go to the higher average rating.
 2. Sorting offers newest, lowest price, highest price and featured first; ads without a price come last when sorting by price.
-3. Review counts are stored on the ad and sent to the search engine (Epic 9).
+3. Review counts are stored on the ad and sent to the search engine (Epic 9). (See docs/epic-9/PLAN.md D9.)
 
 ## Sub-tasks
 
@@ -30,7 +30,7 @@ Decisions: D9, D10, D19 in [PLAN.md](PLAN.md).
 2. `good_reviews`: `good_review_count` (4 and 5 star reviews) descending, then `rating_average` descending, then newest.
 3. `price_asc` and `price_desc`: ads without a price come last in both.
 4. `featured`: ads under a subscription first, then newest. `newest`: `published_at` descending (a renewal or a move into a package counts as new, D19).
-5. New columns `ads.good_review_count` and `ads.rating_average`, 0 now, are in the index; Epic 9 updates them and the ad is reindexed.
+5. New columns `ads.good_review_count` and `ads.rating_average`, 0 now, are in the index; Epic 9 updates them and the ad is reindexed (Epic 9 D9).
 
 ## Test cases
 

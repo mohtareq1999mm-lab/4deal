@@ -241,3 +241,30 @@ php artisan sitemap:build
 ```
 
 Both jobs need the scheduler cron (`* * * * * php artisan schedule:run`). Queue changes reindex the affected ads on the queue worker, so keep `php artisan queue:work` running. `FRONTEND_URL` (read through `config('app.frontend_url')`) must hold the public frontend address; CORS uses the same value. After deploy run `php artisan migrate` (new tables `category_queues`, `home_sections`, `home_placements`, `static_pages`; new ad columns for the queue) and `php artisan permissions:sync`, then `php artisan scout:sync-index-settings` (the index gains `placement_order` as a sortable attribute).
+
+## 9. Reviews and reports (Epic 9)
+
+Planned (`docs/epic-9/PLAN.md` D20); the permissions exist only after Epic 9 is deployed.
+
+After deploy run `php artisan migrate` and then `php artisan permissions:sync`. Sync creates `reviews.moderate`, `reports.handle` and `report_reasons.manage`, gives all three to super-admin, and gives `reviews.moderate` and `reports.handle` to the ads reviewer role `مراجع إعلانات` in that first run only. If that role is missing, sync prints a warning, writes it to the log and still succeeds.
+
+Fresh installs (`AuthorizationSeeder`) already give the ads reviewer role all four: `reviews.moderate`, `reports.handle`, `ads.review` and `ads.suspend`. On an existing install, sync cannot grant `ads.review` and `ads.suspend`, because they already exist. Grant them by hand once, after the sync:
+
+1. Sign in to the Admin panel as Super Admin.
+2. Open the Roles screen and select `مراجع إعلانات` (behind it: `GET /api/v1/admin/roles`, then `GET /api/v1/admin/roles/{role}`).
+3. Keep every permission already ticked, add `ads.review` and `ads.suspend`, and save (`PUT /api/v1/admin/roles/{role}/permissions`). This call replaces the whole list, so send the old permissions too (for example `users.view`, `settings.view`, `reviews.moderate`, `reports.handle`, `ads.review`, `ads.suspend`). Leaving one out removes it from the role.
+4. Do not add `ads.move` or `report_reasons.manage`: they stay with Super Admin only.
+
+Verify afterwards:
+
+- `GET /api/v1/admin/roles/{role}`: `data.permissions` contains `reviews.moderate`, `reports.handle`, `ads.review` and `ads.suspend`.
+- Signed in as an Admin who has only `مراجع إعلانات`: `GET /api/v1/admin/me/permissions` lists the same four.
+- Optional, read-only SQL (returns 4 rows):
+
+```sql
+SELECT p.name FROM roles r
+JOIN role_has_permissions rp ON rp.role_id = r.id
+JOIN permissions p ON p.id = rp.permission_id
+WHERE r.name = 'مراجع إعلانات' AND r.guard_name = 'admin'
+  AND p.name IN ('reviews.moderate', 'reports.handle', 'ads.review', 'ads.suspend');
+```

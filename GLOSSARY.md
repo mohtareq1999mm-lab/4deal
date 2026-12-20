@@ -289,3 +289,18 @@ Paid ads from the same leaf category, whose package allows it, shown on another 
 
 **Static page**
 A content page the Admin edits: About, Contact or FAQ. Terms and Privacy are legal documents, not static pages.
+
+**Review**
+A user's stars for an ad and, optionally, for its advertiser, with an optional comment. Only a user who revealed the ad's number may leave one, never the owner, and only one per ad. It is pending until the Admin approves or rejects it; only approved reviews show and count. An edit sends it back to pending.
+
+**Advertiser rating**
+The average of the advertiser stars across the approved reviews of all of an advertiser's ads. It keeps the stars of removed ads.
+
+**Report**
+A user's notice that an ad may be harmful, with a report reason and an optional note. It is open until the Admin handles it. A user has at most one open report per ad. Reports never change the ad by themselves.
+
+**Report reason**
+One entry of the list the Admin manages that a user picks from when reporting an ad.
+
+**Report outcome**
+What the Admin did with a handled report: dismissed, or ad suspended.

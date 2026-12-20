@@ -18,9 +18,9 @@ User story: As an advertiser, I want to pause my ad, so that I can hide it witho
 1. Unchanged: the owner pauses a live ad; visitors stop seeing it; the owner resumes it.
 2. Unchanged: pausing does not stop the clock; a paused ad expires on its date.
 3. The owner can delete only an ad that was never approved (pending or rejected). An ad that was ever approved cannot be deleted; it can only be edited or paused, and the screen says so. A deleted ad is soft deleted and kept for one month.
-4. One month after deletion, the ad, its values, revisions, contact events and files are removed permanently and automatically, and `AdPurged` is fired (Epic 9 removes its reviews). The Admin cannot restore it.
+4. One month after deletion, the ad, its values, revisions, contact events and files are removed permanently and automatically, and `AdPurged` is fired (Epic 9 removes its reviews). The Admin cannot restore it. (Epic 9: see docs/epic-9/PLAN.md D11.)
 5. Deleting a never-approved ad frees its slot (a rejected ad has already freed it; a slot is never freed twice).
-6. Unchanged: the advertiser's stars stay as stored numbers (Epic 9).
+6. Unchanged: the advertiser's stars stay as stored numbers (Epic 9). (See docs/epic-9/PLAN.md D10, D11.)
 
 ## Design
 
