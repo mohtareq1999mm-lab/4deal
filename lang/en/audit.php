@@ -29,6 +29,8 @@ return [
         'subtree' => 'Moved categories',
         'price' => 'Price',
         'ads_count' => 'Number of ads',
+        'pinned_ads' => 'Pinned ads',
+        'queue_order' => 'Queue order',
         'period_days' => 'Period in days',
         'is_on_sale' => 'On sale',
         'home_page_slots' => 'Home page places',

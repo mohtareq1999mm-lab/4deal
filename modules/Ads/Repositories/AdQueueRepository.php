@@ -3,6 +3,7 @@
 namespace Modules\Ads\Repositories;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Models\Ad;
 
 /**
@@ -18,12 +19,15 @@ interface AdQueueRepository
     /**
      * Locks the category's turn row (created when missing); call inside a transaction.
      *
-     * @return array{first_ad_id: int|null, turn_ends_at: CarbonInterface|null}
+     * @return array{first_ad_id: int|null, turn_started_at: CarbonInterface|null, turn_ends_at: CarbonInterface|null}
      */
     public function lockTurn(int $categoryId): array;
 
-    public function setTurn(int $categoryId, ?int $firstAdId, ?CarbonInterface $endsAt): void;
+    public function setTurn(int $categoryId, ?int $firstAdId, ?CarbonInterface $startedAt, ?CarbonInterface $endsAt): void;
 
+    /**
+     * The first ad that rotates (a pinned ad does not).
+     */
     public function firstAdId(int $categoryId): ?int;
 
     public function minPosition(int $categoryId): ?int;
@@ -34,6 +38,33 @@ interface AdQueueRepository
      * @return list<int> the ads in the queue, first place first
      */
     public function adIds(int $categoryId): array;
+
+    /**
+     * @return list<int> the pinned ads in the Admin's order
+     */
+    /**
+     * @return Collection<int, Ad> the ads in the queue, first place first
+     */
+    public function queueAds(int $categoryId): Collection;
+
+    public function pinnedAdIds(int $categoryId): array;
+
+    /**
+     * @return list<int> the ads in the rotation (not pinned), first place first
+     */
+    public function rotatingAdIds(int $categoryId): array;
+
+    /**
+     * Sets the pinned block's order, or pins at the place; null unpins.
+     */
+    public function setPinPosition(int $adId, ?int $position): void;
+
+    /**
+     * Gives the rotating ads the places they hold now, in the new order.
+     *
+     * @param  list<int>  $adIds
+     */
+    public function reorderRotating(array $adIds): void;
 
     /**
      * Puts the ad in the category's queue at the place; the first entry ever is stamped once.

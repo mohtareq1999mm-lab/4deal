@@ -46,6 +46,7 @@ use Modules\Subscriptions\Models\Subscription;
  * @property Carbon|null $stopped_at
  * @property int|null $queue_category_id
  * @property int|null $queue_position
+ * @property int|null $queue_pin_position
  * @property Carbon|null $queue_first_entered_at
  * @property array<string, list<string>>|null $needs_edit
  * @property AdStatus|null $status_before_suspension

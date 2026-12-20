@@ -3,13 +3,14 @@
 namespace Modules\Ads\Repositories;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Ads\Models\Ad;
 
 class EloquentAdQueueRepository implements AdQueueRepository
 {
-    private const COLUMNS = ['queue_category_id', 'queue_position', 'queue_first_entered_at'];
+    private const COLUMNS = ['queue_category_id', 'queue_position', 'queue_pin_position', 'queue_first_entered_at'];
 
     public function refreshQueueColumns(Ad $ad): void
     {
@@ -27,18 +28,19 @@ class EloquentAdQueueRepository implements AdQueueRepository
 
         return [
             'first_ad_id' => $row->first_ad_id === null ? null : (int) $row->first_ad_id,
+            'turn_started_at' => $row->turn_started_at === null ? null : Carbon::parse($row->turn_started_at),
             'turn_ends_at' => $row->turn_ends_at === null ? null : Carbon::parse($row->turn_ends_at),
         ];
     }
 
-    public function setTurn(int $categoryId, ?int $firstAdId, ?CarbonInterface $endsAt): void
+    public function setTurn(int $categoryId, ?int $firstAdId, ?CarbonInterface $startedAt, ?CarbonInterface $endsAt): void
     {
-        DB::table('category_queues')->where('category_id', $categoryId)->update(['first_ad_id' => $firstAdId, 'turn_ends_at' => $endsAt]);
+        DB::table('category_queues')->where('category_id', $categoryId)->update(['first_ad_id' => $firstAdId, 'turn_started_at' => $startedAt, 'turn_ends_at' => $endsAt]);
     }
 
     public function firstAdId(int $categoryId): ?int
     {
-        $id = Ad::query()->where('queue_category_id', $categoryId)->orderBy('queue_position')->orderBy('id')->value('id');
+        $id = Ad::query()->where('queue_category_id', $categoryId)->whereNull('queue_pin_position')->orderBy('queue_position')->orderBy('id')->value('id');
 
         return $id === null ? null : (int) $id;
     }
@@ -62,6 +64,35 @@ class EloquentAdQueueRepository implements AdQueueRepository
         return Ad::query()->where('queue_category_id', $categoryId)->orderBy('queue_position')->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
     }
 
+    public function queueAds(int $categoryId): Collection
+    {
+        return Ad::query()->where('queue_category_id', $categoryId)->orderBy('queue_position')->orderBy('id')->get();
+    }
+
+    public function pinnedAdIds(int $categoryId): array
+    {
+        return Ad::query()->where('queue_category_id', $categoryId)->whereNotNull('queue_pin_position')->orderBy('queue_pin_position')->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    public function rotatingAdIds(int $categoryId): array
+    {
+        return Ad::query()->where('queue_category_id', $categoryId)->whereNull('queue_pin_position')->orderBy('queue_position')->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    public function setPinPosition(int $adId, ?int $position): void
+    {
+        Ad::query()->whereKey($adId)->update(['queue_pin_position' => $position]);
+    }
+
+    public function reorderRotating(array $adIds): void
+    {
+        $places = Ad::query()->whereKey($adIds)->orderBy('queue_position')->orderBy('id')->pluck('queue_position')->all();
+
+        foreach ($adIds as $index => $adId) {
+            Ad::query()->whereKey($adId)->update(['queue_position' => $places[$index]]);
+        }
+    }
+
     public function enter(Ad $ad, int $position): void
     {
         $enteredAt = $ad->queue_first_entered_at ?? now();
@@ -76,8 +107,8 @@ class EloquentAdQueueRepository implements AdQueueRepository
 
     public function leave(Ad $ad): void
     {
-        Ad::query()->withTrashed()->whereKey($ad->id)->update(['queue_category_id' => null, 'queue_position' => null]);
-        $ad->forceFill(['queue_category_id' => null, 'queue_position' => null])->syncOriginalAttributes(self::COLUMNS);
+        Ad::query()->withTrashed()->whereKey($ad->id)->update(['queue_category_id' => null, 'queue_position' => null, 'queue_pin_position' => null]);
+        $ad->forceFill(['queue_category_id' => null, 'queue_position' => null, 'queue_pin_position' => null])->syncOriginalAttributes(self::COLUMNS);
     }
 
     public function categoryIdsDue(CarbonInterface $now): array

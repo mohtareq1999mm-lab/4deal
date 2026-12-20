@@ -93,11 +93,13 @@ class AdQueueService
                     return false;
                 }
 
-                $adIds = $this->queue->adIds($categoryId);
+                $rotating = $this->queue->rotatingAdIds($categoryId);
 
-                if (count($adIds) > 1) {
-                    $this->queue->moveToPosition($adIds[0], ($this->queue->maxPosition($categoryId) ?? 0) + 1);
+                if (count($rotating) > 1) {
+                    $this->queue->moveToPosition($rotating[0], ($this->queue->maxPosition($categoryId) ?? 0) + 1);
                 }
+
+                $adIds = $this->queue->adIds($categoryId);
 
                 $this->startTurn($categoryId, $this->queue->firstAdId($categoryId));
                 $adIds === [] || ReindexAds::dispatch(adIds: $adIds);
@@ -121,9 +123,24 @@ class AdQueueService
         }
     }
 
+    /**
+     * After an Admin pin, unpin or reorder: a new first rotating ad takes over the turn that is running, it does not restart it.
+     */
+    public function continueTurn(int $categoryId): void
+    {
+        $first = $this->queue->firstAdId($categoryId);
+        $turn = $this->queue->lockTurn($categoryId);
+
+        if ($first === null || $turn['turn_ends_at'] === null) {
+            $this->startTurn($categoryId, $first);
+        } elseif ($first !== $turn['first_ad_id']) {
+            $this->queue->setTurn($categoryId, $first, $turn['turn_started_at'], $turn['turn_ends_at']);
+        }
+    }
+
     private function startTurn(int $categoryId, ?int $firstAdId): void
     {
-        $this->queue->setTurn($categoryId, $firstAdId, $firstAdId === null ? null : now()->addHours((int) $this->settings->get('top_of_category_hours')));
+        $this->queue->setTurn($categoryId, $firstAdId, $firstAdId === null ? null : now(), $firstAdId === null ? null : now()->addHours((int) $this->settings->get('top_of_category_hours')));
     }
 
     private function isEligible(Ad $ad): bool
