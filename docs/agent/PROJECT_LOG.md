@@ -12,14 +12,17 @@ Running record of what happened in this project. Read this file first in a new s
 
 ## Current state
 
-- Stack: Laravel 13.44, PHP 8.4 (needs >= 8.4.1; `php` on PATH may be another version, use `%USERPROFILE%\.laramonster\php\8.4\php.exe`).
-- Repo: `https://github.com/mohtareq1999mm-lab/4deal`, branch `main`.
-- App code: only the stock welcome route and `User`. No API routes yet. Epic 1 plan written and waiting for confirmation: `docs/epic-1/PLAN.md` (read it before Epic 1 work; it holds every architecture decision and why). Build stages for agents: `docs/epic-1/IMPLEMENTATION.md` (run the first unticked stage).
-- Structure: MySQL 8 for production and tests; modules in root `modules/` (namespace `Modules`: Identity, Admin, Authorization, Audit, Settings, Notification) + `app/Support`; separate admins table and guard; JWT (jwt-auth) + own refresh tokens. Dependencies swapped in ticket #3 (2026-12-05).
-- Tests: five suites (Unit, Integration, Feature, System, Acceptance), run in CI. See `docs/agent/TESTING.md`.
-- Planning source: ClickUp space 4Deal. Epic 1 tasks are in `docs/epic-1/tasks.md`.
-- Epic 2 (categories, dynamic fields, locations, R2 storage switch): all stages S0 to S10 built on branch `epic-2` (tickets #28 to #39), awaiting the user's review before merging into `dev`. Plan `docs/epic-2/PLAN.md`, runbook and hand-over for Epics 3, 4 and 7 in `docs/epic-2/IMPLEMENTATION.md`. Modules `Catalog` and `Locations` exist; `migrate:fresh --seed` gives a sample catalog and the 27 governorates. Epic 3 must replace `NoCategoryUsage` and extend `UserLocationUsage`.
-- Shared agent rules: `docs/agent/OPERATING_SYSTEM.md`.
+Updated 2026-12-20. Older entries below describe the state at their own date.
+
+- Stack: Laravel 13.47, PHP 8.4 required. The local PHP 8.4 install at `%USERPROFILE%\.laramonster\php\8.4` lost `php.exe`, `php.ini` and `extras\`; until it is restored, tests run on `%USERPROFILE%\.laramonster\php\8.5\php.exe`. CI runs PHP 8.4.
+- Repo: `https://github.com/mohtareq1999mm-lab/4deal`. `main` and `dev` hold the same code (`main` has the extra PR merge commits). Each epic is built on `epic-N`, merged into `dev`, then into `main`, only with the user's go-ahead.
+- Done and merged into `dev` and `main`: Epics 1 to 8 and Epic 11 (Epic 7 review fixes in PR #121 and #122, `main` at `417649b`). Each epic's decisions are in `docs/epic-N/PLAN.md`, its build record and runbook in `docs/epic-N/IMPLEMENTATION.md`. Deploy commands: `commendfile.md`.
+- Next: Epic 9 (reviews and reports), being grilled; no branch yet. Epic 10 (analytics and notifications) after it.
+- Structure: MySQL 8 for production and tests; modules in root `modules/` (namespace `Modules`: Admin, Ads, Audit, Authorization, Catalog, Coupons, Identity, Locations, Notification, Payments, Settings, Subscriptions) + `app/Support`; layering Controller, Service, Repository, Model; separate admins table and guard; JWT (jwt-auth) + own refresh tokens; search on Meilisearch through Scout (index `ads`).
+- Tests: five suites (Unit, Integration, Feature, System, Acceptance), run in CI. See `docs/agent/TESTING.md`. Never run tests against the dev database `4deal`.
+- Planning source: ClickUp space 4Deal (tasks per epic in `docs/epic-N/tasks.md`); ClickUp changes still to make are in `docs/clickup.md`. Specs and tickets: GitHub Issues.
+- Open: whether to restore the 43 `.junie/` files deleted in `484d050` (user to decide); frontend and UI sub-tasks stay with the frontend team.
+- Shared agent rules: `docs/agent/OPERATING_SYSTEM.md`, `docs/agent/IMPLEMENT_SPEC.md`.
 
 ## Log
 
@@ -492,7 +495,7 @@ Migration `2026_12_22_130000_create_static_pages_table` (key unique, translatabl
 ## 2026-12-22 - Epic 8 #117 category slugs, SEO data and daily sitemap
 
 Public category lookup `GET /api/v1/categories/{id-slug}` (id only is used; hidden or unknown is 404). Public category nodes (tree and lookup) gain `path` (`/categories/{id}-{slug}`, slug from the Arabic name by `AdSlug::for`, reused from the Ads module) and `seo {title, description}` (name; "browse ads" text in `lang/*/seo.php`). `PublicAdResource` gains `seo` from `AdSeo` (title, area, price; Arabic or English by request language; no contact data). `FRONTEND_URL` moved to `config('app.frontend_url')`; `config/cors.php` reads it; `app.sitemap_max_urls` = 50000. Command `sitemap:build` (`SitemapService`, scheduled daily 01:00 Cairo) writes `sitemap.xml` (index), `sitemap-categories.xml` and `sitemap-ads-N.xml` to the public disk with absolute URLs; ads via `PublicAdRepository::sitemapAds` (the `AdSearchDocument::shouldBeSearchable` rule), visible categories from the visible tree; stale `sitemap-ads-N.xml` are deleted. Tests TC-E8-08-01 to -06 in `tests/Feature/Ads/SeoSitemapTest.php` (-05 uses a configurable chunk size of 2). `ApiDocumentationTest` Epic 2 count 32 to 33; public tree doc example updated. Known limits: categories sit in one file; the Catalog module now uses `Modules\Ads\Support\AdSlug`.
-## 2026-12-22 - Epic 8 review fixes (before #118)
+## 2026-12-20 - Epic 8 review fixes (before #118)
 
 Queue eligibility now uses the running rule (`isRunning`: active and not ended); `ads:rotate-queues` first drops queue ads whose subscription is no longer running (`AdQueueRepository::endedAdIds`). `CategoryService` clears the home page cache with the category tree cache (hide, show, rename, remove, move, image, create, reorder). Static page draft and publish audit entries now hold the old and new draft and published copies (both languages). Delete routes follow the repo convention (200, `data` null, translated message): `home_section_deleted`, `home_placement_ended` in `lang/*/messages.php`; tests and Scramble responses updated. `HomeSectionController::reorder` documents 422 `validation.failed`. `config/cors.php` back to `env('FRONTEND_URL', ...)` (independent of config load order; `app.frontend_url` stays the sitemap source). Inline `//` comments in the new queue and placement migrations became PHPDoc. Sibling routes list no 401/403 in `@errors`, so the placement and page list routes were left as they are. Tests TC-E8-01-12 to -16, TC-E8-03-10, TC-E8-07-10 extended. A leaf category that gains children: already refused by Epic 2 (`assertParentAcceptsChild`, `catalog.category_has_ads`), no change.
 
@@ -503,3 +506,15 @@ Built on `epic-8` one ticket at a time in the one folder: #110 `131bd7a`, #111 `
 ## 2026-12-20 - Epic 7 review fixes, second round
 
 Branch `epic-7-review-fixes`. `SearchHealth::isUp` now also runs one probe search on the `ads` index (limit 1, sort `is_featured`, `placement_order`): an engine error, 4xx or lost index is down (D22). `MeilisearchPublicAdSearchRepository` no longer turns `index_not_found` into an empty page: a lost index answers 503 `search.unavailable` (D21); an existing empty index still answers an empty page. `SearchHealth` keeps the down state only after the down mail was sent (a failed send is retried, no recovery mail without a down mail). Tests: new TC-E7-01-11 to -13 and TC-E7-02-10; TC-E7-01-02 extended (stop, renew, move into a package, reject, delete, purge), TC-E7-01-07 asserts 10/30/120/600 s backoff, TC-E7-01-10 uses the `failover` queue (Redis made unreachable), TC-E7-05-04 renews through `AdLifecycleService::renew`. Docs: `docs/epic-7/IMPLEMENTATION.md` (review fixes paragraph, runbook), story test tables.
+
+## 2026-12-20 - Epic 8 merged
+
+User go-ahead. PR #119 (`epic-8` into `dev`, merge commit `00adcf5`) and PR #120 (`dev` into `main`, merge commit `c0979ad`); `ci` green on both PRs and on `main` (run 50605309793). Deploy steps: `php artisan migrate`, `permissions:sync`, `scout:sync-index-settings`; `FRONTEND_URL` set (commendfile.md section 8). **Open:** `.junie/` restore and Epic 7 review findings (user to decide).
+
+## 2026-12-20 - Epic 7 review fixes merged
+
+User go-ahead. PR #121 (`epic-7-review-fixes` into `dev`) and PR #122 (`dev` into `main`, merge commit `417649b`); `ci` green on both PRs and on `main` (run 50610618607). After deploy run `php artisan scout:sync-index-settings` or `ads:reindex` before the first search. **Open:** `.junie/` restore (user to decide).
+
+## 2026-12-20 - Project log brought up to date
+
+The two entries above were committed on `epic-8` (`c7e5261`) and `epic-7-review-fixes` (`e70f68b`) after their PRs had merged, so they never reached `dev` or `main`; copied here on branch `log-sync` from `main`. "Current state" rewritten (it still described Epic 1 and 2). The "Epic 8 review fixes" heading had a wrong date (2026-12-22) and now says 2026-12-20. Epic 9 pulled from ClickUp (epic, 5 stories, 19 sub-tasks, all Open) and grilled, round 1 answered; nothing for Epic 9 is written yet.
