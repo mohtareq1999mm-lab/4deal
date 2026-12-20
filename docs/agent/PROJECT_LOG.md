@@ -503,3 +503,7 @@ Built on `epic-8` one ticket at a time in the one folder: #110 `131bd7a`, #111 `
 ## 2026-12-20 - Epic 7 review fixes, second round
 
 Branch `epic-7-review-fixes`. `SearchHealth::isUp` now also runs one probe search on the `ads` index (limit 1, sort `is_featured`, `placement_order`): an engine error, 4xx or lost index is down (D22). `MeilisearchPublicAdSearchRepository` no longer turns `index_not_found` into an empty page: a lost index answers 503 `search.unavailable` (D21); an existing empty index still answers an empty page. `SearchHealth` keeps the down state only after the down mail was sent (a failed send is retried, no recovery mail without a down mail). Tests: new TC-E7-01-11 to -13 and TC-E7-02-10; TC-E7-01-02 extended (stop, renew, move into a package, reject, delete, purge), TC-E7-01-07 asserts 10/30/120/600 s backoff, TC-E7-01-10 uses the `failover` queue (Redis made unreachable), TC-E7-05-04 renews through `AdLifecycleService::renew`. Docs: `docs/epic-7/IMPLEMENTATION.md` (review fixes paragraph, runbook), story test tables.
+
+## 2026-12-20 - Epic 7 review fixes merged
+
+User go-ahead. PR #121 (`epic-7-review-fixes` into `dev`) and PR #122 (`dev` into `main`, merge commit `417649b`); `ci` green on both PRs and on `main` (run 50610618607). After deploy run `php artisan scout:sync-index-settings` or `ads:reindex` before the first search. **Open:** `.junie/` restore (user to decide).
