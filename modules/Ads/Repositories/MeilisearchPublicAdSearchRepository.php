@@ -10,10 +10,29 @@ use Modules\Ads\Models\Ad;
 class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
 {
     /**
+     * Engine sort rules (D8, D9). Ads without a price are last in both price sorts: the engine puts a missing value last.
+     * Relevance with no word has nothing to rank by, so it lists the category page order.
+     *
+     * @return list<string>
+     */
+    private static function sortRules(string $sort, string $query): array
+    {
+        return match ($sort) {
+            'relevance' => $query === '' ? ['placement_rank:asc', 'published_at:desc'] : [],
+            'newest' => ['published_at:desc'],
+            'price_asc' => ['price:asc', 'published_at:desc'],
+            'price_desc' => ['price:desc', 'published_at:desc'],
+            'featured' => ['is_featured:desc', 'published_at:desc'],
+            'good_reviews' => ['good_review_count:desc', 'rating_average:desc', 'published_at:desc'],
+            default => ['placement_rank:asc', 'published_at:desc'],
+        };
+    }
+
+    /**
      * shortcut: Meilisearch counts at most 1000 hits (its default `maxTotalHits`), so a page past 1000 results is empty
      * and `meta.total` stops at 1000; raise `pagination.maxTotalHits` in the index settings when categories grow past that.
      */
-    public function search(string $query, int $page, int $perPage, array $filters = []): LengthAwarePaginator
+    public function search(string $query, int $page, int $perPage, array $filters = [], ?string $sort = null): LengthAwarePaginator
     {
         $options = [
             'filter' => ['expires_at > '.now()->timestamp, ...$filters],
@@ -22,8 +41,10 @@ class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
             'attributesToRetrieve' => ['id'],
         ];
 
-        if ($query === '') {
-            $options['sort'] = ['placement_rank:asc', 'published_at:desc'];
+        $sortRules = self::sortRules($sort ?? ($query === '' ? 'category' : 'relevance'), $query);
+
+        if ($sortRules !== []) {
+            $options['sort'] = $sortRules;
         }
 
         try {

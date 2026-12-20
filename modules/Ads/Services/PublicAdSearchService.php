@@ -25,12 +25,12 @@ class PublicAdSearchService
      * @throws ApiException `search.unavailable` when the engine cannot answer
      * @throws ValidationException a hidden or unknown category, area, field or option
      */
-    public function search(?string $word, int $page, int $perPage, ?int $category = null, ?int $area = null, array $fieldFilters = []): LengthAwarePaginator
+    public function search(?string $word, int $page, int $perPage, ?int $category = null, ?int $area = null, array $fieldFilters = [], ?string $sort = null): LengthAwarePaginator
     {
         $filters = $this->filters->expressions($category, $area, $fieldFilters);
 
         try {
-            return $this->search->search(SearchTextNormalizer::normalize(trim((string) $word)), $page, $perPage, $filters);
+            return $this->search->search(SearchTextNormalizer::normalize(trim((string) $word)), $page, $perPage, $filters, $sort);
         } catch (ExceptionInterface $exception) {
             report($exception);
 
