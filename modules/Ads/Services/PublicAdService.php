@@ -6,6 +6,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\PublicAdRepository;
 use Modules\Identity\Models\User;
@@ -67,6 +68,25 @@ class PublicAdService
         return [
             'phone' => $ad->show_phone ? $ad->phone : null,
             'whatsapp' => $ad->show_whatsapp ? $ad->whatsapp : null,
+        ];
+    }
+
+    /**
+     * What the Reviews module needs to accept a review (Epic 9 D2, D3): the owner, whether the ad takes new reviews (live,
+     * expired and paused do; pending, rejected, suspended and deleted do not) and whether the user pressed "show number" on it.
+     *
+     * @return array{advertiser_id: int, accepts_reviews: bool, revealed: bool}
+     *
+     * @throws ApiException 404 when there is no such ad.
+     */
+    public function reviewTarget(int $adId, int $userId): array
+    {
+        $ad = $this->ads->findWithTrashed($adId) ?? throw new ApiException(ErrorCode::NotFound);
+
+        return [
+            'advertiser_id' => $ad->user_id,
+            'accepts_reviews' => ! $ad->trashed() && in_array($ad->status, [AdStatus::Live, AdStatus::Expired, AdStatus::Paused], true),
+            'revealed' => $this->ads->hasContactEvent($adId, $userId, 'reveal'),
         ];
     }
 

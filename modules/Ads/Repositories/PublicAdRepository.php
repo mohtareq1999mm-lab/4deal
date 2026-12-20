@@ -15,6 +15,16 @@ interface PublicAdRepository
     public function recordContactEvent(Ad $ad, int $userId, string $type): void;
 
     /**
+     * The ad in any status, soft-deleted ones included (Epic 9 D3 tells a deleted ad from a missing one); null when there is no such row.
+     */
+    public function findWithTrashed(int $adId): ?Ad;
+
+    /**
+     * True when the user has at least one contact event of this type on the ad, at any time (Epic 9 D2).
+     */
+    public function hasContactEvent(int $adId, int $userId, string $type): bool;
+
+    /**
      * Ids of live, visible, unexpired ads in this leaf category under a running subscription with the `related_ads` right (Epic 8 D11).
      *
      * @return list<int>

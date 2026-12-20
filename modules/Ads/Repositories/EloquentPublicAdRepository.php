@@ -30,6 +30,16 @@ class EloquentPublicAdRepository implements PublicAdRepository
         AdContactEvent::query()->create(['ad_id' => $ad->id, 'user_id' => $userId, 'type' => $type]);
     }
 
+    public function findWithTrashed(int $adId): ?Ad
+    {
+        return Ad::withTrashed()->find($adId);
+    }
+
+    public function hasContactEvent(int $adId, int $userId, string $type): bool
+    {
+        return AdContactEvent::query()->where('ad_id', $adId)->where('user_id', $userId)->where('type', $type)->exists();
+    }
+
     public function relatedCandidateIds(int $categoryId): array
     {
         return $this->eligibleRelated()->where('category_id', $categoryId)->get()

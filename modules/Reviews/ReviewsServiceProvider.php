@@ -2,9 +2,27 @@
 
 namespace Modules\Reviews;
 
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Reviews\Repositories\EloquentReviewRepository;
+use Modules\Reviews\Repositories\ReviewRepository;
 
 /**
- * Reviews of ads (Epic 9). Later tickets add migrations, routes and bindings here.
+ * Reviews of ads and their advertisers (Epic 9).
  */
-class ReviewsServiceProvider extends ServiceProvider {}
+class ReviewsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(ReviewRepository::class, EloquentReviewRepository::class);
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+
+        Route::prefix('api/v1')
+            ->middleware('api')
+            ->group(__DIR__.'/routes.php');
+    }
+}

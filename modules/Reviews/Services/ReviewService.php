@@ -1,0 +1,98 @@
+<?php
+
+namespace Modules\Reviews\Services;
+
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Modules\Ads\Services\PublicAdService;
+use Modules\Reviews\Enums\ReviewStatus;
+use Modules\Reviews\Models\Review;
+use Modules\Reviews\Repositories\ReviewRepository;
+
+/**
+ * A user writes, reads and edits their one review of an ad (Epic 9 D2 to D5, D14).
+ */
+class ReviewService
+{
+    public function __construct(private ReviewRepository $reviews, private PublicAdService $ads) {}
+
+    /**
+     * Order of the checks: no such ad (404), own ad, no reveal, ad state, second review.
+     *
+     * @param  array{ad_stars: int, advertiser_stars?: int|null, comment?: string|null}  $values
+     *
+     * @throws ApiException
+     */
+    public function create(int $userId, int $adId, array $values): Review
+    {
+        $target = $this->ads->reviewTarget($adId, $userId);
+
+        if ($target['advertiser_id'] === $userId) {
+            throw new ApiException(ErrorCode::ReviewsOwnAd);
+        }
+
+        if (! $target['revealed']) {
+            throw new ApiException(ErrorCode::ReviewsNotEligible);
+        }
+
+        if (! $target['accepts_reviews']) {
+            throw new ApiException(ErrorCode::AdsInvalidState);
+        }
+
+        if ($this->reviews->findByUser($adId, $userId) !== null) {
+            throw new ApiException(ErrorCode::ReviewsAlreadyExists);
+        }
+
+        try {
+            return $this->reviews->create($this->content($values) + [
+                'ad_id' => $adId,
+                'user_id' => $userId,
+                'advertiser_id' => $target['advertiser_id'],
+                'status' => ReviewStatus::Pending,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Two requests at once: the unique (ad_id, user_id) key lets only one through.
+            throw new ApiException(ErrorCode::ReviewsAlreadyExists);
+        }
+    }
+
+    /**
+     * @throws ApiException 404 when the user has no review of this ad.
+     */
+    public function mine(int $userId, int $adId): Review
+    {
+        return $this->reviews->findByUser($adId, $userId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * Any edit sends the review back to pending (D5): an approved one leaves the counts until approved again, a rejected one
+     * is resubmitted, a pending one is updated in place. The old rejection reason is cleared.
+     *
+     * @param  array{ad_stars: int, advertiser_stars?: int|null, comment?: string|null}  $values
+     *
+     * @throws ApiException
+     */
+    public function update(int $userId, int $adId, array $values): Review
+    {
+        return $this->reviews->update($this->mine($userId, $adId), $this->content($values) + [
+            'status' => ReviewStatus::Pending,
+            'rejection_reason' => null,
+        ]);
+    }
+
+    /**
+     * The whole content: an optional field left out is cleared.
+     *
+     * @param  array{ad_stars: int, advertiser_stars?: int|null, comment?: string|null}  $values
+     * @return array{ad_stars: int, advertiser_stars: int|null, comment: string|null}
+     */
+    private function content(array $values): array
+    {
+        return [
+            'ad_stars' => $values['ad_stars'],
+            'advertiser_stars' => $values['advertiser_stars'] ?? null,
+            'comment' => $values['comment'] ?? null,
+        ];
+    }
+}

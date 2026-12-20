@@ -112,6 +112,11 @@ return [
     'packages' => [
         'not_on_sale' => 'This package is not on sale.',
     ],
+    'reviews' => [
+        'not_eligible' => 'You can review an ad only after you pressed "show number" on it.',
+        'own_ad' => 'You cannot review your own ad.',
+        'already_exists' => 'You have already reviewed this ad. Edit your review instead.',
+    ],
     'search' => [
         'unavailable' => 'Search is unavailable right now. Please try again shortly.',
     ],
