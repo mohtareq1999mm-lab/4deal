@@ -55,6 +55,10 @@ return [
         'discount_value' => 'قيمة الخصم',
         'uses_per_coupon' => 'عدد استخدامات الكوبون',
         'package_ids' => 'الباقات',
+        'content' => 'المحتوى',
+        'link' => 'الرابط',
+        'position' => 'الترتيب',
+        'category_ids' => 'الأقسام',
         'partner_id' => 'الشريك',
     ],
 ];

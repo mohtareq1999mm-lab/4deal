@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Admin\Models\Admin;
 use Modules\Ads\Models\MediaUpload;
 use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Catalog\Models\Category;
@@ -109,7 +110,7 @@ class MediaUploadService
                 $refused[$id] = 'unknown';
             } elseif ($upload->attached_at !== null) {
                 $refused[$id] = 'attached';
-            } elseif (($problem = $this->storedProblem($upload, $category)) !== null) {
+            } elseif (($problem = $this->storedProblemOf($upload, $category)) !== null) {
                 $this->discard($upload);
                 $refused[$id] = $problem;
             }
@@ -156,14 +157,64 @@ class MediaUploadService
         $this->uploads->delete($upload);
     }
 
-    private function storedProblem(MediaUpload $upload, Category $category): ?string
+    /**
+     * Presigned PUT for one Admin home banner (Epic 8 D19): an upload of kind `banner`, same storage, same limits as any
+     * image and the same 24-hour cleanup when nothing attaches it.
+     *
+     * @param  array{size: int, mime: string}  $file
+     * @return array{upload_id: int, method: string, url: string, headers: array<string, mixed>, expires_at: string}
+     *
+     * @throws ValidationException
+     */
+    public function issueBanner(Admin $admin, array $file): array
+    {
+        $file['kind'] = 'image';
+        Validator::make(['files' => [$file]], $this->media->plannedFileRules('images', ['max_files' => 1]))->validate();
+
+        $expiresAt = now()->addMinutes(self::URL_MINUTES);
+        $path = 'uploads/admin-'.$admin->id.'/'.Str::uuid().'.'.self::EXTENSIONS[$file['mime']];
+        $upload = $this->uploads->create(['admin_id' => $admin->id, 'path' => $path, 'kind' => 'banner', 'declared_size' => $file['size'], 'declared_mime' => $file['mime'], 'expires_at' => $expiresAt]);
+        ['url' => $url, 'headers' => $headers] = Storage::disk('media')->temporaryUploadUrl($path, $expiresAt, ['ContentType' => $file['mime']]);
+
+        return ['upload_id' => $upload->id, 'method' => 'PUT', 'url' => $url, 'headers' => $headers, 'expires_at' => $expiresAt->toIso8601String()];
+    }
+
+    /**
+     * Checks a banner upload before a home section uses it, as `verify` does for an ad: it is the Admin's own, of kind
+     * `banner`, not used yet, stored, within the size limit and a real JPG, PNG or WebP. A stored file that fails is
+     * deleted. Refuses with 422 `media.invalid_upload`.
+     *
+     * @throws ApiException
+     */
+    public function verifyBanner(Admin $admin, int $uploadId): MediaUpload
+    {
+        $upload = $this->uploads->findMany([$uploadId])->first();
+        $problem = $upload === null || $upload->admin_id !== $admin->id || $upload->kind !== 'banner' ? 'unknown' : ($upload->attached_at !== null ? 'attached' : $this->storedProblem($upload, 'images', []));
+
+        if ($problem !== null) {
+            if ($upload !== null && $upload->admin_id === $admin->id && $upload->attached_at === null && $problem !== 'unknown') {
+                $this->discard($upload);
+            }
+
+            throw new ApiException(ErrorCode::MediaInvalidUpload, ['uploads' => [$uploadId => $problem]]);
+        }
+
+        return $upload;
+    }
+
+    private function storedProblemOf(MediaUpload $upload, Category $category): ?string
     {
         $target = $this->media->target($category, $upload->category_field_id);
-        $disk = Storage::disk('media');
 
-        if ($target === null) {
-            return 'wrong_format';
-        }
+        return $target === null ? 'wrong_format' : $this->storedProblem($upload, $target['type'], $target['settings']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings  The field's own settings.
+     */
+    private function storedProblem(MediaUpload $upload, string $type, array $settings): ?string
+    {
+        $disk = Storage::disk('media');
 
         if (! $disk->exists($upload->path)) {
             return 'missing';
@@ -171,7 +222,7 @@ class MediaUploadService
 
         $size = $disk->size($upload->path);
 
-        if ($size > $this->media->limits($target['type'], $target['settings'])['max_size_mb'] * 1024 * 1024) {
+        if ($size > $this->media->limits($type, $settings)['max_size_mb'] * 1024 * 1024) {
             return 'too_large';
         }
 
@@ -182,6 +233,6 @@ class MediaUploadService
             fclose($stream);
         }
 
-        return in_array((new finfo(FILEINFO_MIME_TYPE))->buffer($head), $this->media->allowedMimes($target['type']), true) ? null : 'wrong_format';
+        return in_array((new finfo(FILEINFO_MIME_TYPE))->buffer($head), $this->media->allowedMimes($type), true) ? null : 'wrong_format';
     }
 }

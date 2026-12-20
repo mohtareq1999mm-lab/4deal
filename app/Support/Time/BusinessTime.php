@@ -11,6 +11,9 @@ use Carbon\CarbonInterface;
  */
 class BusinessTime
 {
+    /** Admin input and output of a start or end to the hour (Epic 8): `2026-12-25T14:00`, Cairo time. */
+    public const HOUR_FORMAT = 'Y-m-d\TH:i';
+
     public function now(): CarbonImmutable
     {
         return CarbonImmutable::now($this->timezone());
@@ -47,6 +50,22 @@ class BusinessTime
         $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $this->timezone());
 
         return [$this->startOfDay($day), $this->endOfDay($day)];
+    }
+
+    /**
+     * A Cairo date and hour, as `2026-12-25T14:00` (the format `HOUR_FORMAT`), as the instant it names, in UTC.
+     */
+    public function fromCairoHour(string $value): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat(self::HOUR_FORMAT, $value, $this->timezone())->utc();
+    }
+
+    /**
+     * The instant as a Cairo date and hour (`HOUR_FORMAT`).
+     */
+    public function toCairoHour(CarbonInterface $at): string
+    {
+        return $this->local($at)->format(self::HOUR_FORMAT);
     }
 
     /**
