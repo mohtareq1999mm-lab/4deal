@@ -3,8 +3,8 @@
 namespace Tests\Feature\Search;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Models\Ad;
+use Modules\Ads\Services\AdLifecycleService;
 use Modules\Catalog\Models\Category;
 use Modules\Locations\Services\LocationTree;
 use Modules\Subscriptions\Models\Subscription;
@@ -148,14 +148,14 @@ class SortingTest extends TestCase
     public function test_t_c_e7_05_04_newest_follows_published_at_including_renewals(): void
     {
         $leaf = $this->leaf();
-        $first = Ad::factory()->live()->create(['category_id' => $leaf->id, 'published_at' => now()->subDays(3)]);
+        $first = Ad::factory()->expired()->create(['category_id' => $leaf->id, 'published_at' => now()->subMonths(2), 'expires_at' => now()->subMonth()]);
         $second = Ad::factory()->live()->create(['category_id' => $leaf->id, 'published_at' => now()->subDays(2)]);
         $this->setRank($second, 0);
+        app(LocationTree::class)->forget();
 
-        $this->assertSame([$second->id, $first->id], $this->ids(['sort' => 'newest']));
+        $this->assertSame([$second->id], $this->ids(['sort' => 'newest']), 'the expired ad is not listed');
 
-        $first->forceFill(['published_at' => now()])->save();
-        ReindexAds::dispatchSync(adIds: [$first->id]);
+        app(AdLifecycleService::class)->renew($first->user, $first->id);
 
         $this->assertSame([$first->id, $second->id], $this->ids(['sort' => 'newest']));
     }

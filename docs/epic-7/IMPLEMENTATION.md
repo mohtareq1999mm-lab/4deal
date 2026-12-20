@@ -20,7 +20,7 @@ Integration branch: `epic-7` (from `main` at `fc43301`). Spec #99.
 
 1. The alert email arrives at `ALERT_EMAIL`.
 2. `docker compose restart meilisearch`
-3. `php artisan search:check`
+3. `php artisan search:check` (it asks the engine for health and runs one real search on the `ads` index, so it also fails for a lost index or a missing sortable attribute; then run `php artisan scout:sync-index-settings` and, if the index was lost, `php artisan ads:reindex`)
 
 After every deploy: `php artisan scout:sync-index-settings` or `php artisan ads:reindex` (a missing index is created without its settings, and `sort=featured` fails without `is_featured` as sortable), then `php artisan search:check --test-alert` (exits 1 when `ALERT_EMAIL` is empty). More commands: `commendfile.md` section 7.
 
@@ -31,6 +31,10 @@ After every deploy: `php artisan scout:sync-index-settings` or `php artisan ads:
 ## Code review (2026-12-20)
 
 Two parallel reviews of `fc43301...948efdd`, standards and spec, shown apart. Fixed at the close: two Scramble docblocks that PowerShell had corrupted (`SearchAdsRequest` sort text, `PublicAdResource` class text), the `ads:reindex` spelling in PLAN D15, 422 and 404 in `@errors` of both hide routes, and the Arabic-digit price on create (D20, TC-E7-02-09). Accepted and left (judgement calls): the search services name the Meilisearch client and `Ad` model directly instead of hiding all engine calls behind a repository; the alert mail text is English only, like the failed-job alert; `SearchHealth` repeats the recipient lookup of `FailedJobAlerter`; test names use the repo style `test_t_c_e7_..`.
+
+## Review fixes 2026-12-20, second round
+
+`search:check` now also runs one probe search on the `ads` index (limit 1, sort `is_featured` and `placement_order`) and treats any engine error, 4xx or missing index as down (D22). A lost index (`index_not_found`) now answers 503 `search.unavailable` like any engine failure (D21); an existing index with no documents still answers an empty page. `SearchHealth` records the down state only after the down mail was sent, so a failed send is retried and no recovery mail follows it. Tests: TC-E7-01-11 to -13 and TC-E7-02-10 new; TC-E7-01-02 covers stop, renew, move into a package, reject, delete and purge; TC-E7-01-07 asserts the 10, 30, 120 and 600 second backoff; TC-E7-01-10 runs on the `failover` queue; TC-E7-05-04 renews through the owner path.
 
 ## Known limits
 
