@@ -14,7 +14,9 @@ use Modules\Locations\Services\LocationRules;
 
 /**
  * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
- * The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
+ *
+ating and
+elated_ads are empty hooks until Epic 9 and Epic 8 (D12). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
  *
  * @property Ad $resource
  */
@@ -45,6 +47,9 @@ class PublicAdResource extends JsonResource
             'values' => (object) AdFieldValues::fromRows($ad->fieldValues, $types),
             'gallery' => $this->files($media[0] ?? null),
             'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
+            'is_featured' => $ad->subscription_id !== null,
+            'rating' => ['ad_stars' => null, 'advertiser_stars' => null],
+            'related_ads' => [],
             'published_at' => $ad->published_at?->toIso8601String(),
             'expires_at' => $ad->expires_at?->toIso8601String(),
         ];

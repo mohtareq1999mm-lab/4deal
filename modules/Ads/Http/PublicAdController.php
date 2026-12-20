@@ -29,11 +29,11 @@ class PublicAdController extends Controller
      *
      * - 404 `http.not_found`: no such ad, or it is not public.
      *
-     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E7-07-04.
+     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E7-07-01, TC-E7-07-02, TC-E7-07-03, TC-E7-07-04.
      *
      * @errors http.not_found
      */
-    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `published_at`, `expires_at`.')]
+    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `is_featured` (published under a subscription), `rating` (`ad_stars`, `advertiser_stars`; both null until reviews exist), `related_ads` (empty until Epic 8), `published_at`, `expires_at`.')]
     public function show(string $ad): JsonResponse
     {
         return ApiResponse::success(new PublicAdResource($this->ads->find((int) $ad)));
