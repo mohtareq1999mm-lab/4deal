@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Locations\Contracts\LocationLiveAds;
 use Modules\Locations\Contracts\LocationUsage;
 use Modules\Locations\Models\Location;
 use Modules\Locations\Repositories\LocationRepository;
@@ -24,6 +25,7 @@ class LocationService
         private LocationTree $tree,
         private LocationUsage $usage,
         private AuditLogger $audit,
+        private LocationLiveAds $liveAds,
     ) {}
 
     /**
@@ -88,9 +90,14 @@ class LocationService
         return $location;
     }
 
-    public function hide(Admin $actor, Location $location): Location
+    /**
+     * @param  bool  $confirm  Hide even when live ads sit in the location (Epic 7 D17).
+     *
+     * @throws ApiException 409 locations.hide_has_live_ads with meta.live_ads_count.
+     */
+    public function hide(Admin $actor, Location $location, bool $confirm = false): Location
     {
-        return $this->setHidden($actor, $location, true);
+        return $this->setHidden($actor, $location, true, $confirm);
     }
 
     public function show(Admin $actor, Location $location): Location
@@ -154,10 +161,16 @@ class LocationService
         $this->tree->forget();
     }
 
-    private function setHidden(Admin $actor, Location $location, bool $hidden): Location
+    private function setHidden(Admin $actor, Location $location, bool $hidden, bool $confirm = false): Location
     {
         if (($location->hidden_at !== null) === $hidden) {
             return $location;
+        }
+
+        $liveAds = $hidden && ! $confirm ? $this->liveAds->countLiveAds($location->id) : 0;
+
+        if ($liveAds > 0) {
+            throw new ApiException(ErrorCode::LocationsHideHasLiveAds, meta: ['live_ads_count' => $liveAds]);
         }
 
         DB::transaction(function () use ($actor, $location, $hidden): void {

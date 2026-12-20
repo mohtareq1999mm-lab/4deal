@@ -141,7 +141,7 @@ Written at the close of Epic 2 (ticket #39). Case ids are in the seven specs; th
 | E3-05, E3-06 | TC-E2-01-31 owner pauses and resumes in a hidden category; TC-E2-01-32 the ad page shows the real name of a hidden category |
 | E3-07 | TC-E2-01-33 D5 and the move rules hold against real ads with the real `CategoryUsage`; TC-E2-06-12 |
 | E4-08 | TC-E2-01-29 a live ad in a hidden category expires on its normal date and then disappears |
-| E7-02 | TC-E2-01-27 live ads under a hidden category stay in search, in visible parent listings and by direct URL |
+| E7-01, E7-07 | TC-E2-01-27 live ads under a hidden category are not in search or listings and their URL answers 404 to visitors (changed by Epic 7 D14, 2026-12-20) |
 | E7-03 | Filters by field options and ranges; TC-E2-07-10 filter ads by location (manual) |
 | E7-04 | TC-E2-01-27 and TC-E2-01-28 the hidden category's own public page returns 404 |
 | E7-07 | TC-E2-01-34 after `CategorySubtreeMoved` the ads of the subtree are reindexed with their new ancestor ids |
@@ -156,7 +156,7 @@ Written at the close of Epic 2 (ticket #39). Case ids are in the seven specs; th
 ### Requirements for Epic 7
 
 - Listen to `Modules\Catalog\Events\CategorySubtreeMoved` and reindex the ads of the moved subtree in a queued job.
-- Handle the hidden category page: the category's own public page answers 404 while its live ads stay searchable and reachable by direct link and in visible parent listings (E7-04).
+- Handle the hidden category page: the category's own public page answers 404, and (changed by Epic 7 D14, 2026-12-20) its live ads are not shown to visitors anywhere: not in search, not in parent listings, and their ad page answers 404.
 
 ### Manual cases to run before release
 

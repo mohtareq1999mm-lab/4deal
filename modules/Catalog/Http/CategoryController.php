@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
 use Modules\Catalog\Http\Requests\CategoryImageRequest;
+use Modules\Catalog\Http\Requests\HideCategoryRequest;
 use Modules\Catalog\Http\Requests\MoveCategoryRequest;
 use Modules\Catalog\Http\Requests\RenameCategoryRequest;
 use Modules\Catalog\Http\Requests\ReorderCategoriesRequest;
@@ -164,18 +165,24 @@ class CategoryController extends Controller
     /**
      * Hide a category
      *
-     * Hides the category and, by computation, everything under it (`is_hidden_by_parent` on the descendants; nothing is written to them). Hide never touches ads: existing ads keep working and stay editable, but no new ad can be posted in a hidden category. The public tree and the new-ad flow leave it out; the public form still answers with `can_hold_ads: false`. Hiding an already hidden category changes and audits nothing. Audited as `category.hidden`.
+     * Hides the category and, by computation, everything under it (`is_hidden_by_parent` on the descendants; nothing is written to them). Hide writes nothing to ads, but visitors no longer see the ads under it: they leave search and their ad page and contact reveal answer 404 (Epic 7 D14); the owner still sees them in their own list and their time keeps running. No new ad can be posted in a hidden category. The public tree and the new-ad flow leave it out; the public form still answers with `can_hold_ads: false`. When live, unexpired ads sit under the category or below it, the first call answers 409 `catalog.hide_has_live_ads` with `meta.live_ads_count`; show the count to the Admin, then repeat the call with `confirm: true`. With no such ads it hides at once. Hiding an already hidden category changes and audits nothing. Audited as `category.hidden`.
      *
      * **Permission:** `categories.manage` (Admin bearer token).
      *
-     * **Errors:** only the common ones (404 `http.not_found` for an unknown id).
+     * **Errors**
      *
-     * **Tests:** TC-E2-01-07, TC-E2-01-09, TC-E2-01-16, TC-E2-01-17, TC-E2-01-18.
+     * - 409 `catalog.hide_has_live_ads`: live ads sit under the category and `confirm` is not true; `meta.live_ads_count` holds the count.
+     * - 422 `validation.failed`: `confirm` is not a boolean.
+     * - 404 `http.not_found`: unknown id.
+     *
+     * **Tests:** TC-E2-01-07, TC-E2-01-09, TC-E2-01-16, TC-E2-01-17, TC-E2-01-18, TC-E7-01-05.
+     *
+     * @errors catalog.hide_has_live_ads validation.failed http.not_found
      */
     #[Response(200, 'The category with `is_hidden: true`.', examples: [CatalogDocExamples::CATEGORY_HIDDEN_OK])]
-    public function hide(Request $request, Category $category): JsonResponse
+    public function hide(HideCategoryRequest $request, Category $category): JsonResponse
     {
-        return ApiResponse::success(new CategoryResource($this->categories->hide($this->admin($request), $category)));
+        return ApiResponse::success(new CategoryResource($this->categories->hide($this->admin($request), $category, $request->boolean('confirm'))));
     }
 
     /**

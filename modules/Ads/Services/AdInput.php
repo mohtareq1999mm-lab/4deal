@@ -4,6 +4,7 @@ namespace Modules\Ads\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use App\Support\Search\SearchTextNormalizer;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -42,6 +43,20 @@ class AdInput
     }
 
     /**
+     * A price typed with Arabic-Indic or Eastern Arabic digits becomes plain digits (Epic 7 D20); other values stay.
+     */
+    public static function normalizePrice(mixed $price): mixed
+    {
+        if (! is_string($price)) {
+            return $price;
+        }
+
+        $plain = SearchTextNormalizer::normalize(trim($price));
+
+        return ctype_digit($plain) ? (int) $plain : $plain;
+    }
+
+    /**
      * Checks the content against the category's current form and returns the clean input: the common fields (numbers
      * in the `+20XXXXXXXXXX` form), `values` (field id to value, media fields included as lists of upload ids or video
      * links) and `gallery` (upload ids). Values of fields that are not in the form are dropped.
@@ -60,6 +75,7 @@ class AdInput
             $input[$key] = is_string($number) && trim($number) !== '' ? (MobileNumber::normalize($number) ?? $number) : null;
         }
 
+        $input['price'] = self::normalizePrice($input['price'] ?? null);
         $input['values'] = (array) ($input['values'] ?? []) + (array) ($input['media'] ?? []);
         $validator = Validator::make($input, Arr::except(self::commonRules(), ['values', 'media']) + $this->fields->rules($category, $caps) + $this->fields->galleryRules($category, caps: $caps));
         $validator->after(function ($validator) use ($category, $input): void {

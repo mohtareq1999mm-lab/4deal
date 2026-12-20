@@ -3,6 +3,7 @@
 namespace Tests\Feature\Support;
 
 use App\Support\Mail\FailedJobAlertMail;
+use App\Support\Mail\SearchAlertMail;
 use Illuminate\Mail\Mailable;
 use Modules\Admin\Mail\AdminInvitationMail;
 use Modules\Ads\Mail\AdApprovedMail;
@@ -59,13 +60,14 @@ class EmailLayoutTest extends TestCase
             'payment confirmed' => new PaymentConfirmedMail('Gold', 500, 'INV-2026-000001', 'invoices/x.pdf', $locale),
             'payment rejected' => new PaymentRejectedMail('Gold', 'Blurry proof', $locale),
             'failed job alert' => new FailedJobAlertMail('Job', 'boom', 2),
+            'search alert' => new SearchAlertMail('down', 'Search is down.'),
         ];
     }
 
     public function test_t_c_e11_03_01_arabic_mail_renders_rtl_through_the_shared_layout(): void
     {
         foreach ($this->mailables('ar') as $name => $mail) {
-            if ($mail instanceof FailedJobAlertMail) {
+            if ($mail instanceof FailedJobAlertMail || $mail instanceof SearchAlertMail) {
                 continue; // Ops mail, English only.
             }
             $html = $mail->render();

@@ -87,7 +87,7 @@ Subscriptions, paid ads and in-app notifications are not in this epic.
 | Contact (D33) | Each ad has `phone` and `whatsapp` (nullable, Egyptian mobile numbers normalised with `MobileNumber`) and `show_phone` and `show_whatsapp`. At least one number must be present and shown (422 `ads.contact_required`). The frontend prefills both from the account mobile. | E3-01 criterion 2. User answer Q8. | Numbers from the account only. |
 | Contact reveal (D34) | Public ad responses never contain numbers; they carry only `contact.has_phone` and `contact.has_whatsapp`. `POST /api/v1/ads/{ad}/contact` (signed-in users only) returns the shown numbers and records a `reveal` event; `POST /api/v1/ads/{ad}/contact-events` with `type` `whatsapp` or `call` records the press. Events go to `ad_contact_events` (ad, user, type, time). Both endpoints are throttled per user. | E3-09. User answer Q14. | Numbers in the ad response with a hidden flag. |
 | Address (D35) | The address is `/ads/{id}-{slug}`. The slug is built from the approved title with Arabic letters kept (`Str::slug($title, '-', null)`, to be checked in S6), cut to 80 characters. `GET /api/v1/ads/{ad}` accepts `{id}` or `{id}-{anything}`, resolves by the number and returns the canonical `path`; the frontend redirects when the address differs. No slug history table. | E3-10. User answer Q13. | Stored slug history. |
-| Public ad (D36) | Only a `live` ad with `expires_at` in the future is public. Pending, paused, rejected, expired, suspended and deleted ads answer 404 to visitors. A live ad in a hidden category is public and shows the real category name (Epic 2 D8). | E3-01 criterion 4, E3-05 criterion 1. | |
+| Public ad (D36) | Only a `live` ad with `expires_at` in the future is public. Pending, paused, rejected, expired, suspended and deleted ads answer 404 to visitors. A live ad in a hidden category is public and shows the real category name (Epic 2 D8). **Changed by Epic 7 D14 (2026-12-20):** a live ad in a hidden category (or under a hidden ancestor) or in a hidden area (or governorate) answers 404 to visitors, also for contact reveal. | E3-01 criterion 4, E3-05 criterion 1. | |
 
 ### Media
 
@@ -189,7 +189,7 @@ Status: accepted (Epic 3 grilling, 2026-12-14). Decisions D37 to D39.
 | E3-02 | TC-E2-01-30 a pending ad in a category hidden after submission is approved and goes live. |
 | E3-03 | TC-E2-01-31 renewing an expired ad in a hidden category is refused (`assertCanReceiveNewAd`); TC-E2-01-29 ads under a hidden category expire on their normal date (expiry is built here, D11). |
 | E3-04 | TC-E2-01-31 the owner edits in a hidden category; TC-E2-04-11 after a move all images are kept and reduced at the next edit; TC-E2-06-07 add, remove and rename a field while ads are live; TC-E2-06-08 and TC-E2-06-12 new required fields and old values after a move are handled at the next edit. |
-| E3-05, E3-06 | TC-E2-01-31 pause, resume and resubmit in a hidden category; TC-E2-01-32 the ad page shows the real name of a hidden category. |
+| E3-05, E3-06 | TC-E2-01-31 pause, resume and resubmit in a hidden category; TC-E2-01-32 the ad page shows the real name of a hidden category (changed by Epic 7 D14: now 404 to visitors; the test is rewritten in Epic 7). |
 | E3-07 | TC-E2-01-33 the leaf and move rules hold against real ads with the real `CategoryUsage`; TC-E2-06-12. |
 | E3-01 | TC-E2-07-10 filter ads by location (manual, with the Epic 7 filters). Extend `UserLocationUsage` (D43). |
 

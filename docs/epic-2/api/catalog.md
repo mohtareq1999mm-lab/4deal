@@ -222,7 +222,7 @@ Tests: `tests/Feature/Catalog/CategoryMoveTest.php` (`test_t_c_e2_01_08_move_ref
 Hide a category.
 
 - Permission: `categories.manage`.
-- Purpose: hide the category and, by computation, everything under it. Ads are not written to. Repeating the call changes and audits nothing. Audited as `category.hidden`.
+- Purpose: hide the category and, by computation, everything under it. Ads are not written to. Since Epic 7 D14 (2026-12-20) the ads under a hidden category are not shown to visitors, and hiding with live ads under it first answers 409 with the count until the Admin confirms (Epic 7 D17, built in Epic 7). Repeating the call changes and audits nothing. Audited as `category.hidden`.
 
 Request: no body.
 
