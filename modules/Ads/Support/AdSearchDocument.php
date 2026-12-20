@@ -19,7 +19,9 @@ use Modules\Locations\Models\Location;
  */
 class AdSearchDocument
 {
-    /** The rank of a free ad until Epic 8 sets pinned (0) and paid-queue (1) ads. */
+    /** The rank of a pinned ad is 0, of a category-top queue ad 1, of a free ad 2; `placement_order` orders ads of one rank (Epic 8 D3). */
+    public const QUEUE_PLACEMENT_RANK = 1;
+
     public const FREE_PLACEMENT_RANK = 2;
 
     /** @var array<int, array{parent_id: int|null, hidden: bool}|null> */
@@ -71,7 +73,8 @@ class AdSearchDocument
             'published_at' => $ad->published_at?->timestamp,
             'expires_at' => $ad->expires_at?->timestamp,
             'is_featured' => $ad->subscription_id !== null,
-            'placement_rank' => self::FREE_PLACEMENT_RANK,
+            'placement_rank' => $ad->queue_category_id === null ? self::FREE_PLACEMENT_RANK : self::QUEUE_PLACEMENT_RANK,
+            'placement_order' => (int) $ad->queue_position,
             'good_review_count' => (int) $ad->good_review_count,
             'rating_average' => (float) $ad->rating_average,
             'fields' => (object) $fields,

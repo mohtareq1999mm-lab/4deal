@@ -14,6 +14,7 @@ Schedule::command('queue:prune-failed --hours=720')->daily()->withoutOverlapping
 Schedule::command('ads:clean-media')->daily()->withoutOverlapping()->onOneServer();
 Schedule::command('ads:expire')->dailyAt('00:05')->timezone(config('app.business_timezone'))->withoutOverlapping()->onOneServer();
 Schedule::command('subscriptions:tick')->hourly()->timezone(config('app.business_timezone'))->withoutOverlapping()->onOneServer();
+Schedule::command('ads:rotate-queues')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('search:check')->everyMinute()->onOneServer();
 Schedule::command('ads:purge')->daily()->withoutOverlapping()->onOneServer();
 Schedule::job(new PurgeExpiredPendingUsers)->hourly()->onOneServer();
