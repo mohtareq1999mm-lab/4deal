@@ -13,10 +13,10 @@ class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
      * shortcut: Meilisearch counts at most 1000 hits (its default `maxTotalHits`), so a page past 1000 results is empty
      * and `meta.total` stops at 1000; raise `pagination.maxTotalHits` in the index settings when categories grow past that.
      */
-    public function search(string $query, int $page, int $perPage): LengthAwarePaginator
+    public function search(string $query, int $page, int $perPage, array $filters = []): LengthAwarePaginator
     {
         $options = [
-            'filter' => 'expires_at > '.now()->timestamp,
+            'filter' => ['expires_at > '.now()->timestamp, ...$filters],
             'page' => $page,
             'hitsPerPage' => $perPage,
             'attributesToRetrieve' => ['id'],

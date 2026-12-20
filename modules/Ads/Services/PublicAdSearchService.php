@@ -7,6 +7,7 @@ use App\Support\Api\ErrorCode;
 use App\Support\Search\SearchTextNormalizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Validation\ValidationException;
 use Meilisearch\Exceptions\ExceptionInterface;
 use Modules\Ads\Repositories\PublicAdSearchRepository;
 
@@ -15,17 +16,21 @@ use Modules\Ads\Repositories\PublicAdSearchRepository;
  */
 class PublicAdSearchService
 {
-    public function __construct(private PublicAdSearchRepository $search) {}
+    public function __construct(private PublicAdSearchRepository $search, private PublicAdFilters $filters) {}
 
     /**
+     * @param  array<array-key, mixed>  $fieldFilters  Field id to the value asked for.
      * @return LengthAwarePaginator<int, covariant Model>
      *
      * @throws ApiException `search.unavailable` when the engine cannot answer
+     * @throws ValidationException a hidden or unknown category, area, field or option
      */
-    public function search(?string $word, int $page, int $perPage): LengthAwarePaginator
+    public function search(?string $word, int $page, int $perPage, ?int $category = null, ?int $area = null, array $fieldFilters = []): LengthAwarePaginator
     {
+        $filters = $this->filters->expressions($category, $area, $fieldFilters);
+
         try {
-            return $this->search->search(SearchTextNormalizer::normalize(trim((string) $word)), $page, $perPage);
+            return $this->search->search(SearchTextNormalizer::normalize(trim((string) $word)), $page, $perPage, $filters);
         } catch (ExceptionInterface $exception) {
             report($exception);
 

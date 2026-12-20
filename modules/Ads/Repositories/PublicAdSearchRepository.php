@@ -16,9 +16,10 @@ interface PublicAdSearchRepository
      * page order: newest first (D8, until Epic 8 sets the rank).
      *
      * @param  string  $query  Already normalized (SearchTextNormalizer).
+     * @param  list<string>  $filters  Engine filter expressions, all of which must hold (PublicAdFilters).
      * @return LengthAwarePaginator<int, Ad>
      *
      * @throws ExceptionInterface when the engine cannot be reached or fails.
      */
-    public function search(string $query, int $page, int $perPage): LengthAwarePaginator;
+    public function search(string $query, int $page, int $perPage, array $filters = []): LengthAwarePaginator;
 }
