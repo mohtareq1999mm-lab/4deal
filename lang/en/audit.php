@@ -60,5 +60,8 @@ return [
         'link' => 'Link',
         'position' => 'Position',
         'category_ids' => 'Categories',
+        'ad_id' => 'Ad',
+        'is_override' => 'Admin override',
     ],
+    'nomination_withdrawn' => 'The owner turned off the home page switch.',
 ];

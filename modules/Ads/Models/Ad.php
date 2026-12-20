@@ -215,6 +215,14 @@ class Ad extends Model
     }
 
     /**
+     * @return HasOne<HomePlacement, $this>
+     */
+    public function currentHomePlacement(): HasOne
+    {
+        return $this->hasOne(HomePlacement::class)->current();
+    }
+
+    /**
      * @return HasMany<AdRevision, $this>
      */
     public function revisions(): HasMany

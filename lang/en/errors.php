@@ -49,6 +49,7 @@ return [
     'home' => [
         'single_slider' => 'The home page can have only one paid ads slider.',
         'end_not_after_start' => 'The end must be after the start.',
+        'end_in_past' => 'The end must be in the future.',
     ],
     'legal' => [
         'version_locked' => 'A published version cannot be edited.',

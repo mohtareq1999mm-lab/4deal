@@ -59,6 +59,9 @@ return [
         'link' => 'الرابط',
         'position' => 'الترتيب',
         'category_ids' => 'الأقسام',
+        'ad_id' => 'الإعلان',
+        'is_override' => 'تجاوز المشرف',
         'partner_id' => 'الشريك',
     ],
+    'nomination_withdrawn' => 'أوقف المالك زر الصفحة الرئيسية.',
 ];

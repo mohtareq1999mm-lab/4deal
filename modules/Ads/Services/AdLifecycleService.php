@@ -16,6 +16,7 @@ use Modules\Catalog\Models\Category;
 use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Catalog\Services\CategoryPostingRules;
 use Modules\Identity\Models\User;
+use Modules\Settings\Services\HomePageService;
 use Modules\Settings\Settings;
 use Modules\Subscriptions\Models\Subscription;
 use Modules\Subscriptions\Services\SubscriptionService;
@@ -36,6 +37,8 @@ class AdLifecycleService
         private Settings $settings,
         private BusinessTime $time,
         private SubscriptionService $subscriptions,
+        private HomePlacementService $placements,
+        private HomePageService $homePage,
     ) {}
 
     /**
@@ -74,13 +77,15 @@ class AdLifecycleService
 
     /**
      * Switches "show on home page" for a paid ad (D21). On needs a live ad, a running subscription and a free place;
-     * off is always allowed.
+     * off is always allowed and ends the ad's active home placement.
      *
      * @throws ApiException 404 not the owner's ad; 409 `ads.invalid_state` (not live, or a free ad), `subscriptions.ended`, `subscriptions.no_home_page_left`
      */
     public function setHomePage(User $user, int $adId, bool $show): Ad
     {
-        return $this->change($user, $adId, function (Ad $ad) use ($show): void {
+        $placementEnded = false;
+
+        $ad = $this->change($user, $adId, function (Ad $ad) use ($user, $show, &$placementEnded): void {
             if ($show && ! $ad->show_on_home_page) {
                 if ($ad->status !== AdStatus::Live || $ad->subscription_id === null) {
                     throw new ApiException(ErrorCode::AdsInvalidState);
@@ -90,7 +95,14 @@ class AdLifecycleService
             }
 
             $this->ads->update($ad, ['show_on_home_page' => $show]);
+
+            // Withdrawing the nomination ends an active home placement at once (Epic 8 D8).
+            $placementEnded = ! $show && $this->placements->endForWithdrawnNomination($user, $ad);
         });
+
+        $placementEnded && $this->homePage->forget();
+
+        return $ad;
     }
 
     /**

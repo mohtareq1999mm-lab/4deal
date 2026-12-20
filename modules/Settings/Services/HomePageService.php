@@ -5,6 +5,8 @@ namespace Modules\Settings\Services;
 use App\Support\Markdown\SafeMarkdown;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Modules\Ads\Http\Resources\AdCardResource;
+use Modules\Ads\Repositories\HomePlacementRepository;
 use Modules\Catalog\Services\CategoryTree;
 use Modules\Settings\Enums\HomeSectionType;
 use Modules\Settings\Models\HomeSection;
@@ -23,7 +25,7 @@ class HomePageService
 
     private const LANGUAGES = ['ar', 'en'];
 
-    public function __construct(private HomeSectionRepository $sections, private CategoryTree $categories, private SafeMarkdown $markdown) {}
+    public function __construct(private HomeSectionRepository $sections, private CategoryTree $categories, private SafeMarkdown $markdown, private HomePlacementRepository $placements) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -70,7 +72,7 @@ class HomePageService
                     ->filter()->values()->all(),
             ],
             // The ads of the slider come from the home placements (Epic 8 D9).
-            HomeSectionType::AdsSlider => ['title' => $section->getTranslation('content', $language), 'ads' => []],
+            HomeSectionType::AdsSlider => ['title' => $section->getTranslation('content', $language), 'ads' => AdCardResource::collection($this->placements->shownAds())->resolve()],
             default => [
                 'markdown' => $text = $section->getTranslation('content', $language),
                 'html' => $this->markdown->toHtml($text),

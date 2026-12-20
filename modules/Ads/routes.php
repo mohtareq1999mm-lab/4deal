@@ -6,6 +6,7 @@ use Modules\Ads\Http\AdEditController;
 use Modules\Ads\Http\AdminAdController;
 use Modules\Ads\Http\AdminAdMoveController;
 use Modules\Ads\Http\AdminAdSuspensionController;
+use Modules\Ads\Http\AdminHomePlacementController;
 use Modules\Ads\Http\AdminQueueController;
 use Modules\Ads\Http\MediaUploadController;
 use Modules\Ads\Http\OwnerAdController;
@@ -54,6 +55,15 @@ Route::prefix('admin/placements/categories/{category}/queue')->whereNumber('cate
     Route::put('order', [AdminQueueController::class, 'reorder']);
     Route::put('pins/{ad}', [AdminQueueController::class, 'pin'])->whereNumber('ad');
     Route::delete('pins/{ad}', [AdminQueueController::class, 'unpin'])->whereNumber('ad');
+});
+
+Route::prefix('admin/placements/home')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed', 'permission:placements.manage'])->group(function (): void {
+    Route::get('/', [AdminHomePlacementController::class, 'index']);
+    Route::post('/', [AdminHomePlacementController::class, 'store']);
+    Route::get('eligible', [AdminHomePlacementController::class, 'eligible']);
+    Route::put('order', [AdminHomePlacementController::class, 'reorder']);
+    Route::put('{placement}', [AdminHomePlacementController::class, 'update'])->whereNumber('placement');
+    Route::delete('{placement}', [AdminHomePlacementController::class, 'destroy'])->whereNumber('placement');
 });
 
 Route::get('ads', [PublicAdSearchController::class, 'index']);

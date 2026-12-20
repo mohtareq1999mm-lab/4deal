@@ -27,8 +27,10 @@ use Modules\Ads\Repositories\EloquentAdMoveRepository;
 use Modules\Ads\Repositories\EloquentAdQueueRepository;
 use Modules\Ads\Repositories\EloquentAdRepository;
 use Modules\Ads\Repositories\EloquentAdSearchRepository;
+use Modules\Ads\Repositories\EloquentHomePlacementRepository;
 use Modules\Ads\Repositories\EloquentMediaUploadRepository;
 use Modules\Ads\Repositories\EloquentPublicAdRepository;
+use Modules\Ads\Repositories\HomePlacementRepository;
 use Modules\Ads\Repositories\MediaUploadRepository;
 use Modules\Ads\Repositories\MeilisearchPublicAdSearchRepository;
 use Modules\Ads\Repositories\PublicAdRepository;
@@ -57,6 +59,7 @@ class AdsServiceProvider extends ServiceProvider
         $this->app->bind(PublicAdSearchRepository::class, MeilisearchPublicAdSearchRepository::class);
         $this->app->bind(AdMoveRepository::class, EloquentAdMoveRepository::class);
         $this->app->bind(AdQueueRepository::class, EloquentAdQueueRepository::class);
+        $this->app->bind(HomePlacementRepository::class, EloquentHomePlacementRepository::class);
         $this->app->bind(PublicAdRepository::class, EloquentPublicAdRepository::class);
         $this->app->bind(MediaUploadRepository::class, EloquentMediaUploadRepository::class);
         $this->app->bind(AdLifecycleRepository::class, EloquentAdLifecycleRepository::class);
