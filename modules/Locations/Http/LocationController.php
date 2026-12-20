@@ -119,11 +119,12 @@ class LocationController extends Controller
      * **Errors**
      *
      * - 409 `locations.hide_has_live_ads`: live ads sit in the location and `confirm` is not true; `meta.live_ads_count` holds the count.
+     * - 422 `validation.failed`: `confirm` is not a boolean.
      * - 404 `http.not_found`: unknown id.
      *
      * **Tests:** TC-E2-07-04, TC-E2-07-06, TC-E2-07-08, TC-E7-01-05.
      *
-     * @errors locations.hide_has_live_ads
+     * @errors locations.hide_has_live_ads validation.failed http.not_found
      */
     #[Response(200, 'The location with `is_hidden: true`.', examples: [LocationDocExamples::LOCATION_HIDDEN_OK])]
     public function hide(HideLocationRequest $request, Location $location): JsonResponse

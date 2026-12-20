@@ -14,9 +14,7 @@ use Modules\Locations\Services\LocationRules;
 
 /**
  * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
- *
-ating and
-elated_ads are empty hooks until Epic 9 and Epic 8 (D12). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
+ * `rating` and `related_ads` are empty hooks until Epic 9 and Epic 8 (D12). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
  *
  * @property Ad $resource
  */

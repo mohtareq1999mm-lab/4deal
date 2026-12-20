@@ -172,11 +172,12 @@ class CategoryController extends Controller
      * **Errors**
      *
      * - 409 `catalog.hide_has_live_ads`: live ads sit under the category and `confirm` is not true; `meta.live_ads_count` holds the count.
+     * - 422 `validation.failed`: `confirm` is not a boolean.
      * - 404 `http.not_found`: unknown id.
      *
      * **Tests:** TC-E2-01-07, TC-E2-01-09, TC-E2-01-16, TC-E2-01-17, TC-E2-01-18, TC-E7-01-05.
      *
-     * @errors catalog.hide_has_live_ads
+     * @errors catalog.hide_has_live_ads validation.failed http.not_found
      */
     #[Response(200, 'The category with `is_hidden: true`.', examples: [CatalogDocExamples::CATEGORY_HIDDEN_OK])]
     public function hide(HideCategoryRequest $request, Category $category): JsonResponse

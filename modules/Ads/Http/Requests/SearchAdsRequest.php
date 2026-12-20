@@ -42,9 +42,8 @@ class SearchAdsRequest extends FormRequest
              */
             'filters' => ['nullable', 'array'],
             /**
-             * Order of the results. Default:
-elevance with q, category without. category: Admin-pinned ads, then the paid queue, then free ads, newest first. price_asc and price_desc put ads without a price last.
-eatured: ads under a subscription first. good_reviews: most 4 and 5 star reviews, then higher average rating. Unknown value: 422.
+             * Order of the results. Default: relevance with q, category without. category: Admin-pinned ads, then the paid queue, then free ads, newest first. price_asc and price_desc put ads without a price last.
+             * featured: ads under a subscription first. good_reviews: most 4 and 5 star reviews, then higher average rating. Unknown value: 422.
              *
              * @example price_asc
              */

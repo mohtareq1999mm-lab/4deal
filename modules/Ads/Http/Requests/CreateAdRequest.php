@@ -8,6 +8,14 @@ use Modules\Ads\Services\AdInput;
 class CreateAdRequest extends FormRequest
 {
     /**
+     * Arabic-Indic and Eastern Arabic digits in the price are read as 0 to 9 (Epic 7 D20).
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['price' => AdInput::normalizePrice($this->input('price'))]);
+    }
+
+    /**
      * Shape only. The category's fields, the gallery limits, the area and the contact rule are checked by `AdInput`.
      *
      * @return array<string, mixed>
