@@ -7,14 +7,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMedia;
+use Modules\Ads\Services\PublicAdService;
 use Modules\Ads\Support\AdFieldValues;
+use Modules\Ads\Support\AdSeo;
 use Modules\Ads\Support\AdSlug;
 use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Locations\Services\LocationRules;
 
 /**
  * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
- * `rating` and `related_ads` are empty hooks until Epic 9 and Epic 8 (D12). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
+ * `rating` is an empty hook until Epic 9; `related_ads` is the cached pick of the leaf category (Epic 8 D11). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
  *
  * @property Ad $resource
  */
@@ -37,7 +39,8 @@ class PublicAdResource extends JsonResource
             'description' => $ad->description,
             'price' => $ad->price,
             'category' => ['id' => $ad->category_id, 'name' => $ad->category->getTranslation('name', $language) ?: $ad->category->getTranslation('name', 'ar')],
-            'area' => app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'area' => $area = app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'seo' => AdSeo::for($ad->title, $area['name'] ?? null, $ad->price),
             'contact' => [
                 'has_phone' => $ad->show_phone && $ad->phone !== null,
                 'has_whatsapp' => $ad->show_whatsapp && $ad->whatsapp !== null,
@@ -47,7 +50,7 @@ class PublicAdResource extends JsonResource
             'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
             'is_featured' => $ad->subscription_id !== null,
             'rating' => ['ad_stars' => null, 'advertiser_stars' => null],
-            'related_ads' => [],
+            'related_ads' => AdCardResource::collection(app(PublicAdService::class)->related($ad))->resolve($request),
             'published_at' => $ad->published_at?->toIso8601String(),
             'expires_at' => $ad->expires_at?->toIso8601String(),
         ];

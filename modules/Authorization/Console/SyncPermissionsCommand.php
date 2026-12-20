@@ -18,6 +18,10 @@ class SyncPermissionsCommand extends Command
             $created = $permissions->sync();
 
             $this->info(count($created).' new permissions. super-admin holds all.');
+
+            foreach ($permissions->skippedRoles() as $role) {
+                $this->warn("Role {$role} not found: default permissions were not granted to it.");
+            }
         });
 
         return self::SUCCESS;

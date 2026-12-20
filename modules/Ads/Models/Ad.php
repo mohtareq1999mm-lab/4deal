@@ -44,6 +44,10 @@ use Modules\Subscriptions\Models\Subscription;
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
  * @property Carbon|null $stopped_at
+ * @property int|null $queue_category_id
+ * @property int|null $queue_position
+ * @property int|null $queue_pin_position
+ * @property Carbon|null $queue_first_entered_at
  * @property array<string, list<string>>|null $needs_edit
  * @property AdStatus|null $status_before_suspension
  * @property string|null $suspension_mode
@@ -84,6 +88,7 @@ class Ad extends Model
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
             'stopped_at' => 'datetime',
+            'queue_first_entered_at' => 'datetime',
             'needs_edit' => 'array',
             'submitted_at' => 'datetime',
         ];
@@ -207,6 +212,14 @@ class Ad extends Model
     public function area(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'area_id');
+    }
+
+    /**
+     * @return HasOne<HomePlacement, $this>
+     */
+    public function currentHomePlacement(): HasOne
+    {
+        return $this->hasOne(HomePlacement::class)->current();
     }
 
     /**

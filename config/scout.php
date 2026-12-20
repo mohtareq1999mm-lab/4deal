@@ -48,7 +48,7 @@ return [
                     'price', 'published_at', 'expires_at', 'is_featured', 'placement_rank', 'fields',
                 ],
                 'sortableAttributes' => [
-                    'published_at', 'price', 'is_featured', 'placement_rank', 'good_review_count', 'rating_average',
+                    'published_at', 'price', 'is_featured', 'placement_rank', 'placement_order', 'good_review_count', 'rating_average',
                 ],
             ],
         ],

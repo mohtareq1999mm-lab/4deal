@@ -20,7 +20,7 @@ Epic 4 (packages and subscriptions) is built on branch `epic-4` (spec #60, ticke
 ## Interfaces other epics use
 
 - **Epic 5 (payments):** call `SubscriptionService::grant(user, package, SubscriptionSource::Purchase)` after a payment is confirmed. A purchase is `approved` with no dates; the tick or the first published ad starts it. Send the payment notifications through Epic 11. `TC-E4-07-06` ("a gift creates no payment request") is weak until a `payment_requests` table exists; make it assert that table then.
-- **Epic 7 (home page, top of category, related ads):** read `ads.show_on_home_page` and the `rights` on the ad. This epic placed no ads on any page.
+- **Epic 7 (home page, top of category, related ads):** read `ads.show_on_home_page` and the `rights` on the ad. This epic placed no ads on any page. Built in Epic 8 instead: `show_on_home_page` is the nomination the Admin places from (Epic 8 D8).
 - **Epic 8 (Admin and reports):** `SubscriptionSource` and `SubscriptionStatus` enums; audit events `package.created`, `package.updated`, `package.stopped`, `package.put_on_sale`, `subscription.gifted`.
 
 ## Rules to keep

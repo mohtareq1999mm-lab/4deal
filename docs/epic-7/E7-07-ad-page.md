@@ -28,7 +28,7 @@ TEST subtasks are peer tests: run by someone other than the author. Write test c
 
 Decisions: D10, D12, D13, D14 in [PLAN.md](PLAN.md).
 
-1. `GET /api/v1/ads/{ad}` keeps its fields (labelled values, gallery, media, location, contact flags) and adds `is_featured`, `rating` (`ad_stars`, `advertiser_stars`, both null until Epic 9) and `related_ads` (empty until Epic 8).
+1. `GET /api/v1/ads/{ad}` keeps its fields (labelled values, gallery, media, location, contact flags) and adds `is_featured`, `rating` (`ad_stars`, `advertiser_stars`, both null until Epic 9) and `related_ads` (empty until Epic 8; Epic 8 D11 fills it with up to 6 ad cards).
 2. The page needs no login and never carries phone or WhatsApp numbers; numbers come only from the signed-in contact reveal.
 3. An ad in a hidden category (or under a hidden ancestor) or in a hidden area (or governorate) answers 404 to visitors, also for the contact reveal (D14). The owner still sees it in their own list.
 4. Server-side rendering is done by the frontend repo; the backend gives the data in the reader's language.

@@ -4,6 +4,7 @@ namespace Modules\Catalog\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Modules\Ads\Support\AdSlug;
 use Modules\Catalog\Http\Resources\CategoryFieldResource;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Repositories\CategoryFieldRepository;
@@ -127,6 +128,30 @@ class CategoryTree
     }
 
     /**
+     * One visible category (the same shape as in the visible tree, children included), or null when it is missing or hidden.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function visibleNode(int $categoryId, string $language): ?array
+    {
+        $find = function (array $nodes) use (&$find, $categoryId): ?array {
+            foreach ($nodes as $node) {
+                if ($node['id'] === $categoryId) {
+                    return $node;
+                }
+
+                if (($found = $find($node['children'])) !== null) {
+                    return $found;
+                }
+            }
+
+            return null;
+        };
+
+        return $find($this->visible($language));
+    }
+
+    /**
      * Clears every store behind the failover store, so a copy left in a store that was down cannot come back.
      */
     public function forget(): void
@@ -154,10 +179,13 @@ class CategoryTree
                 continue;
             }
 
+            $name = $this->pickText($node['name'], $language);
             $visible[] = [
                 'id' => $node['id'],
                 'parent_id' => $node['parent_id'],
-                'name' => $this->pickText($node['name'], $language),
+                'name' => $name,
+                'path' => '/categories/'.$node['id'].(($slug = AdSlug::for($node['name']['ar'] ?? '')) === '' ? '' : '-'.$slug),
+                'seo' => ['title' => $name, 'description' => __('seo.category_description', ['name' => $name, 'site' => config('app.name')])],
                 'image_url' => $node['image_url'],
                 'position' => $node['position'],
                 'is_restricted' => $node['is_restricted'] || $node['is_restricted_by_parent'],

@@ -42,6 +42,7 @@ class OwnerAdResource extends JsonResource
             'subscription_id' => $ad->subscription_id,
             'subscription_position' => $ad->subscription_position,
             'show_on_home_page' => $ad->show_on_home_page,
+            'home_page_status' => $ad->currentHomePlacement !== null ? 'placed' : ($ad->show_on_home_page ? 'nominated' : 'not_nominated'),
             'rights' => $ad->subscription === null ? null : [
                 'top_of_category' => $ad->subscription->top_of_category,
                 'related_ads' => $ad->subscription->related_ads,

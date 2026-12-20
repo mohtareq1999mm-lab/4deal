@@ -18,6 +18,15 @@ class BusinessTimeTest extends TestCase
         $this->assertSame('Asia/Tokyo', (new BusinessTime)->now()->timezoneName);
     }
 
+    public function test_cairo_hour_round_trips_to_utc(): void
+    {
+        $time = new BusinessTime;
+
+        $this->assertSame('2026-12-25 12:00:00', $time->fromCairoHour('2026-12-25T14:00')->format('Y-m-d H:i:s'));
+        $this->assertSame('UTC', $time->fromCairoHour('2026-12-25T14:00')->timezoneName);
+        $this->assertSame('2026-12-25T14:00', $time->toCairoHour(CarbonImmutable::parse('2026-12-25 12:00:00', 'UTC')));
+    }
+
     public function test_t_c_e1_08_04_end_of_cairo_day_near_midnight(): void
     {
         $time = new BusinessTime;

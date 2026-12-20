@@ -29,4 +29,25 @@ class PublicCategoryController extends Controller
     {
         return ApiResponse::success($this->categories->visibleTree(app()->getLocale()));
     }
+
+    /**
+     * Show a public category
+     *
+     * `{category}` is the category number or `{number}-{anything}`; only the number is used. The answer carries the canonical `path` (`/categories/{id}-{slug}`, the slug from the Arabic name, Arabic letters kept) and `seo` (`title`, `description`); the frontend redirects when the address differs. Children are included at every depth. A hidden category (or one under a hidden category) answers 404 like a missing one.
+     *
+     * **Permission:** public, no token needed.
+     *
+     * **Errors**
+     *
+     * - 404 `http.not_found`: no such category, or it is hidden.
+     *
+     * **Tests:** TC-E2-01-04, TC-E8-08-01, TC-E8-08-02, TC-E8-08-03.
+     *
+     * @errors http.not_found
+     */
+    #[Response(200, 'The visible category. `children` repeats the tree shape at every depth.', type: CatalogDocExamples::PUBLIC_CATEGORY_TYPE, examples: [CatalogDocExamples::PUBLIC_CATEGORY_OK])]
+    public function show(string $category): JsonResponse
+    {
+        return ApiResponse::success($this->categories->visibleCategory((int) $category, app()->getLocale()));
+    }
 }

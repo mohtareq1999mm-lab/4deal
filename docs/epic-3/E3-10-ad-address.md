@@ -54,3 +54,7 @@ None new. 404 for an unknown number or a non-public ad.
 | E3-10-BE | [123nktk11ce](https://app.clickup.com/t/123nktk11ce) | Slug generation with ad number, redirect from old addresses |
 | E3-10-FE | [123nktk11cf](https://app.clickup.com/t/123nktk11cf) | Ad routes by slug |
 | E3-10-TEST | [123nktk11cg](https://app.clickup.com/t/123nktk11cg) | Title change keeps the old link working; Arabic titles produce valid links |
+
+## Changed by Epic 8 (2026-12-20)
+
+The ad response gains `seo {title, description}` (Epic 8 D14). The slug rule (D35) is unchanged.

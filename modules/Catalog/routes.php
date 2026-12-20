@@ -8,6 +8,7 @@ use Modules\Catalog\Http\FieldTypeController;
 use Modules\Catalog\Http\PublicCategoryController;
 
 Route::get('categories', PublicCategoryController::class);
+Route::get('categories/{category}', [PublicCategoryController::class, 'show'])->where('category', '\d+(-.*)?');
 Route::get('categories/{category}/form', CategoryFormController::class);
 
 Route::prefix('admin')->middleware(['auth:admin', 'account.active:admin', 'admin.password_changed'])->group(function (): void {

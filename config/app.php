@@ -74,6 +74,12 @@ return [
 
     'business_timezone' => 'Africa/Cairo',
 
+    /* The frontend address: the absolute URLs in the sitemap (Epic 8 D21). config/cors.php reads the same FRONTEND_URL with env() so it does not depend on config load order. */
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+
+    /* Most URLs in one sitemap file (Epic 8 D13). */
+    'sitemap_max_urls' => 50000,
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

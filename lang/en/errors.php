@@ -46,6 +46,11 @@ return [
         'out_of_limits' => 'The value is outside the allowed limits.',
         'invalid_image' => 'The image must be a PNG or JPG file within the size limit.',
     ],
+    'home' => [
+        'single_slider' => 'The home page can have only one paid ads slider.',
+        'end_not_after_start' => 'The end must be after the start.',
+        'end_in_past' => 'The end must be in the future.',
+    ],
     'legal' => [
         'version_locked' => 'A published version cannot be edited.',
         'no_draft' => 'There is no draft to publish.',

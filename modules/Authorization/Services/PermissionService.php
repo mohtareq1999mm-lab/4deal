@@ -2,6 +2,7 @@
 
 namespace Modules\Authorization\Services;
 
+use Illuminate\Support\Facades\Log;
 use Modules\Admin\Models\Admin;
 use Modules\Admin\Repositories\AdminRepository;
 use Modules\Audit\Actions\AuditLogger;
@@ -20,7 +21,15 @@ class PermissionService
      */
     private const DEFAULT_ROLE_PERMISSIONS = [
         'مسؤول مدفوعات' => ['coupons.view', 'coupons.manage'],
+        'مدير محتوى' => ['home.edit', 'pages.edit', 'pages.publish'],
     ];
+
+    /**
+     * Roles the last sync could not find (Epic 8 D24).
+     *
+     * @var list<string>
+     */
+    private array $skippedRoles = [];
 
     public function __construct(
         private PermissionRegistry $registry,
@@ -56,6 +65,7 @@ class PermissionService
     public function sync(): array
     {
         $created = [];
+        $this->skippedRoles = [];
 
         foreach ($this->registry->all() as $name) {
             if ($this->roles->ensurePermission($name)) {
@@ -75,6 +85,14 @@ class PermissionService
     }
 
     /**
+     * @return list<string>
+     */
+    public function skippedRoles(): array
+    {
+        return $this->skippedRoles;
+    }
+
+    /**
      * Gives an existing role the new permissions it holds by default (Epic 6 D14). Only permissions created in this
      * sync are given, so a permission an Admin later removed from the role stays removed.
      *
@@ -84,11 +102,20 @@ class PermissionService
     {
         foreach (self::DEFAULT_ROLE_PERMISSIONS as $roleName => $permissions) {
             $new = array_values(array_intersect($permissions, $created));
-            $role = $new === [] ? null : $this->roles->findByName($roleName);
-
-            if ($role !== null) {
-                $this->roles->givePermissions($role, $new);
+            if ($new === []) {
+                continue;
             }
+
+            $role = $this->roles->findByName($roleName);
+
+            if ($role === null) {
+                $this->skippedRoles[] = $roleName;
+                Log::warning('permissions:sync skipped the grant of '.implode(', ', $new)." because the role {$roleName} was not found.");
+
+                continue;
+            }
+
+            $this->roles->givePermissions($role, $new);
         }
     }
 }
