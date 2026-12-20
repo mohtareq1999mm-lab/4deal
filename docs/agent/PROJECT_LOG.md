@@ -448,3 +448,11 @@ Built on `epic-7` one ticket at a time in the one project folder: #100 `60c595b`
 ## 2026-12-20 - Epic 7 closed
 
 CI green on `484d050`. GitHub: #106 and spec #99 closed (#100 to #105 closed at their merges). ClickUp: the 13 BE and TEST sub-tasks of Epic 7 set to `completed` (one `task.update_many` call); FE and UI sub-tasks and the stories stay open; `docs/epic-7/tasks.md` updated. `docs/clickup.md` empty. **Open:** merge `epic-7` into `dev` and `dev` into `main` (needs the user's go-ahead); date-filterable decision; restore PHP 8.4; delete empty folder `4deal-epic-6`.
+
+## 2026-12-20 - Epic 8 pulled
+
+Branch `epic-8` from `origin/main` (`1d3998a`, Epic 7 merged through PR #107 and #108). Pulled Epic 8 from ClickUp (epic `123nktk1173`, 8 stories, 28 sub-tasks, all Open, no assignees; 11 ClickUp calls). Written `docs/epic-8/README.md`, `tasks.md` and the 8 story files with the ClickUp criteria word for word. Grilling started; decisions will go in `docs/epic-8/PLAN.md`. Nothing committed. **Open:** the 43 `.junie/` files deleted by `484d050` (user to decide); Epic 7 review findings (user to decide).
+
+## 2026-12-20 - Epic 8 grilled and documented
+
+Grilling done with the user (Q1 to Q24, approved). Written `docs/epic-8/PLAN.md` (D1 to D24) and the criteria as decided and test cases in the 8 story files. Updated, as approved and nothing else: GLOSSARY (Category page; new terms Queue, Turn, Pin, Nomination, Home placement, Override placement, Home section, Related ads, Static page), Epic 7 PLAN D8, D12, D13, E7-04, E7-07, IMPLEMENTATION known limits; Epic 4 PLAN D21 and IMPLEMENTATION hand-off; Epic 2 E2-01 and Epic 3 E3-10 notes. Next: to-spec (GitHub spec and tickets), ClickUp update. Nothing committed yet.

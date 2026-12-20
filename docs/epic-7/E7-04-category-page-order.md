@@ -25,7 +25,7 @@ TEST subtasks are peer tests: run by someone other than the author. Write test c
 
 Decisions: D6, D8, D13, D14 in [PLAN.md](PLAN.md).
 
-1. The category page is `GET /api/v1/ads?category=...` without `q`; its default sort is `category`: `placement_rank` (0 pinned, 1 paid queue, 2 free), then newest. Until Epic 8 every ad has rank 2, so the page is newest first.
+1. The category page is `GET /api/v1/ads?category=...` without `q`; its default sort is `category`: `placement_rank` (0 pinned, 1 paid queue, 2 free), then newest. Until Epic 8 every ad has rank 2, so the page is newest first. Changed by Epic 8 (D7): the rank order applies only on a leaf category's own page; a parent category page is newest first.
 2. With `q` the default is relevance and the rank is ignored.
 3. A hidden category's page: 422 on `category` (D14).
 4. Pinning and the paid queue are built in Epic 8; Epic 7 only stores the rank.
