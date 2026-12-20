@@ -3,6 +3,7 @@
 namespace Modules\Subscriptions\Models;
 
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,6 +69,21 @@ class Subscription extends Model
             'unlocked_category_ids' => 'array',
             'ad_limits' => 'array',
         ];
+    }
+
+    /**
+     * Started and not ended (Epic 8 D9: a paid home placement ends with its subscription).
+     *
+     * @param  Builder<Subscription>  $query
+     */
+    public function scopeRunning($query): void
+    {
+        $query->where('status', SubscriptionStatus::Active->value)->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    public function isRunning(): bool
+    {
+        return $this->status === SubscriptionStatus::Active && ($this->ends_at === null || $this->ends_at->isFuture());
     }
 
     /**

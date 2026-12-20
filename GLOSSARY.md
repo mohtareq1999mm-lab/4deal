@@ -249,7 +249,7 @@ Finding ads by a word typed by a visitor. Arabic letter variants and digit forms
 A condition a visitor sets to narrow the ads: category, location, or a category field the Admin marked as filterable.
 
 **Category page**
-The list of live ads under a category, in the category page order: pinned ads, then the paid queue, then free ads, newest first.
+The list of live ads under a category. On a leaf category's page the order is pinned ads, then the queue, then free ads, newest first. A parent category's page is newest first.
 
 **Featured**
 The badge of an ad published under a subscription.
@@ -262,3 +262,30 @@ The fixed short view of an ad in a list: first image, title, location, time sinc
 
 **Good review**
 A review of an ad with 4 or 5 stars.
+
+**Queue**
+The paid ads of one leaf category whose package allows top of category, shown after the pinned ads and before the free ads. They take first place in turn.
+
+**Turn**
+The time one ad holds first place in its queue before it moves to the end. Its length is set by the Admin for all categories.
+
+**Pin**
+The Admin's choice to keep an ad from the queue at the top of its category, outside the rotation, until it is unpinned or leaves the queue.
+
+**Nomination**
+The owner's choice to offer a paid ad for the home slider, up to the package's number. The Admin decides whether it is placed.
+
+**Home placement**
+A period, to the hour, during which an ad appears in the home slider. Not the same as a Place.
+
+**Override placement**
+A home placement the Admin gives to any live ad, a free one included, outside the package rights. It ends only at its own end time.
+
+**Home section**
+One block of the home page: a banner, categories, the paid ads slider or a text block, with its order and visible period.
+
+**Related ads**
+Paid ads from the same leaf category, whose package allows it, shown on another ad's page.
+
+**Static page**
+A content page the Admin edits: About, Contact or FAQ. Terms and Privacy are legal documents, not static pages.

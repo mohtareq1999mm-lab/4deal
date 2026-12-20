@@ -23,6 +23,7 @@ class AdSearchIndexService
         private AdSearchRepository $ads,
         private CategoryRepository $categories,
         private Client $client,
+        private AdQueueService $queues,
     ) {}
 
     /**
@@ -53,7 +54,7 @@ class AdSearchIndexService
             $ids = [...$ids, ...$level];
         }
 
-        $this->reindexAds($this->ads->liveIdsInCategories($ids));
+        $this->syncQueueAndReindex($this->ads->liveIdsInCategories($ids));
     }
 
     /**
@@ -61,7 +62,18 @@ class AdSearchIndexService
      */
     public function reindexLocations(array $locationIds): void
     {
-        $this->reindexAds($this->ads->liveIdsInLocations($locationIds));
+        $this->syncQueueAndReindex($this->ads->liveIdsInLocations($locationIds));
+    }
+
+    /**
+     * A hidden or shown category or area changes who may be in a category-top queue (Epic 8 D1), so the queue follows first.
+     *
+     * @param  list<int>  $adIds
+     */
+    private function syncQueueAndReindex(array $adIds): void
+    {
+        $this->queues->syncAds($adIds);
+        $this->reindexAds($adIds);
     }
 
     /**

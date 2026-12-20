@@ -2,6 +2,8 @@
 
 namespace Modules\Ads\Repositories;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdContactEvent;
@@ -26,5 +28,39 @@ class EloquentPublicAdRepository implements PublicAdRepository
     public function recordContactEvent(Ad $ad, int $userId, string $type): void
     {
         AdContactEvent::query()->create(['ad_id' => $ad->id, 'user_id' => $userId, 'type' => $type]);
+    }
+
+    public function relatedCandidateIds(int $categoryId): array
+    {
+        return $this->eligibleRelated()->where('category_id', $categoryId)->get()
+            ->filter(fn (Ad $ad): bool => $this->visibility->shouldBeSearchable($ad))->pluck('id')->all();
+    }
+
+    public function relatedCards(array $ids): Collection
+    {
+        $ads = $this->eligibleRelated()->whereIn('id', $ids)->with('media')->get()->keyBy('id');
+
+        return new Collection(collect($ids)->map(fn (int $id): ?Ad => $ads->get($id))->filter(fn (?Ad $ad): bool => $ad !== null && $this->visibility->shouldBeSearchable($ad))->values()->all());
+    }
+
+    public function sitemapAds(): iterable
+    {
+        $visibility = new AdSearchDocument(memoize: true);
+        $query = Ad::query()->where('status', AdStatus::Live->value)->where('expires_at', '>', now());
+
+        foreach ($query->lazyById(500) as $ad) {
+            if ($visibility->shouldBeSearchable($ad)) {
+                yield $ad;
+            }
+        }
+    }
+
+    /**
+     * @return Builder<Ad>
+     */
+    private function eligibleRelated(): Builder
+    {
+        return Ad::query()->where('status', AdStatus::Live->value)->where('expires_at', '>', now())
+            ->whereHas('subscription', fn ($subscription) => $subscription->running()->where('related_ads', true));
     }
 }

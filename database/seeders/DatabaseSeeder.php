@@ -13,6 +13,7 @@ use Modules\Identity\Database\Seeders\IdentitySeeder;
 use Modules\Locations\Database\Seeders\LocationsSeeder;
 use Modules\Settings\Database\Seeders\LegalDocumentSeeder;
 use Modules\Settings\Database\Seeders\SettingsSeeder;
+use Modules\Settings\Database\Seeders\StaticPageSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -39,6 +40,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AuthorizationSeeder::class,
             SettingsSeeder::class,
+            StaticPageSeeder::class,
             // AdminSeeder::class,
             IdentitySeeder::class,
             AuditSeeder::class,

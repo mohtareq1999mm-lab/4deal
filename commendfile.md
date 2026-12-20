@@ -40,7 +40,7 @@ php artisan config:clear
 
 ```bash
 # Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard, give all of them to the super-admin role,
-# and give the default roles their fixed permissions (the payments officer role gets payments.* and coupons.view, coupons.manage). Run on every deploy
+# and give the default roles their fixed permissions (the payments officer role gets payments.* and coupons.view, coupons.manage; the content manager role gets home.edit, pages.edit, pages.publish, only in the run that first creates them; a missing role is skipped with a warning on screen and in the log). Run on every deploy
 php artisan permissions:sync
 
 # Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
@@ -227,3 +227,17 @@ php artisan search:check --test-alert
 Index updates run on the queue (default connection `failover`), so keep the queue worker running: `php artisan queue:work`. A failed update is retried 5 times with a growing backoff, then lands in `failed_jobs` and sends the failed-job alert.
 
 Production needs `ALERT_EMAIL` set, a working mailer, the scheduler cron (`* * * * * php artisan schedule:run`), `MEILI_ENV=production` with a master key of at least 16 bytes, and `MEILI_MAX_INDEXING_MEMORY`, `MEILI_MAX_INDEXING_THREADS` and `MEILI_MEM_LIMIT` as in `docs/epic-7/PLAN.md` D15.
+
+## 8. Placement and home CMS (Epic 8)
+
+```bash
+# Rotate the category-top queues: moves the first ad of a queue to the end when its turn (setting top_of_category_hours) has run,
+# and drops ads whose subscription is no longer running. Scheduled every 5 minutes in routes/console.php (one server, no overlap)
+php artisan ads:rotate-queues
+
+# Build sitemap.xml (a sitemap index), sitemap-categories.xml and sitemap-ads-N.xml (at most 50000 URLs per file) on the public disk,
+# with absolute URLs from FRONTEND_URL. Scheduled daily at 01:00 Africa/Cairo. The frontend domain must serve the files
+php artisan sitemap:build
+```
+
+Both jobs need the scheduler cron (`* * * * * php artisan schedule:run`). Queue changes reindex the affected ads on the queue worker, so keep `php artisan queue:work` running. `FRONTEND_URL` (read through `config('app.frontend_url')`) must hold the public frontend address; CORS uses the same value. After deploy run `php artisan migrate` (new tables `category_queues`, `home_sections`, `home_placements`, `static_pages`; new ad columns for the queue) and `php artisan permissions:sync`, then `php artisan scout:sync-index-settings` (the index gains `placement_order` as a sortable attribute).

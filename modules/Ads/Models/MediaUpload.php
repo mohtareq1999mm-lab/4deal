@@ -12,7 +12,8 @@ use Modules\Ads\Database\Factories\MediaUploadFactory;
  * A file the user sent through a presigned URL (D37) and who uses it (D39).
  *
  * @property int $id
- * @property int $user_id
+ * @property int|null $user_id
+ * @property int|null $admin_id
  * @property string $path
  * @property string $kind
  * @property int $declared_size

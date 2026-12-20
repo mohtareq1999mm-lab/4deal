@@ -133,3 +133,8 @@ Category node (admin and public):
 | TC-E2-01-34 | move | Epic 7 | After `CategorySubtreeMoved`, the ads of the subtree are reindexed with their new ancestor ids |
 
 "Has ads" is faked by binding a test `CategoryUsage`. Cases marked Epic 3 or Epic 7 need real ads, search or expiry; those epics automate them (PLAN.md D33).
+
+## Changed by Epic 8 (2026-12-20)
+
+- Categories get the address `/categories/{id}-{slug}`, the slug made from the Arabic name by the ad slug rule; a wrong or old slug still resolves by its id. Category responses gain `seo {title, description}` (Epic 8 D14, D18).
+- Ads in a hidden category leave the top-of-category queue (Epic 8 D1).

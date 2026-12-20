@@ -11,20 +11,20 @@ class MeilisearchPublicAdSearchRepository implements PublicAdSearchRepository
 {
     /**
      * Engine sort rules (D8, D9). Ads without a price are last in both price sorts: the engine puts a missing value last.
-     * Relevance with no word has nothing to rank by, so it lists the category page order.
+     * Relevance with no word has nothing to rank by, so it lists the category page order. The service sends category only for a leaf category (Epic 8 D7).
      *
      * @return list<string>
      */
     private static function sortRules(string $sort, string $query): array
     {
         return match ($sort) {
-            'relevance' => $query === '' ? ['placement_rank:asc', 'published_at:desc'] : [],
+            'relevance' => $query === '' ? ['placement_rank:asc', 'placement_order:asc', 'published_at:desc'] : [],
             'newest' => ['published_at:desc'],
             'price_asc' => ['price:asc', 'published_at:desc'],
             'price_desc' => ['price:desc', 'published_at:desc'],
             'featured' => ['is_featured:desc', 'published_at:desc'],
             'good_reviews' => ['good_review_count:desc', 'rating_average:desc', 'published_at:desc'],
-            default => ['placement_rank:asc', 'published_at:desc'],
+            default => ['placement_rank:asc', 'placement_order:asc', 'published_at:desc'],
         };
     }
 

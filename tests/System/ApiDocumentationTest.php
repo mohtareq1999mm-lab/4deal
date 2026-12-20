@@ -107,7 +107,7 @@ class ApiDocumentationTest extends TestCase
     {
         $operations = $this->epicTwoOperations();
 
-        $this->assertCount(32, $operations, 'Epic 2 added 32 operations: update this number when one is added or removed.');
+        $this->assertCount(33, $operations, 'Epic 2 added 33 operations: update this number when one is added or removed.');
 
         foreach ($operations as $key => $operation) {
             $this->assertNotSame('', trim($operation['summary'] ?? ''), "$key has no summary");
@@ -188,7 +188,7 @@ class ApiDocumentationTest extends TestCase
             }
         }
 
-        $this->assertCount(27, $operations, 'Epic 3 added 24 operations, Epic 4 added move-to-subscription and the home page switch, Epic 7 added the ad search: update this number when one is added or removed.');
+        $this->assertCount(37, $operations, 'Epic 3 added 24 operations, Epic 4 added move-to-subscription and the home page switch, Epic 7 added the ad search, Epic 8 added the Admin queue control (4) and the home placements (6): update this number when one is added or removed.');
 
         foreach ($operations as $key => $operation) {
             $this->assertNotSame('', trim($operation['summary'] ?? ''), "$key has no summary");

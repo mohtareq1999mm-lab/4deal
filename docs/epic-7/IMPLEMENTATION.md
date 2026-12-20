@@ -40,7 +40,7 @@ Two parallel reviews of `fc43301...948efdd`, standards and spec, shown apart. Fi
 - No price min/max filter (not in the story). The Arabic decimal separator is not mapped.
 - The ad page `values` hold raw ids and values by field id, with no per-field label texts. Follow-up if the frontend needs them.
 - If the whole server is down, no alert goes out (Epic 11, E11-05).
-- `placement_rank` is 2 for every ad and `related_ads` is empty until Epic 8; review columns are 0 until Epic 9.
+- Review columns are 0 until Epic 9.
 - `CategoryTree` and `LocationTree` are cached 10 minutes; a category or area created outside the services can look unknown to the filter for a short time.
 
 ## Open

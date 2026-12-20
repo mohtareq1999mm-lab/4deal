@@ -4,6 +4,8 @@ namespace Modules\Ads\Services;
 
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\PublicAdRepository;
 use Modules\Identity\Models\User;
@@ -15,6 +17,14 @@ class PublicAdService
 {
     public const EVENT_TYPES = ['whatsapp', 'call'];
 
+    public const RELATED_CACHE_KEY = 'ads.related';
+
+    public const RELATED_CACHE_SECONDS = 600;
+
+    public const RELATED_PICK = 7;
+
+    public const RELATED_SHOWN = 6;
+
     public function __construct(private PublicAdRepository $ads) {}
 
     /**
@@ -23,6 +33,23 @@ class PublicAdService
     public function find(int $adId): Ad
     {
         return $this->ads->findPublic($adId) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
+     * Related ads (Epic 8 D11): every 10 minutes each leaf category picks 7 eligible ads at random (the same pick for every
+     * viewer); the viewed ad is dropped and up to 6 are shown. No parent fallback, no free filler.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function related(Ad $viewed): Collection
+    {
+        $ids = Cache::store('failover')->remember(
+            self::RELATED_CACHE_KEY.'.'.$viewed->category_id,
+            self::RELATED_CACHE_SECONDS,
+            fn (): array => collect($this->ads->relatedCandidateIds($viewed->category_id))->shuffle()->take(self::RELATED_PICK)->values()->all(),
+        );
+
+        return $this->ads->relatedCards(array_slice(array_values(array_diff($ids, [$viewed->id])), 0, self::RELATED_SHOWN));
     }
 
     /**

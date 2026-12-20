@@ -4,10 +4,14 @@ namespace Modules\Settings;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Settings\Repositories\EloquentHomeSectionRepository;
 use Modules\Settings\Repositories\EloquentLegalDocumentRepository;
 use Modules\Settings\Repositories\EloquentSettingRepository;
+use Modules\Settings\Repositories\EloquentStaticPageRepository;
+use Modules\Settings\Repositories\HomeSectionRepository;
 use Modules\Settings\Repositories\LegalDocumentRepository;
 use Modules\Settings\Repositories\SettingRepository;
+use Modules\Settings\Repositories\StaticPageRepository;
 use Spatie\Translatable\Translatable;
 
 class SettingsServiceProvider extends ServiceProvider
@@ -16,6 +20,8 @@ class SettingsServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingRepository::class, EloquentSettingRepository::class);
         $this->app->bind(LegalDocumentRepository::class, EloquentLegalDocumentRepository::class);
+        $this->app->bind(HomeSectionRepository::class, EloquentHomeSectionRepository::class);
+        $this->app->bind(StaticPageRepository::class, EloquentStaticPageRepository::class);
     }
 
     public function boot(): void

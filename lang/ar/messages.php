@@ -16,5 +16,7 @@ return [
     'field_options_reordered' => 'تمت إعادة ترتيب الخيارات.',
     'locations_reordered' => 'تمت إعادة ترتيب المواقع.',
     'location_removed' => 'تم حذف الموقع.',
+    'home_section_deleted' => 'تم حذف قسم الصفحة الرئيسية.',
+    'home_placement_ended' => 'تم إنهاء الإعلان من الصفحة الرئيسية.',
     'ad_contact_event_recorded' => 'تم تسجيل الإجراء.',
 ];

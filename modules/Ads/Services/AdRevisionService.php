@@ -113,6 +113,7 @@ class AdRevisionService
             'published_at' => $ad->published_at,
             'expires_at' => $ad->expires_at,
             'submitted_at' => $revision->submitted_at,
+            'queue_first_entered_at' => $ad->queue_first_entered_at, // a replacement never takes first place again (Epic 8 D16)
         ]);
         $this->writeContent($new, $category, $payload);
         $this->ads->update($ad, ['replaced_by_id' => $new->id]);
