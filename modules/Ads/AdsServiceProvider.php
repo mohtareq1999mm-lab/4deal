@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Ads\Console\BuildSitemapCommand;
 use Modules\Ads\Console\CleanMediaCommand;
 use Modules\Ads\Console\ExpireAdsCommand;
 use Modules\Ads\Console\PurgeAdsCommand;
@@ -73,7 +74,7 @@ class AdsServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/Views', 'ads');
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
-        $this->commands([CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class, ReindexAdsCommand::class, RotateCategoryQueuesCommand::class, SearchCheckCommand::class]);
+        $this->commands([BuildSitemapCommand::class, CleanMediaCommand::class, ExpireAdsCommand::class, PurgeAdsCommand::class, ReindexAdsCommand::class, RotateCategoryQueuesCommand::class, SearchCheckCommand::class]);
 
         Event::listen(SubscriptionGranted::class, fn (SubscriptionGranted $event) => app(StoppedAdService::class)->returnAfterGrant($event->subscription));
 

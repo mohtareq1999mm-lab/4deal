@@ -35,7 +35,7 @@ class PublicAdController extends Controller
      *
      * @errors http.not_found
      */
-    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `is_featured` (published under a subscription), `rating` (`ad_stars`, `advertiser_stars`; both null until reviews exist), `related_ads` (up to 6 ad cards from the same leaf category), `published_at`, `expires_at`.')]
+    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `is_featured` (published under a subscription), `rating` (`ad_stars`, `advertiser_stars`; both null until reviews exist), `related_ads` (up to 6 ad cards from the same leaf category), `published_at`, `expires_at`; `seo` (`title`, `description` from title, area and price, never contact details) follows `area`.')]
     public function show(string $ad): JsonResponse
     {
         return ApiResponse::success(new PublicAdResource($this->ads->find((int) $ad)));

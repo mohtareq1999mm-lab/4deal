@@ -17,7 +17,9 @@ final class CatalogDocExamples
     /** Response types (PHPDoc array shapes) for the endpoints whose `data` Scramble cannot infer from a Resource. */
     public const CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: '.self::TEXTS.', image_url: string, position: int, is_hidden: bool, is_hidden_by_parent: bool, is_restricted: bool, is_restricted_by_parent: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
 
-    public const PUBLIC_CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: string, image_url: string, position: int, is_restricted: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
+    public const PUBLIC_CATEGORY_TREE_TYPE = 'array{success: true, data: list<array{id: int, parent_id: int|null, name: string, path: string, seo: array{title: string, description: string}, image_url: string, position: int, is_restricted: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}>, request_id: string}';
+
+    public const PUBLIC_CATEGORY_TYPE = 'array{success: true, data: array{id: int, parent_id: int|null, name: string, path: string, seo: array{title: string, description: string}, image_url: string, position: int, is_restricted: bool, can_hold_ads: bool, depth: int, children: list<array<string, mixed>>}, request_id: string}';
 
     public const ADMIN_FIELDS_TYPE = 'array{success: true, data: list<array{id: int, category_id: int, field_type: string, label: '.self::TEXTS.', placeholder: '.self::TEXTS.', is_required: bool, is_filterable: bool, is_system: bool, is_active: bool, is_hidden: bool, position: int, settings: array<string, mixed>, inherited_from: array{id: int, name: '.self::TEXTS.'}|null, options: list<array{id: int, name: '.self::TEXTS.', position: int, is_hidden: bool}>}>, request_id: string}';
 
@@ -84,6 +86,8 @@ final class CatalogDocExamples
             'id' => 3,
             'parent_id' => null,
             'name' => 'إلكترونيات',
+            'path' => '/categories/3-إلكترونيات',
+            'seo' => ['title' => 'إلكترونيات', 'description' => 'تصفح إعلانات إلكترونيات على 4deal'],
             'image_url' => self::IMAGE_URL,
             'position' => 1,
             'is_restricted' => false,
@@ -94,6 +98,8 @@ final class CatalogDocExamples
                     'id' => 12,
                     'parent_id' => 3,
                     'name' => 'هواتف ذكية',
+                    'path' => '/categories/12-هواتف-ذكية',
+                    'seo' => ['title' => 'هواتف ذكية', 'description' => 'تصفح إعلانات هواتف ذكية على 4deal'],
                     'image_url' => self::IMAGE_URL,
                     'position' => 1,
                     'is_restricted' => false,
@@ -216,6 +222,8 @@ final class CatalogDocExamples
     public const CATEGORY_HIDDEN_OK = ['success' => true, 'data' => self::CATEGORY_HIDDEN, 'request_id' => self::REQUEST_ID];
 
     public const CATEGORY_TREE_OK = ['success' => true, 'data' => self::CATEGORY_TREE, 'request_id' => self::REQUEST_ID];
+
+    public const PUBLIC_CATEGORY_OK = ['success' => true, 'data' => self::PUBLIC_CATEGORY_TREE[0], 'request_id' => self::REQUEST_ID];
 
     public const PUBLIC_CATEGORY_TREE_OK = ['success' => true, 'data' => self::PUBLIC_CATEGORY_TREE, 'request_id' => self::REQUEST_ID];
 

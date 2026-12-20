@@ -53,6 +53,18 @@ class CategoryService
     }
 
     /**
+     * One visible category by id.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ApiException
+     */
+    public function visibleCategory(int $categoryId, string $language): array
+    {
+        return $this->tree->visibleNode($categoryId, $language) ?? throw new ApiException(ErrorCode::NotFound);
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function visibleTree(string $language): array

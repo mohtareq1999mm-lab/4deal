@@ -28,4 +28,11 @@ interface PublicAdRepository
      * @return Collection<int, Ad>
      */
     public function relatedCards(array $ids): Collection;
+
+    /**
+     * Every ad that is live, unexpired and visible by the search index rule (Epic 7 D4, D14), by id.
+     *
+     * @return iterable<int, Ad>
+     */
+    public function sitemapAds(): iterable;
 }

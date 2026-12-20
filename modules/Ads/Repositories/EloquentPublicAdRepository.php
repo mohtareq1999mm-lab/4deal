@@ -43,6 +43,18 @@ class EloquentPublicAdRepository implements PublicAdRepository
         return new Collection(collect($ids)->map(fn (int $id): ?Ad => $ads->get($id))->filter(fn (?Ad $ad): bool => $ad !== null && $this->visibility->shouldBeSearchable($ad))->values()->all());
     }
 
+    public function sitemapAds(): iterable
+    {
+        $visibility = new AdSearchDocument(memoize: true);
+        $query = Ad::query()->where('status', AdStatus::Live->value)->where('expires_at', '>', now());
+
+        foreach ($query->lazyById(500) as $ad) {
+            if ($visibility->shouldBeSearchable($ad)) {
+                yield $ad;
+            }
+        }
+    }
+
     /**
      * @return Builder<Ad>
      */

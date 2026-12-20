@@ -9,6 +9,7 @@ use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMedia;
 use Modules\Ads\Services\PublicAdService;
 use Modules\Ads\Support\AdFieldValues;
+use Modules\Ads\Support\AdSeo;
 use Modules\Ads\Support\AdSlug;
 use Modules\Catalog\Services\CategoryFieldValidator;
 use Modules\Locations\Services\LocationRules;
@@ -38,7 +39,8 @@ class PublicAdResource extends JsonResource
             'description' => $ad->description,
             'price' => $ad->price,
             'category' => ['id' => $ad->category_id, 'name' => $ad->category->getTranslation('name', $language) ?: $ad->category->getTranslation('name', 'ar')],
-            'area' => app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'area' => $area = app(LocationRules::class)->describeArea($ad->area_id, $language),
+            'seo' => AdSeo::for($ad->title, $area['name'] ?? null, $ad->price),
             'contact' => [
                 'has_phone' => $ad->show_phone && $ad->phone !== null,
                 'has_whatsapp' => $ad->show_whatsapp && $ad->whatsapp !== null,
