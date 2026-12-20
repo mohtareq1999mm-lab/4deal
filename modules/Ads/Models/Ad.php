@@ -3,6 +3,7 @@
 namespace Modules\Ads\Models;
 
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,8 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Laravel\Scout\Searchable;
 use Modules\Ads\Database\Factories\AdFactory;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Support\AdSearchDocument;
 use Modules\Catalog\Models\Category;
 use Modules\Identity\Models\User;
 use Modules\Locations\Models\Location;
@@ -29,6 +32,8 @@ use Modules\Subscriptions\Models\Subscription;
  * @property int|null $subscription_id
  * @property int|null $subscription_position
  * @property bool $show_on_home_page
+ * @property int $good_review_count
+ * @property numeric-string|float $rating_average
  * @property string $title
  * @property string $description
  * @property int|null $price
@@ -52,7 +57,7 @@ use Modules\Subscriptions\Models\Subscription;
 class Ad extends Model
 {
     /** @use HasFactory<AdFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Searchable, SoftDeletes;
 
     protected $guarded = [];
 
@@ -82,6 +87,46 @@ class Ad extends Model
             'needs_edit' => 'array',
             'submitted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Only live, unexpired ads whose category chain and area are visible are in the search index (Epic 7 D4, D14).
+     */
+    public function shouldBeSearchable(): bool
+    {
+        return app(AdSearchDocument::class)->shouldBeSearchable($this);
+    }
+
+    /**
+     * An ad whose status just changed may have been in the index, even when its date has passed or its category was
+     * hidden since (the daily expire job runs after the date), so it is taken out when it is no longer searchable.
+     * The original status cannot be read here: Scout runs this after the transaction commits, when it is already synced.
+     */
+    public function wasSearchableBeforeUpdate(): bool
+    {
+        return ! $this->wasRecentlyCreated && $this->wasChanged('status');
+    }
+
+    public function wasSearchableBeforeDelete(): bool
+    {
+        return $this->status === AdStatus::Live;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        return app(AdSearchDocument::class)->toArray($this);
+    }
+
+    /**
+     * @param  Builder<Ad>  $query
+     * @return Builder<Ad>
+     */
+    protected function makeAllSearchableUsing(Builder $query): Builder
+    {
+        return $query->with('fieldValues')->where('status', AdStatus::Live->value)->where('expires_at', '>', now());
     }
 
     /**

@@ -59,11 +59,13 @@ return [
     'locations' => [
         'invalid_parent' => 'The parent of an area must be a governorate.',
         'in_use' => 'This location cannot be removed because it is in use or has areas.',
+        'hide_has_live_ads' => 'This location has live ads. Hiding it removes them from search and from the public ad page. Confirm to hide it anyway.',
         'must_be_area' => 'The area must be a visible area, not a governorate.',
     ],
     'catalog' => [
         'max_depth_exceeded' => 'The category tree cannot go deeper than the allowed number of levels.',
         'category_has_ads' => 'This category holds ads, so it cannot get subcategories or be removed. Move its ads first.',
+        'hide_has_live_ads' => 'This category has live ads. Hiding it removes them from search and from the public ad page. Confirm to hide it anyway.',
         'category_has_children' => 'This category has subcategories, so it cannot be removed. Remove or move them first.',
         'invalid_parent' => 'A category cannot be moved under itself or under one of its own subcategories.',
         'field_not_filterable' => 'This field type cannot be used for filtering. Only number, choice and yes-or-no fields can be filterable.',
@@ -104,6 +106,9 @@ return [
     ],
     'packages' => [
         'not_on_sale' => 'This package is not on sale.',
+    ],
+    'search' => [
+        'unavailable' => 'Search is unavailable right now. Please try again shortly.',
     ],
     'server' => [
         'error' => 'An unexpected error occurred.',

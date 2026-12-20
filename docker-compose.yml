@@ -1,0 +1,25 @@
+services:
+  meilisearch:
+    # Pinned official image (release page checked 2026-12-20). Raise the version on purpose, never with `latest`.
+    image: getmeili/meilisearch:v1.60.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MEILISEARCH_PORT:-7700}:7700"
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:?Set MEILISEARCH_KEY in .env (at least 16 bytes)}
+      MEILI_ENV: ${MEILI_ENV:-development}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: ${MEILI_MAX_INDEXING_MEMORY:-512Mb}
+      MEILI_MAX_INDEXING_THREADS: ${MEILI_MAX_INDEXING_THREADS:-2}
+    mem_limit: ${MEILI_MEM_LIMIT:-1g}
+    volumes:
+      - meilisearch-data:/meili_data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7700/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  meilisearch-data:

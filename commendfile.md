@@ -7,6 +7,9 @@
 ## 1. Initial Setup & Migrations
 
 ```bash
+# Install PHP dependencies exactly as locked (needed after every pull that changes composer.lock, e.g. mpdf/mpdf for invoice PDFs)
+composer install
+
 # Generate the application encryption key (used for HMAC hashing of OTPs, backup codes, and encrypted invitation IDs)
 php artisan key:generate
 
@@ -17,6 +20,7 @@ php artisan jwt:secret
 php artisan migrate
 
 # Wipe the database, re-run all migrations, and run DatabaseSeeder (useful for resetting local test data). Migrations are edited in place during development (no add_/edit_ files), so rebuild any existing database with this command after pulling migration changes. The Epic 2 migrations were folded into the create-table files, so every environment (local, staging, production) must run `php artisan migrate:fresh --seed` once; a plain `migrate` will not apply them.
+# WARNING: this deletes every row in the database named in .env. Never run it against a database that holds data you need.
 php artisan migrate:fresh --seed
 
 # Link public/storage to storage/app/public so files on the `media` disk are served (needed when MEDIA_USE_R2=false)
@@ -25,6 +29,9 @@ php artisan storage:link
 # Storage switch: MEDIA_USE_R2=false (default) keeps the `media` disk (public files) and the `private` disk (files only authorised people may open) on this server.
 # MEDIA_USE_R2=true points both at Cloudflare R2 using R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET, R2_PRIVATE_BUCKET and R2_PUBLIC_URL from .env.
 # Files already stored on one side are not copied when the switch changes.
+
+# Clear cached config. Run after every .env change, and always before running tests: a stale bootstrap/cache/config.php overrides the test database settings
+php artisan config:clear
 ```
 
 ---
@@ -32,7 +39,8 @@ php artisan storage:link
 ## 2. Permissions & First Admin (Required on Deploy)
 
 ```bash
-# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard (including categories.manage from Catalog, locations.manage from Locations, and ads.review, ads.move and ads.suspend from Ads), and assign all of them to the super-admin role (run on every deploy)
+# Scan all modules/*/Enums/Permission.php files, register new permissions on the admin guard, give all of them to the super-admin role,
+# and give the default roles their fixed permissions (the payments officer role gets payments.* and coupons.view, coupons.manage). Run on every deploy
 php artisan permissions:sync
 
 # Create the initial Super Admin account from FIRST_ADMIN_NAME, FIRST_ADMIN_EMAIL, and FIRST_ADMIN_PASSWORD in .env (runs only once when no admin exists)
@@ -95,6 +103,9 @@ php artisan schedule:run
 # Prune failed jobs older than 30 days (720 hours); also scheduled daily in routes/console.php
 php artisan queue:prune-failed --hours=720
 
+# Retry failed jobs (for example after Redis, the mailer or the search engine was down)
+php artisan queue:retry all
+
 # Prune expired OneTimePassword records; also scheduled daily in routes/console.php
 php artisan model:prune --model="Modules\Identity\Models\OneTimePassword"
 
@@ -109,6 +120,10 @@ php artisan ads:expire
 # Scheduled daily (00:00, one server) in routes/console.php
 php artisan ads:purge
 
+# Hourly and safe to run twice: start due subscriptions, send the 7-day and 1-day reminders, end finished subscriptions and stop their ads,
+# then run the choice windows and the grace period of stopped ads. Scheduled hourly (Africa/Cairo, one server) in routes/console.php
+php artisan subscriptions:tick
+
 # Ad settings (no command; the Admin changes them with PUT /api/v1/admin/settings/{key}, defaults come from the settings registry): free_ad_slots (default 2, 0 to 100, applies at the next submission), free_ad_duration_days (default 10, 1 to 365, applies to ads published or renewed after the change), free_allowance_renews_monthly (default true, applies immediately)
 ```
 
@@ -122,6 +137,9 @@ php artisan route:list --path=api
 
 # Show configuration values for a specific file (e.g., identity or auth)
 php artisan config:show identity
+
+# Check which database the app will use (do this before running tests)
+php artisan config:show database.connections.mysql.database
 ```
 
 ---
@@ -135,6 +153,9 @@ vendor/bin/pint --dirty --format agent
 # Run PHPStan static analysis (level 5) across app/ and modules/
 vendor/bin/phpstan analyse --memory-limit=1G
 
+# If PHPStan crashes with 'Undefined constant "Larastan\Larastan\LARAVEL_VERSION"' after package changes, clear its cache once and run it again
+vendor/bin/phpstan clear-result-cache
+
 # Run the Unit test suite (pure logic, e.g., BusinessTime, FailedJobAlerter)
 php artisan test --compact --testsuite=Unit
 
@@ -144,9 +165,65 @@ php artisan test --compact --testsuite=Integration
 # Run the Feature test suite (HTTP API endpoints and envelopes)
 php artisan test --compact --testsuite=Feature
 
-# Run the System test suite (module providers, route permissions guard)
+# Run the System test suite (module providers, route permissions guard, API documentation; takes several minutes)
 php artisan test --compact --testsuite=System
 
 # Run the Acceptance test suite (end-to-end story criteria)
 php artisan test --compact --testsuite=Acceptance
 ```
+
+### Safe test runs (never touch the dev database)
+
+The tests run `migrate:fresh`. Always point them at a throwaway database first (PowerShell):
+
+```powershell
+php artisan config:clear
+$env:DB_HOST='127.0.0.1'; $env:DB_PORT='3284'; $env:DB_DATABASE='test_run'; $env:DB_USERNAME='root'
+# The Google sign-in tests need an OpenSSL config file; the PHP install's own one:
+$env:OPENSSL_CONF="$env:USERPROFILE\.laramonster\php\8.4\extras\ssl\openssl.cnf"
+php artisan config:show database.connections.mysql.database   # must print test_run
+php artisan test --compact --testsuite=Unit
+```
+
+If `php --ini` shows no loaded `php.ini` (zip or OpenSSL missing), restore the PHP 8.4 install, or point `PHPRC` at a folder that holds a working `php.ini`.
+
+---
+
+## 7. Search engine (Epic 7)
+
+Built in ticket #100: Docker, Scout settings, `ads:reindex`. The `search:check` commands arrive with ticket #102 and are marked below.
+
+```bash
+# Start Meilisearch for local development (Docker; port 127.0.0.1:7700, data in the meilisearch-data volume).
+# Needs MEILISEARCH_KEY in .env (the master key, at least 16 bytes); .env.example has a local value
+docker compose up -d meilisearch
+
+# See whether it is running and healthy
+docker compose ps meilisearch
+
+# Restart a hung or unhealthy engine (crashes and reboots restart automatically)
+docker compose restart meilisearch
+
+# Give the index its search settings (searchable, filterable and sortable attributes). Run on every deploy and after the
+# engine lost its data; ads:reindex below also applies them
+php artisan scout:sync-index-settings
+
+# Rebuild the whole search index from the database into a fresh index and swap it in (search stays up meanwhile).
+# Run after a restore, after the engine lost its data, or when the index is out of step. An ad saved while it runs
+# is picked up at its next save
+php artisan ads:reindex
+
+# Search tests run against the real engine on their own index prefix (needs docker compose up -d meilisearch)
+php artisan test --compact tests/Integration/Search
+
+# Check the engine once (also scheduled every minute in routes/console.php; emails ALERT_EMAIL when search
+# goes down, every 30 minutes while down, and once when back)
+php artisan search:check
+
+# Send a test search alert email to ALERT_EMAIL and print the recipient (fails with exit code 1 when ALERT_EMAIL is empty). Run after every deploy
+php artisan search:check --test-alert
+```
+
+Index updates run on the queue (default connection `failover`), so keep the queue worker running: `php artisan queue:work`. A failed update is retried 5 times with a growing backoff, then lands in `failed_jobs` and sends the failed-job alert.
+
+Production needs `ALERT_EMAIL` set, a working mailer, the scheduler cron (`* * * * * php artisan schedule:run`), `MEILI_ENV=production` with a master key of at least 16 bytes, and `MEILI_MAX_INDEXING_MEMORY`, `MEILI_MAX_INDEXING_THREADS` and `MEILI_MEM_LIMIT` as in `docs/epic-7/PLAN.md` D15.

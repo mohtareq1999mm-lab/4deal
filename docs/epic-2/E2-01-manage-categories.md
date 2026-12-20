@@ -17,7 +17,8 @@ User story: As an Admin, I want many levels category tree (forked), so that ads 
 
 Hiding:
 - A hidden category leaves the public tree, cannot be picked for a new ad, and its own public page returns 404 (E7-04). Hiding a category hides its whole subtree.
-- Hiding writes nothing to ads. Existing ads (live, paused, rejected or pending review when it was hidden) keep working: live ads stay visible, searchable, listed under visible parents and reachable by direct link, and expire on their normal date; pending ads can be approved and go live; owners can edit (keeping the category), pause, resume and resubmit. Renewing or republishing an expired ad there is refused. The ad page shows the real category name.
+- Hiding writes nothing to ads. Existing ads (live, paused, rejected or pending review when it was hidden) keep their state and expire on their normal date; pending ads can be approved; owners can edit (keeping the category), pause, resume and resubmit, and still see the ad in their own list. Renewing or republishing an expired ad there is refused.
+- Changed by Epic 7 D14 (2026-12-20), replacing the earlier rule that live ads stay visible: an ad in a hidden category (or under a hidden ancestor) is not shown to visitors at all: not in search or listings, and its ad page answers 404. Hiding a category that holds live ads first warns the Admin with the number of affected ads (Epic 7 D17). Hiding and showing reindex the affected ads.
 - The Admin still sees and manages hidden categories.
 
 Moving:
@@ -122,12 +123,12 @@ Category node (admin and public):
 | TC-E2-01-24 | move | Feature | `test_TC_E2_01_24_move_with_a_label_clash_is_refused_with_the_labels` |
 | TC-E2-01-25 | move | Feature | `test_TC_E2_01_25_move_writes_one_audit_entry_clears_the_cache_and_dispatches_one_event` |
 | TC-E2-01-26 | move | Feature | `test_TC_E2_01_26_moving_under_a_hidden_parent_hides_the_subtree` |
-| TC-E2-01-27 | hide | Epic 7 | Live ads under a hidden category appear in search, in visible parent listings and by direct URL (E7-02, E7-04) |
+| TC-E2-01-27 | hide | Epic 7 | Live ads under a hidden category do not appear in search or in visible parent listings, and their direct URL answers 404 to visitors; the owner still sees them (E7-01, E7-07; changed by Epic 7 D14) |
 | TC-E2-01-28 | hide | Epic 7 | The hidden category's own public page returns 404 (E7-04) |
 | TC-E2-01-29 | hide | Epic 4 | A live ad under a hidden category expires on its normal date and then disappears (E4-08) |
 | TC-E2-01-30 | hide | Epic 3 | A pending ad in a category hidden after it was submitted is approved and goes live (E3-02) |
 | TC-E2-01-31 | hide | Epic 3 | Owner edits, pauses, resumes and resubmits an ad in a hidden category; resubmitting an expired ad is refused (E3-04, E3-05, E3-06, E3-03) |
-| TC-E2-01-32 | hide | Epic 3 | The ad page shows the real name of a hidden category |
+| TC-E2-01-32 | hide | Epic 3, changed in Epic 7 | The ad page of a live ad in a hidden category answers 404 to visitors (was: shows the real name of the hidden category; changed by Epic 7 D14) |
 | TC-E2-01-33 | move | Epic 3 | With the real `CategoryUsage`, D5 and the move rules hold against real ads (E3-07) |
 | TC-E2-01-34 | move | Epic 7 | After `CategorySubtreeMoved`, the ads of the subtree are reindexed with their new ancestor ids |
 

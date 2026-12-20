@@ -223,6 +223,12 @@ class CreateAdTest extends TestCase
         $this->assertSame(2, Ad::query()->count());
     }
 
+    public function test_t_c_e7_02_09_price_typed_with_arabic_digits_is_read_as_plain_digits(): void
+    {
+        $this->create(['price' => '٢٥٠٠'])->assertCreated()->assertJsonPath('data.price', 2500);
+        $this->create(['price' => '۳۰۰۰'])->assertCreated()->assertJsonPath('data.price', 3000);
+    }
+
     public function test_upload_of_another_user_is_refused_and_nothing_is_written(): void
     {
         $foreign = $this->storedUpload(User::factory()->create());

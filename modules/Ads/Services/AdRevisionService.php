@@ -7,6 +7,7 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Support\Arr;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdRevision;
 use Modules\Ads\Repositories\AdRepository;
@@ -57,6 +58,9 @@ class AdRevisionService
             default => throw new ApiException(ErrorCode::AdsInvalidState),
         };
         $this->ads->updateRevision($revision, ['status' => 'approved', 'decided_at' => now(), 'decided_by_admin_id' => $actor->id]);
+
+        // The field values changed too, which the ad's own save may not reflect in the search index (Epic 7 D5).
+        ReindexAds::dispatch(adIds: [$outcome['ad']->id]);
 
         return $outcome;
     }
