@@ -4,7 +4,7 @@ ClickUp: [Epic 8: Placement and home CMS](https://app.clickup.com/t/123nktk1173)
 
 Paid ads get extra exposure at the top of their category, on the home page and in related ads, and the Admin controls the home page from a CMS.
 
-Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md); not built yet. Changes to Epic 2, 3, 4 and 7 docs are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
+Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md); GitHub spec and tickets created and ClickUp updated 2026-12-20; not built yet. Changes to Epic 2, 3, 4 and 7 docs are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
@@ -20,6 +20,22 @@ Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN
 | E8-08 | SEO basics | P1 | sprint-9 | [E8-08-seo-basics.md](E8-08-seo-basics.md) |
 
 All stories: decision status Confirmed. 8 stories, 28 sub-tasks. ClickUp links are in [tasks.md](tasks.md).
+
+## GitHub
+
+Spec #109. Tickets, all `ready-for-agent`, sub-issues of #109:
+
+| Ticket | Work | Stories | Blocked by |
+|---|---|---|---|
+| #110 | Permissions and the content manager grant | E8-07 | |
+| #111 | Category-top queue, first entry and rotation | E8-01 | |
+| #112 | Admin pins and reorder of the queue | E8-02 | #110, #111 |
+| #113 | Home sections, GET /home and safe Markdown | E8-03 | #110 |
+| #114 | Home placements, nomination status and Admin override | E8-04, E8-05 | #113 |
+| #115 | Related ads on the ad page | E8-06 | |
+| #116 | Static pages About, Contact and FAQ | E8-07 | #110, #113 |
+| #117 | Category slugs, SEO data and daily sitemap | E8-08 | |
+| #118 | Epic close | all | #110 to #117 |
 
 ## What earlier epics already built
 

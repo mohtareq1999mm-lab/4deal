@@ -1,6 +1,6 @@
 # Epic 8 (Placement and home CMS): Plan
 
-Status: **confirmed 2026-12-20**. No code until the user says to start the build. Branch: `epic-8`, from `main` at `1d3998a` (Epic 7 merged to `dev` and `main`).
+Status: **confirmed 2026-12-20**. No code until the user says to start the build. GitHub: spec #109, tickets #110 to #118 (2026-12-20). ClickUp: descriptions, assignees and statuses updated 2026-12-20. Branch: `epic-8`, from `main` at `1d3998a` (Epic 7 merged to `dev` and `main`).
 
 Story specs: `docs/epic-8/E8-NN-*.md`. Task list and links: `docs/epic-8/tasks.md`.
 

@@ -1,6 +1,6 @@
 # Epic 8: Placement and home CMS
 
-Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 8 stories, 28 sub-tasks, all tagged `confirmed`, `p1`, wave 5 (E8-01 and E8-02 sprint-8, the others sprint-9). Everything is Open and has no assignees yet.
+Source: ClickUp, space 4Deal, list "List" (folder hidden). Pulled 2026-12-20. 8 stories, 28 sub-tasks, all tagged `confirmed`, `p1`, wave 5 (E8-01 and E8-02 sprint-8, the others sprint-9). Assignees set 2026-12-20 by role, like Epic 7: BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed, the epic and the eight stories to all four. The epic and stories are `in progress`; the sub-tasks are Open. The epic and story descriptions keep the ClickUp text and add the decisions and the GitHub ticket (spec #109, tickets #110 to #118).
 
 Epic task: [Epic 8: Placement and home CMS](https://app.clickup.com/t/123nktk1173), priority normal, tags `epic-8`, `wave-5`.
 

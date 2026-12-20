@@ -456,3 +456,7 @@ Branch `epic-8` from `origin/main` (`1d3998a`, Epic 7 merged through PR #107 and
 ## 2026-12-20 - Epic 8 grilled and documented
 
 Grilling done with the user (Q1 to Q24, approved). Written `docs/epic-8/PLAN.md` (D1 to D24) and the criteria as decided and test cases in the 8 story files. Updated, as approved and nothing else: GLOSSARY (Category page; new terms Queue, Turn, Pin, Nomination, Home placement, Override placement, Home section, Related ads, Static page), Epic 7 PLAN D8, D12, D13, E7-04, E7-07, IMPLEMENTATION known limits; Epic 4 PLAN D21 and IMPLEMENTATION hand-off; Epic 2 E2-01 and Epic 3 E3-10 notes. Next: to-spec (GitHub spec and tickets), ClickUp update. Nothing committed yet.
+
+## 2026-12-20 - Epic 8 spec, tickets and ClickUp
+
+Committed the Epic 8 docs (`epic-8` pushed). to-spec: seams confirmed by the user (HTTP API, Artisan and scheduled jobs with `travelTo`, real Meilisearch); GitHub spec #109 and tickets #110 to #118 (`ready-for-agent`, sub-issues of #109, native blocked-by links). ClickUp: epic and 8 stories `in progress` with all four assignees; BE and TEST sub-tasks to Mohamed Tareq and Eyad Osama, FE to Karim, UI to Esraa Mohamed (4 `task.update_many` calls); epic and story descriptions keep the ClickUp text and add decisions and tickets (9 calls). Sub-task descriptions unchanged. `docs/clickup.md` empty. Not built yet. **Open:** `.junie/` restore and Epic 7 review findings (user to decide).
