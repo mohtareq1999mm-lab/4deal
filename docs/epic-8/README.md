@@ -4,7 +4,7 @@ ClickUp: [Epic 8: Placement and home CMS](https://app.clickup.com/t/123nktk1173)
 
 Paid ads get extra exposure at the top of their category, on the home page and in related ads, and the Admin controls the home page from a CMS.
 
-Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md); GitHub spec and tickets created and ClickUp updated 2026-12-20; not built yet. Changes to Epic 2, 3, 4 and 7 docs are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
+Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md); GitHub spec and tickets created and ClickUp updated 2026-12-20; built and reviewed 2026-12-20 on `epic-8` (not merged). The build record is in [IMPLEMENTATION.md](IMPLEMENTATION.md). Changes to Epic 2, 3, 4 and 7 docs are listed in PLAN.md. Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
