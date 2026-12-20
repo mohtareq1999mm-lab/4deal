@@ -3,6 +3,7 @@
 namespace Tests\Feature\Search;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Modules\Ads\Jobs\ReindexAds;
 use Modules\Ads\Models\Ad;
@@ -179,6 +180,21 @@ class KeywordSearchTest extends TestCase
         }
 
         $this->assertLessThan(10, microtime(true) - $started);
+    }
+
+    public function test_t_c_e7_02_10_a_lost_index_answers_503_but_an_empty_index_answers_an_empty_page(): void
+    {
+        $this->dropSearchIndexes();
+
+        foreach (['/api/v1/ads?q=شقة', '/api/v1/ads'] as $url) {
+            $this->getJson($url)->assertStatus(503)->assertHeader('Retry-After', '30')->assertJsonPath('code', 'search.unavailable');
+        }
+
+        Artisan::call('scout:sync-index-settings');
+        $this->waitForSearch();
+
+        $this->getJson('/api/v1/ads?q=شقة')->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/ads')->assertOk()->assertJsonPath('data', []);
     }
 
     public function test_t_c_e7_02_08_ad_page_account_and_payments_work_while_search_is_down(): void

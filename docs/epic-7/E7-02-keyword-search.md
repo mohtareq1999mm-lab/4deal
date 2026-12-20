@@ -47,3 +47,4 @@ Decisions: D1, D2, D6, D11, D20, D21 in [PLAN.md](PLAN.md).
 | TC-E7-02-06 | 5 | Feature | `test_TC_E7_02_06_results_carry_card_data_and_no_contact_details` |
 | TC-E7-02-07 | 6 | Feature | `test_TC_E7_02_07_search_answers_503_with_retry_after_when_the_engine_is_down` |
 | TC-E7-02-08 | 6 | Feature | `test_TC_E7_02_08_ad_page_account_and_payments_work_while_search_is_down` |
+| TC-E7-02-10 | 6 | Feature | `test_TC_E7_02_10_a_lost_index_answers_503_but_an_empty_index_answers_an_empty_page` |
