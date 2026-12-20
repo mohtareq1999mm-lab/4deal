@@ -2,6 +2,7 @@
 
 namespace Modules\Ads\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Ads\Models\Ad;
 
 interface PublicAdRepository
@@ -12,4 +13,19 @@ interface PublicAdRepository
     public function findPublic(int $adId): ?Ad;
 
     public function recordContactEvent(Ad $ad, int $userId, string $type): void;
+
+    /**
+     * Ids of live, visible, unexpired ads in this leaf category under a running subscription with the `related_ads` right (Epic 8 D11).
+     *
+     * @return list<int>
+     */
+    public function relatedCandidateIds(int $categoryId): array;
+
+    /**
+     * The ads for those ids that are still eligible (`media` loaded), in the order of the ids.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Ad>
+     */
+    public function relatedCards(array $ids): Collection;
 }
