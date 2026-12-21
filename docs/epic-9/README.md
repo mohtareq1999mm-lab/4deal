@@ -4,7 +4,7 @@ ClickUp: [Epic 9: Reviews and reports](https://app.clickup.com/t/123nktk1174) (p
 
 Buyers who contacted an advertiser can rate the ad and the advertiser, and any user can report a harmful ad.
 
-Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md). GitHub spec and tickets created and ClickUp updated 2026-12-20. Not built. Pointer lines to Epic 9 were added in the Epic 3 and Epic 7 docs (listed in PLAN.md). Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
+Status: pulled from ClickUp and grilled 2026-12-20, decisions D1 to D24 in [PLAN.md](PLAN.md). GitHub spec and tickets created and ClickUp updated 2026-12-20. Built on `epic-9` 2026-12-21 (D25 and D26 added at the epic review), not merged; see [IMPLEMENTATION.md](IMPLEMENTATION.md). Pointer lines to Epic 9 were added in the Epic 3 and Epic 7 docs (listed in PLAN.md). Each story file lists the ClickUp criteria word for word, the criteria as decided and the test cases.
 
 ## Stories
 
