@@ -65,4 +65,9 @@ interface ReviewRepository
      * @return array{average: float, count: int}
      */
     public function advertiserRating(int $advertiserId): array;
+
+    /**
+     * Clears the ad stars and comment of every review that lost its ad to a purge (D11), whatever its status.
+     */
+    public function clearPurgedAds(): void;
 }

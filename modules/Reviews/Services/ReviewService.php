@@ -100,6 +100,15 @@ class ReviewService
     }
 
     /**
+     * On `AdPurged` (D11). The ad row is gone and its foreign key already set the reviews' `ad_id` to null, so this clears
+     * every such review, not one ad's. The advertiser id and stars stay, so the advertiser rating does not change.
+     */
+    public function clearPurgedAds(): void
+    {
+        $this->reviews->clearPurgedAds();
+    }
+
+    /**
      * The whole content: an optional field left out is cleared.
      *
      * @param  array{ad_stars: int, advertiser_stars?: int|null, comment?: string|null}  $values

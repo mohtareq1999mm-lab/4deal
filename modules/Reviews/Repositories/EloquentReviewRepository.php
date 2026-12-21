@@ -98,4 +98,12 @@ class EloquentReviewRepository implements ReviewRepository
 
         return ['average' => (float) ($rating->average ?? 0), 'count' => (int) ($rating->count ?? 0)];
     }
+
+    public function clearPurgedAds(): void
+    {
+        Review::query()
+            ->whereNull('ad_id')
+            ->where(fn ($query) => $query->whereNotNull('ad_stars')->orWhereNotNull('comment'))
+            ->update(['ad_stars' => null, 'comment' => null]);
+    }
 }

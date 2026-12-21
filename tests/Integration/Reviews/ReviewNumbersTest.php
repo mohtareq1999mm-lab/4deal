@@ -3,6 +3,7 @@
 namespace Tests\Integration\Reviews;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Models\Ad;
@@ -14,8 +15,8 @@ use Modules\Reviews\Services\ReviewService;
 use Tests\TestCase;
 
 /**
- * TC-E9-03-01 to 04 and 08: the stored ad numbers (D9) and advertiser ratings (D10), recomputed in full on every
- * approve, reject and edit. TC-E9-03-06 (reindex) is in ReviewReindexTest; TC-E9-03-07 (purge) is #132.
+ * TC-E9-03-01 to 04, 07 and 08: the stored ad numbers (D9) and advertiser ratings (D10), recomputed in full on every
+ * approve, reject and edit, and the purge clean-up (D11). TC-E9-03-06 (reindex) is in ReviewReindexTest.
  */
 class ReviewNumbersTest extends TestCase
 {
@@ -128,6 +129,40 @@ class ReviewNumbersTest extends TestCase
 
         $this->assertSame(['average' => 3.0, 'count' => 1], $this->advertiserRating($ad->user_id));
         $this->assertSame(2, $this->numbers($ad)['review_count']);
+    }
+
+    public function test_t_c_e9_03_07_purge_clears_ad_stars_and_text_and_keeps_advertiser_stars(): void
+    {
+        Storage::fake('media');
+        $advertiser = User::factory()->create();
+        $gone = Ad::factory()->live()->create(['user_id' => $advertiser->id]);
+        $kept = Ad::factory()->live()->create(['user_id' => $advertiser->id]);
+        $approved = Review::factory()->create(['ad_id' => $gone->id, 'ad_stars' => 5, 'advertiser_stars' => 4, 'comment' => 'بائع ممتاز']);
+        $rejected = Review::factory()->rejected()->create(['ad_id' => $gone->id, 'ad_stars' => 1, 'advertiser_stars' => 1, 'comment' => 'رقم الهاتف 0790000000']);
+        $onKept = Review::factory()->create(['ad_id' => $kept->id, 'ad_stars' => 3, 'advertiser_stars' => 2, 'comment' => 'جيد']);
+        $this->moderation()->bulkApprove($this->admin(), [$approved->id, $onKept->id]);
+        $this->assertSame(['average' => 3.0, 'count' => 2], $this->advertiserRating($advertiser));
+        $gone->forceFill(['deleted_at' => now()->subMonths(2)])->save();
+
+        $this->artisan('ads:purge')->assertSuccessful();
+
+        foreach ([[$approved, 4], [$rejected, 1]] as [$review, $advertiserStars]) {
+            $review->refresh();
+            $this->assertNull($review->ad_id);
+            $this->assertNull($review->ad_stars);
+            $this->assertNull($review->comment);
+            $this->assertSame($advertiser->id, $review->advertiser_id);
+            $this->assertSame($advertiserStars, $review->advertiser_stars);
+        }
+
+        $this->assertSame('جيد', $onKept->refresh()->comment);
+        $this->assertSame(3, $onKept->ad_stars);
+        $this->assertSame(['average' => 3.0, 'count' => 2], $this->advertiserRating($advertiser));
+
+        // A later recompute still counts the purged review's advertiser stars.
+        $this->moderation()->approve($this->admin(), Review::factory()->create(['ad_id' => $kept->id, 'advertiser_stars' => 3])->id);
+        $this->assertSame(['average' => 3.0, 'count' => 3], $this->advertiserRating($advertiser));
+        $this->assertSame(['review_count' => 2, 'good_review_count' => 1, 'rating_average' => 3.5], $this->numbers($kept));
     }
 
     public function test_t_c_e9_03_08_approved_reviews_on_suspended_ads_still_count_for_the_advertiser(): void

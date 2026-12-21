@@ -2,11 +2,14 @@
 
 namespace Modules\Reviews;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Ads\Contracts\AdvertiserRatings;
+use Modules\Ads\Events\AdPurged;
 use Modules\Reviews\Repositories\EloquentReviewRepository;
 use Modules\Reviews\Repositories\ReviewRepository;
+use Modules\Reviews\Services\ReviewService;
 use Modules\Reviews\Support\StoredAdvertiserRatings;
 
 /**
@@ -24,6 +27,8 @@ class ReviewsServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadViewsFrom(__DIR__.'/Views', 'reviews');
+
+        Event::listen(AdPurged::class, fn () => app(ReviewService::class)->clearPurgedAds());
 
         Route::prefix('api/v1')
             ->middleware('api')
