@@ -7,6 +7,7 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Events\AdReinstated;
 use Modules\Ads\Events\AdSuspended;
 use Modules\Ads\Models\Ad;
@@ -26,7 +27,7 @@ class SuspensionService
     public function __construct(private AdRepository $ads, private AuditLogger $audit) {}
 
     /**
-     * @param  'correction'|'final'  $mode
+     * @param  value-of<SuspensionMode>  $mode
      *
      * @throws ApiException 404 unknown ad; 409 `ads.invalid_state` unless the ad is live or paused
      */
@@ -48,7 +49,7 @@ class SuspensionService
             $this->audit->log('ad.suspended', $ad, ['status' => $before->value], ['status' => AdStatus::Suspended->value, 'mode' => $mode], $reason, $actor);
 
             $ad->user->notify(new AdSuspendedNotification($ad->id, $ad->title, $reason, $mode));
-            AdSuspended::dispatch($ad->id, $ad->user_id, $mode, $reason);
+            AdSuspended::dispatch($ad->id, $ad->user_id, $mode, $reason, $actor);
         });
 
         return $this->show($adId);

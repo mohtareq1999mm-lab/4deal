@@ -32,6 +32,7 @@ use Modules\Subscriptions\Models\Subscription;
  * @property int|null $subscription_id
  * @property int|null $subscription_position
  * @property bool $show_on_home_page
+ * @property int $review_count
  * @property int $good_review_count
  * @property numeric-string|float $rating_average
  * @property string $title

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * `ads:purge` removed an ad for good, one month after it was deleted. Dispatched after the removal committed; Epic 9
- * removes the ad's reviews on it.
+ * clears the ad's review stars and text on it (Epic 9 D11).
  */
 class AdPurged implements ShouldDispatchAfterCommit
 {

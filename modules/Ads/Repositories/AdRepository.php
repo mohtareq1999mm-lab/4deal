@@ -88,6 +88,13 @@ interface AdRepository
     public function update(Ad $ad, array $attributes): Ad;
 
     /**
+     * Writes the ad's review numbers, which the search index sorts by (Epic 9 D9). Deleted ads are written too.
+     *
+     * @param  array{review_count: int, good_review_count: int, rating_average: float}  $numbers
+     */
+    public function storeReviewNumbers(int $adId, array $numbers): void;
+
+    /**
      * The ad's open revision, locked; call inside a transaction.
      */
     public function openRevisionForUpdate(Ad $ad): ?AdRevision;

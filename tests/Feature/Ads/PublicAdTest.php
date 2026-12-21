@@ -98,7 +98,7 @@ class PublicAdTest extends TestCase
 
         $this->getJson("/api/v1/ads/{$plain->id}")->assertOk()
             ->assertJsonPath('data.is_featured', false)
-            ->assertJsonPath('data.rating', ['ad_stars' => null, 'advertiser_stars' => null])
+            ->assertJsonPath('data.rating', ['ad_stars' => null, 'ad_review_count' => 0, 'advertiser_stars' => null, 'advertiser_review_count' => 0])
             ->assertJsonPath('data.related_ads', []);
         $this->getJson("/api/v1/ads/{$paid->id}")->assertOk()->assertJsonPath('data.is_featured', true);
     }

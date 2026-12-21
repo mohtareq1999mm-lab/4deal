@@ -71,6 +71,10 @@ return [
         'subject' => 'Your ad was reinstated',
         'body' => 'The suspension of your ad ":title" was lifted.',
     ],
+    'review_rejected' => [
+        'subject' => 'Your review was rejected',
+        'body' => 'Your review of the ad ":title" was rejected. You can edit it and it will be reviewed again. Reason:',
+    ],
     'payment_rejected' => [
         'subject' => 'Your payment request was rejected',
         'body' => 'Your payment request for :package was rejected. Reason: :reason. You can send a new request at any time.',

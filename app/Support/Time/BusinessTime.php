@@ -53,6 +53,20 @@ class BusinessTime
     }
 
     /**
+     * Optional Cairo date filters (Y-m-d) as UTC bounds for a query, `Y-m-d H:i:s`: the first second of `$fromDate` and the
+     * last second of `$toDate`. A missing date stays null.
+     *
+     * @return array{0: string|null, 1: string|null}
+     */
+    public function utcRangeOfCairoDates(?string $fromDate, ?string $toDate): array
+    {
+        return [
+            $fromDate === null ? null : $this->fromCairoDate($fromDate)[0]->utc()->format('Y-m-d H:i:s'),
+            $toDate === null ? null : $this->fromCairoDate($toDate)[1]->utc()->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    /**
      * A Cairo date and hour, as `2026-12-25T14:00` (the format `HOUR_FORMAT`), as the instant it names, in UTC.
      */
     public function fromCairoHour(string $value): CarbonImmutable

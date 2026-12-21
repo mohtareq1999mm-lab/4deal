@@ -6,8 +6,10 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Modules\Ads\Enums\ContactEventType;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\PublicAdRepository;
+use Modules\Ads\Support\AdStanding;
 use Modules\Identity\Models\User;
 
 /**
@@ -15,8 +17,6 @@ use Modules\Identity\Models\User;
  */
 class PublicAdService
 {
-    public const EVENT_TYPES = ['whatsapp', 'call'];
-
     public const RELATED_CACHE_KEY = 'ads.related';
 
     public const RELATED_CACHE_SECONDS = 600;
@@ -62,7 +62,7 @@ class PublicAdService
     public function reveal(User $user, int $adId): array
     {
         $ad = $this->find($adId);
-        $this->ads->recordContactEvent($ad, $user->id, 'reveal');
+        $this->ads->recordContactEvent($ad, $user->id, ContactEventType::Reveal);
 
         return [
             'phone' => $ad->show_phone ? $ad->phone : null,
@@ -71,11 +71,22 @@ class PublicAdService
     }
 
     /**
-     * @param  'whatsapp'|'call'  $type
+     * The ad's facts as seen by the user, in any status, deleted included (Epic 9 D2, D3 apply their rules to it): the
+     * owner, the status, whether it is deleted and whether the user pressed "show number" on it, at any time.
      *
+     * @throws ApiException 404 when there is no such ad.
+     */
+    public function standingFor(int $adId, int $userId): AdStanding
+    {
+        $ad = $this->ads->findWithTrashed($adId) ?? throw new ApiException(ErrorCode::NotFound);
+
+        return new AdStanding($ad->user_id, $ad->status, $ad->trashed(), $this->ads->hasContactEvent($adId, $userId, ContactEventType::Reveal));
+    }
+
+    /**
      * @throws ApiException
      */
-    public function recordPress(User $user, int $adId, string $type): void
+    public function recordPress(User $user, int $adId, ContactEventType $type): void
     {
         $this->ads->recordContactEvent($this->find($adId), $user->id, $type);
     }

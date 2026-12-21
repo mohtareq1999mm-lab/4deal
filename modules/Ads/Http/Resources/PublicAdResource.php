@@ -5,6 +5,7 @@ namespace Modules\Ads\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
+use Modules\Ads\Contracts\AdvertiserRatings;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMedia;
 use Modules\Ads\Services\PublicAdService;
@@ -16,7 +17,7 @@ use Modules\Locations\Services\LocationRules;
 
 /**
  * A public ad (D34 to D36): never a number, only whether one is shown. Load `category`, `fieldValues` and `media` first.
- * `rating` is an empty hook until Epic 9; `related_ads` is the cached pick of the leaf category (Epic 8 D11). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
+ * `rating` is the Epic 9 box (D12), only on this page, never on ad cards; `related_ads` is the cached pick of the leaf category (Epic 8 D11). The category is always visible here: an ad in a hidden category is not public (Epic 7 D14).
  *
  * @property Ad $resource
  */
@@ -49,10 +50,27 @@ class PublicAdResource extends JsonResource
             'gallery' => $this->files($media[0] ?? null),
             'media' => (object) array_map(fn ($items): array => $this->files($items), array_diff_key($media, [0 => true])),
             'is_featured' => $ad->subscription_id !== null,
-            'rating' => ['ad_stars' => null, 'advertiser_stars' => null],
+            'rating' => $this->rating($ad),
             'related_ads' => AdCardResource::collection(app(PublicAdService::class)->related($ad))->resolve($request),
             'published_at' => $ad->published_at?->toIso8601String(),
             'expires_at' => $ad->expires_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * The rating box (Epic 9 D12): the ad numbers stored on the ad (D9) and the advertiser rating (D10). Stars are null when their count is 0.
+     *
+     * @return array{ad_stars: float|null, ad_review_count: int, advertiser_stars: float|null, advertiser_review_count: int}
+     */
+    private function rating(Ad $ad): array
+    {
+        $advertiser = app(AdvertiserRatings::class)->forAdvertiser($ad->user_id);
+
+        return [
+            'ad_stars' => $ad->review_count > 0 ? (float) $ad->rating_average : null,
+            'ad_review_count' => (int) $ad->review_count,
+            'advertiser_stars' => $advertiser['stars'],
+            'advertiser_review_count' => $advertiser['count'],
         ];
     }
 

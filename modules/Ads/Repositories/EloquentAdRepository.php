@@ -128,6 +128,12 @@ class EloquentAdRepository implements AdRepository
         return $ad;
     }
 
+    public function storeReviewNumbers(int $adId, array $numbers): void
+    {
+        // A query update fires no model events, so Scout does not sync on its own; the caller reindexes.
+        Ad::withTrashed()->whereKey($adId)->update($numbers);
+    }
+
     public function openRevisionForUpdate(Ad $ad): ?AdRevision
     {
         return $ad->revisions()->where('status', 'open')->lockForUpdate()->first();
