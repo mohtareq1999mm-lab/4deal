@@ -561,3 +561,7 @@ On `epic-9`, not pushed. New decisions in `docs/epic-9/PLAN.md` (user, from the 
 ## 2026-12-21 - Epic 9 built and reviewed (#133)
 
 Code review of `2f6d306...5af7a32` (standards and spec in parallel): no hard violations, no missing requirement. The user decided the two spec gaps: D25 (a review of a purged ad leaves the queue and cannot be decided) and D26 (any suspend closes the ad's open reports as `ad_suspended`), and approved standards items 1 to 6 and 9; fixed in `5ec15a2`. Tickets #126 to #132 closed after CI was green on each. Written: `docs/epic-9/IMPLEMENTATION.md`; `docs/epic-9/README.md` status. No new glossary terms. `epic-9` is pushed and not merged.
+
+## 2026-12-21 - Epic 9 ClickUp after the build
+
+The 10 BE and TEST sub-tasks were set to completed. The epic and the 5 stories were set to in progress, because the FE and UI sub-tasks are still open. A comment on the epic names the closed spec #125, tickets #126 to #133, and D25 and D26. `docs/epic-9/tasks.md` statuses were updated. `docs/clickup.md` has no open lines.
