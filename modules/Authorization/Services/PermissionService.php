@@ -22,6 +22,7 @@ class PermissionService
     private const DEFAULT_ROLE_PERMISSIONS = [
         'مسؤول مدفوعات' => ['coupons.view', 'coupons.manage'],
         'مدير محتوى' => ['home.edit', 'pages.edit', 'pages.publish'],
+        'مراجع إعلانات' => ['reviews.moderate', 'reports.handle'],
     ];
 
     /**

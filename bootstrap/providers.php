@@ -12,6 +12,8 @@ use Modules\Identity\IdentityServiceProvider;
 use Modules\Locations\LocationsServiceProvider;
 use Modules\Notification\NotificationServiceProvider;
 use Modules\Payments\PaymentsServiceProvider;
+use Modules\Reports\ReportsServiceProvider;
+use Modules\Reviews\ReviewsServiceProvider;
 use Modules\Settings\SettingsServiceProvider;
 use Modules\Subscriptions\SubscriptionsServiceProvider;
 
@@ -30,4 +32,6 @@ return [
     SubscriptionsServiceProvider::class,
     PaymentsServiceProvider::class,
     CouponsServiceProvider::class,
+    ReviewsServiceProvider::class,
+    ReportsServiceProvider::class,
 ];

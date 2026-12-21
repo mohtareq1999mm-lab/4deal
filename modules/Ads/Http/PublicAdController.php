@@ -7,6 +7,7 @@ use App\Support\Api\ApiResponse;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Ads\Enums\ContactEventType;
 use Modules\Ads\Http\Requests\ContactEventRequest;
 use Modules\Ads\Http\Resources\PublicAdResource;
 use Modules\Ads\Services\PublicAdService;
@@ -31,11 +32,11 @@ class PublicAdController extends Controller
      *
      * - 404 `http.not_found`: no such ad, or it is not public.
      *
-     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E7-07-01, TC-E7-07-02, TC-E7-07-03, TC-E7-07-04, TC-E8-06-01 to TC-E8-06-06.
+     * **Tests:** TC-E3-09-01, TC-E3-09-02, TC-E3-10-02, TC-E3-10-03, TC-E7-07-01, TC-E7-07-02, TC-E7-07-03, TC-E7-07-04, TC-E8-06-01 to TC-E8-06-06, TC-E9-01-08.
      *
      * @errors http.not_found
      */
-    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `is_featured` (published under a subscription), `rating` (`ad_stars`, `advertiser_stars`; both null until reviews exist), `related_ads` (up to 6 ad cards from the same leaf category), `published_at`, `expires_at`; `seo` (`title`, `description` from title, area and price, never contact details) follows `area`.')]
+    #[Response(200, 'The public ad: `id`, `path`, `title`, `description`, `price`, `category`, `area`, `contact` (`has_phone`, `has_whatsapp`), `values`, `gallery`, `media`, `is_featured` (published under a subscription), `rating` (`ad_stars`, `ad_review_count`, `advertiser_stars`, `advertiser_review_count`: average stars of the approved reviews of this ad and of every ad of its advertiser; stars are null when their count is 0), `related_ads` (up to 6 ad cards from the same leaf category), `published_at`, `expires_at`; `seo` (`title`, `description` from title, area and price, never contact details) follows `area`.')]
     public function show(string $ad): JsonResponse
     {
         return ApiResponse::success(new PublicAdResource($this->ads->find((int) $ad)));
@@ -90,7 +91,7 @@ class PublicAdController extends Controller
     {
         /** @var User $user */
         $user = $request->user('api');
-        $this->ads->recordPress($user, (int) $ad, $request->validated('type'));
+        $this->ads->recordPress($user, (int) $ad, ContactEventType::from($request->validated('type')));
 
         return ApiResponse::message('ad_contact_event_recorded');
     }

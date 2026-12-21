@@ -13,7 +13,7 @@ class AuthorizationSeeder extends Seeder
         $permissions->sync();
 
         $roles = [
-            'مراجع إعلانات' => ['users.view', 'settings.view'],
+            'مراجع إعلانات' => ['users.view', 'settings.view', 'ads.review', 'ads.suspend', 'reviews.moderate', 'reports.handle'],
             'مسؤول مدفوعات' => ['settings.view', 'settings.update_payment_methods', 'payments.view', 'payments.approve', 'payments.reject', 'coupons.view', 'coupons.manage'],
             'مدير محتوى' => ['settings.view', 'legal.edit', 'legal.publish', 'home.edit', 'pages.edit', 'pages.publish'],
             'خدمة عملاء' => ['users.view', 'users.suspend', 'users.activate', 'users.release_mobile'],

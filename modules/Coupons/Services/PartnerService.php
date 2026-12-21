@@ -6,6 +6,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Audit\Support\ChangedFields;
 use Modules\Coupons\Models\Partner;
 use Modules\Coupons\Repositories\CouponBatchRepository;
 use Modules\Coupons\Repositories\CouponRepository;
@@ -86,11 +87,10 @@ class PartnerService
             $partner = $this->partners->findForUpdate($partner->id) ?? $partner;
             $before = $partner->only(self::AUDITED_FIELDS);
             $this->partners->update($partner, $values);
-            $after = $partner->only(self::AUDITED_FIELDS);
-            $changed = array_keys(array_filter($after, fn (mixed $value, string $field): bool => $value !== $before[$field], ARRAY_FILTER_USE_BOTH));
+            [$old, $new] = ChangedFields::between($before, $partner->only(self::AUDITED_FIELDS), strict: true);
 
-            if ($changed !== []) {
-                $this->audit->log('partner.updated', $partner, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)), actor: $actor);
+            if ($new !== []) {
+                $this->audit->log('partner.updated', $partner, $old, $new, actor: $actor);
             }
 
             return $this->withCounts($partner);

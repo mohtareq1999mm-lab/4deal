@@ -9,7 +9,7 @@ User story: As a visitor, I want a full ad page, so that I can judge the ad befo
 ## Acceptance criteria (word for word)
 
 1. The page shows the category's fields with their labels, images and video, the location, the contact box and the rating box.
-2. The rating box shows the ad's stars and the advertiser's stars; there is no public advertiser page in Release 1.
+2. The rating box shows the ad's stars and the advertiser's stars; there is no public advertiser page in Release 1. (Filled by Epic 9: docs/epic-9/PLAN.md D12.)
 3. Related ads appear on the page (Epic 8).
 4. The page is rendered on the server so search engines can read it.
 
@@ -28,7 +28,7 @@ TEST subtasks are peer tests: run by someone other than the author. Write test c
 
 Decisions: D10, D12, D13, D14 in [PLAN.md](PLAN.md).
 
-1. `GET /api/v1/ads/{ad}` keeps its fields (labelled values, gallery, media, location, contact flags) and adds `is_featured`, `rating` (`ad_stars`, `advertiser_stars`, both null until Epic 9) and `related_ads` (empty until Epic 8; Epic 8 D11 fills it with up to 6 ad cards).
+1. `GET /api/v1/ads/{ad}` keeps its fields (labelled values, gallery, media, location, contact flags) and adds `is_featured`, `rating` (`ad_stars`, `advertiser_stars`, both null until Epic 9; Epic 9 D12 adds the counts) and `related_ads` (empty until Epic 8; Epic 8 D11 fills it with up to 6 ad cards).
 2. The page needs no login and never carries phone or WhatsApp numbers; numbers come only from the signed-in contact reveal.
 3. An ad in a hidden category (or under a hidden ancestor) or in a hidden area (or governorate) answers 404 to visitors, also for the contact reveal (D14). The owner still sees it in their own list.
 4. Server-side rendering is done by the frontend repo; the backend gives the data in the reader's language.

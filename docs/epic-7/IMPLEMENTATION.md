@@ -13,7 +13,7 @@ Integration branch: `epic-7` (from `main` at `fc43301`). Spec #99.
 | #102 | `GET /api/v1/ads` with `q`, `page`, `per_page`; the ad card; 503 `search.unavailable` with `Retry-After: 30` and a 2 s timeout; `search:check` (scheduler every minute) with down, 30-minute reminder and back mails; `search:check --test-alert`. | `modules/Ads` (PublicAdSearchController, PublicAdSearchService, MeilisearchPublicAdSearchRepository, SearchHealth, SearchCheckCommand), `app/Support/Mail/SearchAlertMail` | TC-E7-02-01, -04 to -08, TC-E7-06-01 to -03, TC-E7-01-08, -09 |
 | #103 | Filters `category`, `area`, `filters[field id]` (number and date min/max, single choice, multi choice, yes or no). Unknown or hidden category, area, field or option answers 422. | `modules/Ads/Services/PublicAdFilters` | TC-E7-03-01 to -08 |
 | #104 | `sort`: relevance, category, newest, price_asc, price_desc, featured, good_reviews. Category order is `placement_rank` then newest (rank is 2 for every ad until Epic 8). | `modules/Ads` (SearchAdsRequest, repository sort rules), `config/scout.php` | TC-E7-04-01 to -04, TC-E7-05-01 to -05 |
-| #105 | Ad page adds `is_featured`, `rating` (nulls until Epic 9) and `related_ads` (empty until Epic 8). | `modules/Ads/Http/Resources/PublicAdResource` | TC-E7-07-01 to -03 |
+| #105 | Ad page adds `is_featured`, `rating` (nulls until Epic 9; Epic 9 D12) and `related_ads` (empty until Epic 8). | `modules/Ads/Http/Resources/PublicAdResource` | TC-E7-07-01 to -03 |
 | #106 | Epic close: code review and fixes (below), the ad price accepts Arabic digits (D20), this file. | `modules/Ads/Services/AdInput`, `CreateAdRequest` | TC-E7-02-09 |
 
 ## Runbook (search down)
@@ -44,7 +44,7 @@ Two parallel reviews of `fc43301...948efdd`, standards and spec, shown apart. Fi
 - No price min/max filter (not in the story). The Arabic decimal separator is not mapped.
 - The ad page `values` hold raw ids and values by field id, with no per-field label texts. Follow-up if the frontend needs them.
 - If the whole server is down, no alert goes out (Epic 11, E11-05).
-- Review columns are 0 until Epic 9.
+- Review columns are 0 until Epic 9. (Epic 9: docs/epic-9/PLAN.md D9.)
 - `CategoryTree` and `LocationTree` are cached 10 minutes; a category or area created outside the services can look unknown to the filter for a short time.
 
 ## Open

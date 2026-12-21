@@ -4,6 +4,7 @@ namespace Modules\Ads\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Ads\Enums\SuspensionMode;
 
 class SuspendAdRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class SuspendAdRequest extends FormRequest
              *
              * @example correction
              */
-            'mode' => ['required', Rule::in(['correction', 'final'])],
+            'mode' => ['required', Rule::enum(SuspensionMode::class)],
         ];
     }
 }
