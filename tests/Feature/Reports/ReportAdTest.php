@@ -5,11 +5,13 @@ namespace Tests\Feature\Reports;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Modules\Admin\Models\Admin;
 use Modules\Ads\Models\Ad;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Models\User;
 use Modules\Reports\Models\ReportReason;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -27,6 +29,13 @@ class ReportAdTest extends TestCase
         $this->withToken(JWTAuth::fromUser($user));
 
         return $user;
+    }
+
+    private function dismissAs(Admin $admin, int $reportId): void
+    {
+        $this->app['auth']->forgetGuards();
+        app('tymon.jwt')->unsetToken();
+        $this->withToken(JWTAuth::fromUser($admin))->postJson("/api/v1/admin/reports/{$reportId}/dismiss")->assertOk()->assertJsonPath('data.status', 'handled');
     }
 
     public function test_t_c_e9_04_03_logged_in_user_reports_a_public_ad_with_a_reason_and_note(): void
@@ -112,14 +121,19 @@ class ReportAdTest extends TestCase
     {
         $ad = Ad::factory()->live()->create();
         $reason = ReportReason::factory()->create();
-        $this->signIn();
+        $user = $this->signIn();
+        $this->artisan('permissions:sync')->assertSuccessful();
+        $role = Role::create(['name' => 'معالج البلاغات', 'guard_name' => 'admin'])->givePermissionTo('reports.handle');
+        $admin = Admin::factory()->create()->assignRole($role);
 
         $first = (int) $this->postJson("/api/v1/ads/{$ad->id}/reports", ['reason_id' => $reason->id])->assertCreated()->json('data.id');
-        // shortcut: the Admin handling endpoint comes with #131, so the report is marked handled directly.
-        DB::table('reports')->where('id', $first)->update(['status' => 'handled', 'outcome' => 'dismissed', 'handled_at' => now()]);
+        $this->dismissAs($admin, $first);
 
+        $this->signIn($user);
         $second = (int) $this->postJson("/api/v1/ads/{$ad->id}/reports", ['reason_id' => $reason->id])->assertCreated()->json('data.id');
-        DB::table('reports')->where('id', $second)->update(['status' => 'handled', 'outcome' => 'dismissed', 'handled_at' => now()]);
+        $this->dismissAs($admin, $second);
+
+        $this->signIn($user);
         $this->postJson("/api/v1/ads/{$ad->id}/reports", ['reason_id' => $reason->id])->assertCreated()->assertJsonPath('data.status', 'open');
         $this->postJson("/api/v1/ads/{$ad->id}/reports", ['reason_id' => $reason->id])->assertStatus(409);
 
