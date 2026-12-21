@@ -16,8 +16,8 @@ Updated 2026-12-21. Older entries below describe the state at their own date.
 
 - Stack: Laravel 13.47, PHP 8.4 required. The local PHP 8.4 install at `%USERPROFILE%\.laramonster\php\8.4` lost `php.exe`, `php.ini` and `extras\`; until it is restored, tests run on `%USERPROFILE%\.laramonster\php\8.5\php.exe`. CI runs PHP 8.4.
 - Repo: `https://github.com/mohtareq1999mm-lab/4deal`. `main` and `dev` hold the same code (`main` has the extra PR merge commits). Each epic is built on `epic-N`, merged into `dev`, then into `main`, only with the user's go-ahead.
-- Done and merged into `dev` and `main`: Epics 1 to 8 and Epic 11 (Epic 7 review fixes in PR #121 and #122, `main` at `417649b`). Each epic's decisions are in `docs/epic-N/PLAN.md`, its build record and runbook in `docs/epic-N/IMPLEMENTATION.md`. Deploy commands: `commendfile.md`.
-- Epic 9 (reviews and reports): built and reviewed on branch `epic-9` (decisions D1 to D26 in `docs/epic-9/PLAN.md`, record in `docs/epic-9/IMPLEMENTATION.md`), spec #125, tickets #126 to #133; not merged into `dev` or `main` (needs the user's go-ahead). `dev` and `main` still lock phpseclib 4.0.4 and fail the CI audit until the merge. Next: Epic 10 (analytics and notifications).
+- Done and merged into `dev` and `main`: Epics 1 to 9 and Epic 11 (Epic 9 in PR #134 and #135, `main` at `2e08fe7`). Each epic's decisions are in `docs/epic-N/PLAN.md`, its build record and runbook in `docs/epic-N/IMPLEMENTATION.md`. Deploy commands: `commendfile.md`.
+- Epic 9 (reviews and reports): built, reviewed and merged (decisions D1 to D26 in `docs/epic-9/PLAN.md`, record in `docs/epic-9/IMPLEMENTATION.md`), spec #125, tickets #126 to #133. Next: Epic 10 (analytics and notifications).
 - Structure: MySQL 8 for production and tests; modules in root `modules/` (namespace `Modules`: Admin, Ads, Audit, Authorization, Catalog, Coupons, Identity, Locations, Notification, Payments, Reports, Reviews, Settings, Subscriptions) + `app/Support`; layering Controller, Service, Repository, Model; separate admins table and guard; JWT (jwt-auth) + own refresh tokens; search on Meilisearch through Scout (index `ads`).
 - Tests: five suites (Unit, Integration, Feature, System, Acceptance), run in CI. See `docs/agent/TESTING.md`. Never run tests against the dev database `4deal`.
 - Planning source: ClickUp space 4Deal (tasks per epic in `docs/epic-N/tasks.md`); ClickUp changes still to make are in `docs/clickup.md`. Specs and tickets: GitHub Issues.
@@ -565,3 +565,7 @@ Code review of `2f6d306...5af7a32` (standards and spec in parallel): no hard vio
 ## 2026-12-21 - Epic 9 ClickUp after the build
 
 The 10 BE and TEST sub-tasks were set to completed. The epic and the 5 stories were set to in progress, because the FE and UI sub-tasks are still open. A comment on the epic names the closed spec #125, tickets #126 to #133, and D25 and D26. `docs/epic-9/tasks.md` statuses were updated. `docs/clickup.md` has no open lines.
+
+## 2026-12-21 - Epic 9 merged
+
+The user asked for the merge. PR #134 merged `epic-9` into `dev` (merge `0e7735a`), and PR #135 merged `dev` into `main` (merge `2e08fe7`). CI passed on both PRs, and `dev` and `main` now hold the same tree. That also brings the phpseclib 4.0.5 update to both. This log entry is on `epic-9` only.
