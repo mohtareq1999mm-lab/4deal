@@ -56,6 +56,7 @@ return [
         'uses_per_coupon' => 'Uses per coupon',
         'package_ids' => 'Packages',
         'partner_id' => 'Partner',
+        'is_active' => 'Active',
         'content' => 'Content',
         'link' => 'Link',
         'position' => 'Position',

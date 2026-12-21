@@ -62,6 +62,7 @@ return [
         'ad_id' => 'الإعلان',
         'is_override' => 'تجاوز المشرف',
         'partner_id' => 'الشريك',
+        'is_active' => 'مفعّل',
     ],
     'nomination_withdrawn' => 'أوقف المالك زر الصفحة الرئيسية.',
 ];

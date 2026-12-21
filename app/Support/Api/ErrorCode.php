@@ -84,6 +84,8 @@ enum ErrorCode: string
     case ReviewsNotEligible = 'reviews.not_eligible';
     case ReviewsOwnAd = 'reviews.own_ad';
     case ReviewsAlreadyExists = 'reviews.already_exists';
+    case ReportsOwnAd = 'reports.own_ad';
+    case ReportsAlreadyOpen = 'reports.already_open';
     case SearchUnavailable = 'search.unavailable';
     case ServerError = 'server.error';
 
@@ -101,8 +103,8 @@ enum ErrorCode: string
             self::CannotEditOwnRoles,self::CannotGrantUnheldPermission, self::RoleLocked => 403,
             self::Unauthenticated, self::InvalidCredentials, self::GoogleOnlyAccount, self::GoogleTokenInvalid, self::TokenExpired, self::RefreshReused, self::WrongGuard => 401,
             self::AccountSuspended, self::AccountDeactivated, self::PasswordChangeRequired, self::RegistrationsDisabled, self::GoogleDisabled => 403,
-            self::Forbidden, self::ReviewsNotEligible, self::ReviewsOwnAd => 403,
-            self::ReviewsAlreadyExists => 409,
+            self::Forbidden, self::ReviewsNotEligible, self::ReviewsOwnAd, self::ReportsOwnAd => 403,
+            self::ReviewsAlreadyExists, self::ReportsAlreadyOpen => 409,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
             self::TooManyRequests, self::TooManyAttempts => 429,

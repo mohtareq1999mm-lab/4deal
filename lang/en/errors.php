@@ -117,6 +117,10 @@ return [
         'own_ad' => 'You cannot review your own ad.',
         'already_exists' => 'You have already reviewed this ad. Edit your review instead.',
     ],
+    'reports' => [
+        'own_ad' => 'You cannot report your own ad.',
+        'already_open' => 'You have already reported this ad. We will review your report.',
+    ],
     'search' => [
         'unavailable' => 'Search is unavailable right now. Please try again shortly.',
     ],
