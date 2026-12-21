@@ -2,7 +2,7 @@
 
 namespace Modules\Reviews\Services;
 
-use Modules\Ads\Services\AdSearchIndexService;
+use Modules\Ads\Services\AdRatingService;
 use Modules\Reviews\Repositories\ReviewRepository;
 
 /**
@@ -11,7 +11,7 @@ use Modules\Reviews\Repositories\ReviewRepository;
  */
 class ReviewNumbersService
 {
-    public function __construct(private ReviewRepository $reviews, private AdSearchIndexService $index) {}
+    public function __construct(private ReviewRepository $reviews, private AdRatingService $ads) {}
 
     /**
      * @param  array<int|null>  $adIds  A purged review has no ad (D11).
@@ -20,7 +20,7 @@ class ReviewNumbersService
     public function refresh(array $adIds, array $advertiserIds): void
     {
         foreach (array_unique(array_filter($adIds)) as $adId) {
-            $this->index->storeReviewNumbers($adId, $this->reviews->adNumbers($adId));
+            $this->ads->storeReviewNumbers($adId, $this->reviews->adNumbers($adId));
         }
 
         foreach (array_unique($advertiserIds) as $advertiserId) {

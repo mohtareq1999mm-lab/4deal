@@ -7,6 +7,7 @@ use App\Support\Api\ErrorCode;
 use App\Support\Time\BusinessTime;
 use Carbon\CarbonImmutable;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\AdRepository;
 use Modules\Identity\Models\User;
@@ -73,7 +74,7 @@ class AllowanceService
             return false;
         }
 
-        $isFinalSuspension = $ad->status === AdStatus::Suspended && $ad->suspension_mode === 'final';
+        $isFinalSuspension = $ad->status === AdStatus::Suspended && $ad->suspension_mode === SuspensionMode::Final->value;
 
         return ! ($isFinalSuspension && $ad->published_at !== null && $this->renewalIsOn() && $this->time->monthlyCycle($ad->published_at, 1)->lessThanOrEqualTo(now()));
     }

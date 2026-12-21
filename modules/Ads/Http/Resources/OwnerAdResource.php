@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdMedia;
 use Modules\Ads\Services\AdEditService;
@@ -65,7 +66,7 @@ class OwnerAdResource extends JsonResource
             'renewable_at' => $renewableAt?->toIso8601String(),
             'open_revision' => $revision === null ? null : ['id' => $revision->id, 'type' => $revision->type, 'status' => $revision->status, 'submitted_at' => $revision->submitted_at?->toIso8601String(), 'proposed' => (object) $revision->payload, 'reason' => $revision->reason],
             'rejection_reason' => $ad->status === AdStatus::Rejected ? $ad->rejection_reason : null,
-            'suspension' => $ad->status === AdStatus::Suspended ? ['mode' => $ad->suspension_mode, 'reason' => $ad->suspension_reason, 'corrections_left' => $ad->suspension_mode === 'correction' ? max(0, AdReviewService::MAX_CORRECTIONS - $ad->correction_count) : 0] : null,
+            'suspension' => $ad->status === AdStatus::Suspended ? ['mode' => $ad->suspension_mode, 'reason' => $ad->suspension_reason, 'corrections_left' => $ad->suspension_mode === SuspensionMode::Correction->value ? max(0, AdReviewService::MAX_CORRECTIONS - $ad->correction_count) : 0] : null,
             'free_resubmit' => app(AdEditService::class)->freeResubmit($ad),
             'can_delete' => $ad->published_at === null,
             'submitted_at' => $ad->submitted_at?->toIso8601String(),

@@ -7,6 +7,7 @@ use App\Support\Api\ApiResponse;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Ads\Enums\ContactEventType;
 use Modules\Ads\Http\Requests\ContactEventRequest;
 use Modules\Ads\Http\Resources\PublicAdResource;
 use Modules\Ads\Services\PublicAdService;
@@ -90,7 +91,7 @@ class PublicAdController extends Controller
     {
         /** @var User $user */
         $user = $request->user('api');
-        $this->ads->recordPress($user, (int) $ad, $request->validated('type'));
+        $this->ads->recordPress($user, (int) $ad, ContactEventType::from($request->validated('type')));
 
         return ApiResponse::message('ad_contact_event_recorded');
     }

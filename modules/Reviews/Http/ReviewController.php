@@ -8,6 +8,7 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Identity\Models\User;
+use Modules\Reviews\Http\Requests\PublicReviewListRequest;
 use Modules\Reviews\Http\Requests\ReviewRequest;
 use Modules\Reviews\Http\Resources\MyReviewResource;
 use Modules\Reviews\Http\Resources\PublicReviewResource;
@@ -26,14 +27,15 @@ class ReviewController extends Controller
      *
      * **Errors**
      *
+     * - 422 `validation.failed`: `per_page` or `page` out of range.
      * - 404 `http.not_found`: no such ad, or it is not public.
      *
      * **Tests:** TC-E9-01-07, TC-E9-01-09, TC-E9-02-01.
      *
-     * @errors http.not_found
+     * @errors validation.failed http.not_found
      */
     #[Response(200, 'A page of approved reviews (`meta` has `page`, `per_page`, `total`, `last_page`).')]
-    public function index(Request $request, int $ad): JsonResponse
+    public function index(PublicReviewListRequest $request, int $ad): JsonResponse
     {
         $page = $this->reviews->approved($ad, ApiResponse::perPage($request));
 

@@ -218,6 +218,30 @@ class ReportQueueTest extends TestCase
         $this->getJson('/api/v1/admin/reports?status=open')->assertOk()->assertJsonPath('meta.total', 0);
     }
 
+    public function test_d26_a_direct_suspend_closes_every_open_report_of_the_ad(): void
+    {
+        $ad = Ad::factory()->live()->create();
+        [$first, $second] = Report::factory()->count(2)->create(['ad_id' => $ad->id])->all();
+        $done = Report::factory()->create(['ad_id' => $ad->id, 'status' => 'handled', 'outcome' => 'dismissed', 'handled_at' => now()->subDay()]);
+        $elsewhere = Report::factory()->create();
+        $admin = $this->actingAsAdminWith(['ads.suspend']);
+
+        $this->postJson("/api/v1/admin/ads/{$ad->id}/suspend", ['reason' => 'محتوى مخالف لسياسة النشر', 'mode' => 'correction'])->assertOk();
+
+        foreach ([$first, $second] as $report) {
+            $fresh = Report::query()->findOrFail($report->id);
+            $this->assertSame(['handled', 'ad_suspended', $admin->id, null], [$fresh->status->value, $fresh->outcome?->value, $fresh->handled_by_admin_id, $fresh->admin_note]);
+            $this->assertNotNull($fresh->handled_at);
+            $entry = AuditEntry::query()->where('event', 'report.ad_suspended')->where('subject_id', $report->id)->sole();
+            $this->assertSame($admin->id, (int) $entry->actor_id);
+            $this->assertSame('محتوى مخالف لسياسة النشر', $entry->reason);
+            $this->assertEquals(['old' => ['الحالة' => 'open'], 'new' => ['الحالة' => 'handled', 'النتيجة' => 'ad_suspended']], $entry->properties->all());
+        }
+        $this->assertSame(2, AuditEntry::query()->where('event', 'report.ad_suspended')->count());
+        $this->assertSame('dismissed', Report::query()->findOrFail($done->id)->outcome?->value);
+        $this->assertSame('open', Report::query()->findOrFail($elsewhere->id)->status->value);
+    }
+
     public function test_t_c_e9_05_08_queue_needs_reports_handle(): void
     {
         $report = Report::factory()->create();

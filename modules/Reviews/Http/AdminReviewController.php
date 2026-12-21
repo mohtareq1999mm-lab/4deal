@@ -22,7 +22,7 @@ class AdminReviewController extends Controller
     /**
      * List the review queue
      *
-     * Reviews oldest first, paginated. Filter by `status` (`pending`, `approved`, `rejected`), `ad_id` and the Cairo dates `created_from` and `created_to`. Each item: `id`, `ad` (`id`, `title`, `status`, `deleted`; null once the ad is purged), `reviewer` (`id`, `name`), `advertiser_id`, `ad_stars`, `advertiser_stars`, `comment`, `status`, `rejection_reason`, `created_at`, `updated_at`. An edited review stays at its place with its new content.
+     * Reviews oldest first, paginated. Filter by `status` (`pending`, `approved`, `rejected`), `ad_id` and the Cairo dates `created_from` and `created_to`. Each item: `id`, `ad` (`id`, `title`, `status`, `deleted`), `reviewer` (`id`, `name`), `advertiser_id`, `ad_stars`, `advertiser_stars`, `comment`, `status`, `rejection_reason`, `created_at`, `updated_at`. An edited review stays at its place with its new content. Reviews of a purged ad are not listed (D25).
      *
      * **Permission:** `reviews.moderate` (Admin bearer token).
      *
@@ -54,9 +54,9 @@ class AdminReviewController extends Controller
      * **Errors**
      *
      * - 404 `http.not_found`: no such review.
-     * - 409 `ads.invalid_state`: the review is not pending.
+     * - 409 `ads.invalid_state`: the review is not pending, or its ad was purged.
      *
-     * **Tests:** TC-E9-02-01, TC-E9-02-02, TC-E9-02-05.
+     * **Tests:** TC-E9-02-01, TC-E9-02-02, TC-E9-02-05, D25.
      *
      * @errors http.not_found ads.invalid_state
      */
@@ -77,9 +77,9 @@ class AdminReviewController extends Controller
      *
      * - 422 `validation.failed`: `reason` missing, under 10 or over 500 characters.
      * - 404 `http.not_found`: no such review.
-     * - 409 `ads.invalid_state`: the review is not pending.
+     * - 409 `ads.invalid_state`: the review is not pending, or its ad was purged.
      *
-     * **Tests:** TC-E9-02-03, TC-E9-02-05, TC-E9-02-09, TC-E9-02-10.
+     * **Tests:** TC-E9-02-03, TC-E9-02-05, TC-E9-02-09, TC-E9-02-10, D25.
      *
      * @errors validation.failed http.not_found ads.invalid_state
      */
@@ -92,7 +92,7 @@ class AdminReviewController extends Controller
     /**
      * Approve reviews in bulk
      *
-     * Approves every pending review in `ids` (1 to 100). Unknown ids and reviews that are not pending are skipped. One audit entry `review.approved` per review; the numbers of each touched ad and advertiser are recomputed once.
+     * Approves every pending review in `ids` (1 to 100). Unknown ids, reviews that are not pending and reviews of a purged ad are skipped. One audit entry `review.approved` per review; the numbers of each touched ad and advertiser are recomputed once.
      *
      * **Permission:** `reviews.moderate` (Admin bearer token).
      *
@@ -116,7 +116,7 @@ class AdminReviewController extends Controller
     /**
      * Reject reviews in bulk
      *
-     * Rejects every pending review in `ids` (1 to 100) with one `reason` of 10 to 500 characters. Unknown ids and reviews that are not pending are skipped. One audit entry `review.rejected` and one notification (app and email) per review.
+     * Rejects every pending review in `ids` (1 to 100) with one `reason` of 10 to 500 characters. Unknown ids, reviews that are not pending and reviews of a purged ad are skipped. One audit entry `review.rejected` and one notification (app and email) per review.
      *
      * **Permission:** `reviews.moderate` (Admin bearer token).
      *

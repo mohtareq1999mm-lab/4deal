@@ -59,6 +59,8 @@ Not in this epic (D22): advertiser replies to reviews, reporting a review, helpf
 | Out of scope (D22) | Advertiser replies, reporting a review, helpful-votes, Admin edits of review text. (Q24) | Not in the stories. | |
 | Earlier docs (D23) | Pointer lines only in the Epic 3 and Epic 7 docs listed above; their text is unchanged. (Q22) | | Rewriting the old criteria. |
 | Glossary (D24) | New terms Review, Advertiser rating, Report, Report reason, Report outcome, with no implementation details. "Good review" stays as it is. (Q29) | | |
+| Reviews of a purged ad (D25) | A review whose ad was purged (`ad_id` null, D11) can no longer be approved or rejected: a single decision answers `ads.invalid_state` (409), a bulk decision lists it under `skipped`. It no longer shows in the Admin review queue. The advertiser rating stays unchanged and no email goes out. (epic review, gap A) | A decision after the purge would change the advertiser rating for an ad that no longer exists. | Deciding it anyway. |
+| Any suspension closes reports (D26) | Every suspension of an ad, also a direct Epic 3 suspend (E3-08), closes every open report on that ad with outcome `ad_suspended` and one `report.ad_suspended` audit entry each, by the suspending Admin with the suspension reason. Reports listens to the Ads event `AdSuspended` (after commit; it now carries the Admin); Ads does not know Reports. `suspend-ad` still closes them in its own transaction, so the listener finds none left. (epic review, gap B) | Open reports on a suspended ad could only be dismissed, which reads as "no violation". | Reports polling the ad status; Ads calling Reports. |
 
 ## Error codes (new)
 
@@ -67,6 +69,10 @@ Not in this epic (D22): advertiser replies to reviews, reporting a review, helpf
 ## Audit
 
 Every review approval and rejection (single and bulk, one entry per review), every report status change (dismiss, suspend from a report, one entry per report closed by a suspension) and every report reason create, change and deactivation writes an audit entry with old and new values. Review audit entries never hold the comment text (D6).
+
+## Epic review fixes (#133, 2026-12-21)
+
+D25 and D26 above. Standards review items fixed: one Cairo-date range helper (`BusinessTime::utcRangeOfCairoDates`) for the Ads and Reviews queues; one changed-fields audit helper (`Modules\Audit\Support\ChangedFields`) for report reasons, partners and packages; one Admin ad shape (`AdminAdBriefResource`) for the review and report queues; Ads gives `AdStanding` (owner, status, deleted, revealed) and Reviews owns the "live, expired and paused accept reviews" rule; the review numbers are written by `AdRatingService` and `AdRepository`, then reindexed as before; enums `ContactEventType` and `SuspensionMode`; the public review list validates `per_page` and `page` (422). Not changed: the D20 grant (by design) and item 8 (precedent).
 
 ## Known limits (accepted)
 

@@ -6,6 +6,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Modules\Ads\Enums\AdStatus;
 use Modules\Ads\Services\PublicAdService;
 use Modules\Reviews\Enums\ReviewStatus;
 use Modules\Reviews\Models\Review;
@@ -16,6 +17,9 @@ use Modules\Reviews\Repositories\ReviewRepository;
  */
 class ReviewService
 {
+    /** A new review is accepted on these ads unless deleted (D3); pending, rejected and suspended ads refuse it. */
+    public const ACCEPTING_STATUSES = [AdStatus::Live, AdStatus::Expired, AdStatus::Paused];
+
     public function __construct(private ReviewRepository $reviews, private PublicAdService $ads, private ReviewNumbersService $numbers) {}
 
     /**
@@ -27,17 +31,17 @@ class ReviewService
      */
     public function create(int $userId, int $adId, array $values): Review
     {
-        $target = $this->ads->reviewTarget($adId, $userId);
+        $ad = $this->ads->standingFor($adId, $userId);
 
-        if ($target['advertiser_id'] === $userId) {
+        if ($ad->advertiserId === $userId) {
             throw new ApiException(ErrorCode::ReviewsOwnAd);
         }
 
-        if (! $target['revealed']) {
+        if (! $ad->revealedByUser) {
             throw new ApiException(ErrorCode::ReviewsNotEligible);
         }
 
-        if (! $target['accepts_reviews']) {
+        if ($ad->deleted || ! in_array($ad->status, self::ACCEPTING_STATUSES, true)) {
             throw new ApiException(ErrorCode::AdsInvalidState);
         }
 
@@ -49,7 +53,7 @@ class ReviewService
             return $this->reviews->create($this->content($values) + [
                 'ad_id' => $adId,
                 'user_id' => $userId,
-                'advertiser_id' => $target['advertiser_id'],
+                'advertiser_id' => $ad->advertiserId,
                 'status' => ReviewStatus::Pending,
             ]);
         } catch (UniqueConstraintViolationException) {

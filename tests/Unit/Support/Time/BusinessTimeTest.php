@@ -50,6 +50,16 @@ class BusinessTimeTest extends TestCase
         $this->assertSame('2027-01-11 21:59:59', $to->utc()->format('Y-m-d H:i:s'));
     }
 
+    public function test_optional_cairo_date_filters_become_a_utc_range(): void
+    {
+        $time = new BusinessTime;
+
+        $this->assertSame(['2027-01-10 22:00:00', '2027-01-12 21:59:59'], $time->utcRangeOfCairoDates('2027-01-11', '2027-01-12'));
+        $this->assertSame([null, '2027-01-12 21:59:59'], $time->utcRangeOfCairoDates(null, '2027-01-12'));
+        $this->assertSame(['2027-01-10 22:00:00', null], $time->utcRangeOfCairoDates('2027-01-11', null));
+        $this->assertSame([null, null], $time->utcRangeOfCairoDates(null, null));
+    }
+
     public function test_t_c_e1_08_07_cycle_from_31st_clamps_to_month_end(): void
     {
         $time = new BusinessTime;

@@ -20,13 +20,6 @@ interface AdSearchRepository
     public function findManyForIndex(array $ids): Collection;
 
     /**
-     * Writes the ad's review numbers, which the index sorts by (Epic 9 D9). Deleted ads are written too.
-     *
-     * @param  array{review_count: int, good_review_count: int, rating_average: float}  $numbers
-     */
-    public function storeReviewNumbers(int $adId, array $numbers): void;
-
-    /**
      * Ids of live ads, the only ads that can be in the index, in the categories.
      *
      * @param  list<int>  $categoryIds

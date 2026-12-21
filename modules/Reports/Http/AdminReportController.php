@@ -8,6 +8,7 @@ use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Http\Requests\SuspendAdRequest;
 use Modules\Reports\Http\Requests\DismissReportRequest;
 use Modules\Reports\Http\Requests\ReportQueueRequest;
@@ -86,7 +87,7 @@ class AdminReportController extends Controller
     #[Response(200, 'The report, `handled`, `ad_suspended`, as in the queue.')]
     public function suspendAd(SuspendAdRequest $request, int $report): JsonResponse
     {
-        /** @var array{reason: string, mode: 'correction'|'final'} $values */
+        /** @var array{reason: string, mode: value-of<SuspensionMode>} $values */
         $values = $request->validated();
 
         return ApiResponse::success(new AdminReportResource($this->handling->suspendAd($this->admin($request), $report, $values['reason'], $values['mode'])));

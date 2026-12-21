@@ -3,6 +3,7 @@
 namespace Modules\Ads\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Ads\Enums\ContactEventType;
 use Modules\Ads\Models\Ad;
 
 interface PublicAdRepository
@@ -12,7 +13,7 @@ interface PublicAdRepository
      */
     public function findPublic(int $adId): ?Ad;
 
-    public function recordContactEvent(Ad $ad, int $userId, string $type): void;
+    public function recordContactEvent(Ad $ad, int $userId, ContactEventType $type): void;
 
     /**
      * The ad in any status, soft-deleted ones included (Epic 9 D3 tells a deleted ad from a missing one); null when there is no such row.
@@ -22,7 +23,7 @@ interface PublicAdRepository
     /**
      * True when the user has at least one contact event of this type on the ad, at any time (Epic 9 D2).
      */
-    public function hasContactEvent(int $adId, int $userId, string $type): bool;
+    public function hasContactEvent(int $adId, int $userId, ContactEventType $type): bool;
 
     /**
      * Ids of live, visible, unexpired ads in this leaf category under a running subscription with the `related_ads` right (Epic 8 D11).

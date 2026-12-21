@@ -4,12 +4,14 @@ namespace Tests\Feature\Reviews;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\AdContactEvent;
 use Modules\Audit\Models\AuditEntry;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Models\User;
+use Modules\Reviews\Models\AdvertiserRating;
 use Modules\Reviews\Models\Review;
 use Modules\Reviews\Notifications\ReviewRejectedNotification;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
@@ -352,5 +354,41 @@ class ReviewModerationTest extends TestCase
 
         $this->assertSame('pending', $review->fresh()?->status->value);
         $this->moderator()->getJson('/api/v1/admin/reviews')->assertOk();
+    }
+
+    public function test_d25_a_review_of_a_purged_ad_can_no_longer_be_decided(): void
+    {
+        Storage::fake('media');
+        Notification::fake();
+        $advertiser = User::factory()->create();
+        $gone = Ad::factory()->live()->create(['user_id' => $advertiser->id]);
+        $kept = Ad::factory()->live()->create(['user_id' => $advertiser->id]);
+        $counted = Review::factory()->create(['ad_id' => $kept->id, 'advertiser_stars' => 4]);
+        $this->moderator()->postJson("/api/v1/admin/reviews/{$counted->id}/approve")->assertOk();
+        [$first, $second] = Review::factory()->count(2)->create(['ad_id' => $gone->id, 'advertiser_stars' => 1])->all();
+        $gone->forceFill(['deleted_at' => now()->subMonths(2)])->save();
+        $this->artisan('ads:purge')->assertSuccessful();
+        $this->assertNull($first->fresh()?->ad_id);
+
+        // Gone from the queue, refused one by one and skipped in bulk (D25).
+        $this->assertSame([$counted->id], array_column($this->moderator()->getJson('/api/v1/admin/reviews')->assertOk()->json('data'), 'id'));
+        $this->moderator()->postJson("/api/v1/admin/reviews/{$first->id}/approve")->assertStatus(409)->assertJsonPath('code', 'ads.invalid_state');
+        $this->moderator()->postJson("/api/v1/admin/reviews/{$first->id}/reject", ['reason' => self::REASON])->assertStatus(409)->assertJsonPath('code', 'ads.invalid_state');
+        $this->moderator()->postJson('/api/v1/admin/reviews/bulk-approve', ['ids' => [$first->id, $second->id]])
+            ->assertOk()
+            ->assertJsonPath('data.done', [])
+            ->assertJsonPath('data.skipped', [$first->id, $second->id]);
+        $this->moderator()->postJson('/api/v1/admin/reviews/bulk-reject', ['ids' => [$second->id], 'reason' => self::REASON])
+            ->assertOk()
+            ->assertJsonPath('data.skipped', [$second->id]);
+
+        // The advertiser rating keeps only the review decided before; nothing is audited or sent.
+        $this->assertSame('pending', $first->fresh()?->status->value);
+        $this->assertSame('pending', $second->fresh()?->status->value);
+        $rating = AdvertiserRating::query()->findOrFail($advertiser->id);
+        $this->assertSame([4.0, 1], [(float) $rating->average, (int) $rating->count]);
+        $this->assertSame(1, AuditEntry::query()->where('event', 'review.approved')->count());
+        $this->assertSame(0, AuditEntry::query()->where('event', 'review.rejected')->count());
+        Notification::assertNothingSent();
     }
 }

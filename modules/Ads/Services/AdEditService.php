@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Models\MediaUpload;
 use Modules\Ads\Repositories\AdRepository;
@@ -228,7 +229,7 @@ class AdEditService
     private function assertCanEdit(Ad $ad): void
     {
         if ($ad->status === AdStatus::Suspended) {
-            if ($ad->suspension_mode !== 'correction') {
+            if ($ad->suspension_mode !== SuspensionMode::Correction->value) {
                 throw new ApiException(ErrorCode::AdsInvalidState);
             }
 

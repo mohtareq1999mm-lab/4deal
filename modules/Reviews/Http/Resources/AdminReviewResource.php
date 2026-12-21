@@ -4,6 +4,7 @@ namespace Modules\Reviews\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Ads\Http\Resources\AdminAdBriefResource;
 use Modules\Reviews\Models\Review;
 
 /**
@@ -23,7 +24,7 @@ class AdminReviewResource extends JsonResource
 
         return [
             'id' => $review->id,
-            'ad' => $ad === null ? null : ['id' => $ad->id, 'title' => $ad->title, 'status' => $ad->status->value, 'deleted' => $ad->trashed()],
+            'ad' => $ad === null ? null : new AdminAdBriefResource($ad),
             'reviewer' => ['id' => $review->user_id, 'name' => $review->user->name],
             'advertiser_id' => $review->advertiser_id,
             'ad_stars' => $review->ad_stars,

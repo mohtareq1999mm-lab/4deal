@@ -4,6 +4,7 @@ namespace Modules\Reports\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Ads\Http\Resources\AdminAdBriefResource;
 use Modules\Reports\Models\Report;
 
 /**
@@ -19,12 +20,11 @@ class AdminReportResource extends JsonResource
     public function toArray(Request $request): array
     {
         $report = $this->resource;
-        $ad = $report->ad;
         $admin = $report->handledBy;
 
         return [
             'id' => $report->id,
-            'ad' => ['id' => $ad->id, 'title' => $ad->title, 'status' => $ad->status->value, 'deleted' => $ad->trashed()],
+            'ad' => new AdminAdBriefResource($report->ad),
             'reason' => ['id' => $report->report_reason_id, 'name' => $report->reason->getTranslations('name')],
             'note' => $report->note,
             'reporter' => ['id' => $report->user_id, 'name' => $report->user->name],

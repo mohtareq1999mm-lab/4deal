@@ -4,7 +4,7 @@ namespace Modules\Ads\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Modules\Ads\Services\PublicAdService;
+use Modules\Ads\Enums\ContactEventType;
 
 class ContactEventRequest extends FormRequest
 {
@@ -13,6 +13,7 @@ class ContactEventRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['type' => ['required', 'string', Rule::in(PublicAdService::EVENT_TYPES)]];
+        // A reveal has its own endpoint, `POST /ads/{ad}/contact`.
+        return ['type' => ['required', 'string', Rule::enum(ContactEventType::class)->except(ContactEventType::Reveal)]];
     }
 }

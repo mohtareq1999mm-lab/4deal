@@ -40,6 +40,7 @@ class EloquentReviewRepository implements ReviewRepository
     {
         return Review::query()
             ->with(['ad', 'user'])
+            ->whereNotNull('ad_id')
             ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
             ->when($filters['ad_id'] ?? null, fn ($query, int $adId) => $query->where('ad_id', $adId))
             ->when($filters['from'] ?? null, fn ($query, string $from) => $query->where('created_at', '>=', $from))

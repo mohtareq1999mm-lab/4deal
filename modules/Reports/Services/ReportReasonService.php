@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Audit\Support\ChangedFields;
 use Modules\Reports\Models\ReportReason;
 use Modules\Reports\Repositories\ReportRepository;
 
@@ -59,11 +60,10 @@ class ReportReasonService
             $reason = $this->reports->findReasonForUpdate($reason->id) ?? $reason;
             $before = $this->snapshot($reason);
             $this->reports->updateReason($reason, $values);
-            $after = $this->snapshot($reason);
-            $changed = array_keys(array_filter($after, fn (mixed $value, string $field): bool => $value != $before[$field], ARRAY_FILTER_USE_BOTH));
+            [$old, $new] = ChangedFields::between($before, $this->snapshot($reason));
 
-            if ($changed !== []) {
-                $this->audit->log('report_reason.updated', $reason, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)), actor: $actor);
+            if ($new !== []) {
+                $this->audit->log('report_reason.updated', $reason, $old, $new, actor: $actor);
             }
 
             return $reason;

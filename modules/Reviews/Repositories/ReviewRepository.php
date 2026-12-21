@@ -33,7 +33,7 @@ interface ReviewRepository
     public function findForUpdate(int $reviewId): ?Review;
 
     /**
-     * The review queue (D15), oldest first.
+     * The review queue (D15), oldest first. Reviews of a purged ad are left out (D25).
      *
      * @param  array{status?: string, ad_id?: int, from?: string, to?: string}  $filters  `from` and `to` are UTC date-times.
      * @return LengthAwarePaginator<int, Review>

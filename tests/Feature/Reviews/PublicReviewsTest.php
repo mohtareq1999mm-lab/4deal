@@ -81,4 +81,17 @@ class PublicReviewsTest extends TestCase
         $this->getJson("/api/v1/ads/{$paused->id}/reviews")->assertStatus(404)->assertJsonPath('code', 'http.not_found');
         $this->getJson('/api/v1/ads/999999/reviews')->assertStatus(404)->assertJsonPath('code', 'http.not_found');
     }
+
+    public function test_public_list_validates_per_page_like_the_other_lists(): void
+    {
+        $ad = Ad::factory()->live()->create();
+
+        foreach (['per_page=0', 'per_page=101', 'per_page=abc', 'page=0'] as $query) {
+            $this->getJson("/api/v1/ads/{$ad->id}/reviews?$query")
+                ->assertUnprocessable()
+                ->assertJsonPath('code', 'validation.failed');
+        }
+
+        $this->getJson("/api/v1/ads/{$ad->id}/reviews?per_page=100&page=1")->assertOk()->assertJsonPath('meta.per_page', 100);
+    }
 }

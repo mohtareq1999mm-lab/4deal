@@ -6,9 +6,10 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
-use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\ContactEventType;
 use Modules\Ads\Models\Ad;
 use Modules\Ads\Repositories\PublicAdRepository;
+use Modules\Ads\Support\AdStanding;
 use Modules\Identity\Models\User;
 
 /**
@@ -16,8 +17,6 @@ use Modules\Identity\Models\User;
  */
 class PublicAdService
 {
-    public const EVENT_TYPES = ['whatsapp', 'call'];
-
     public const RELATED_CACHE_KEY = 'ads.related';
 
     public const RELATED_CACHE_SECONDS = 600;
@@ -63,7 +62,7 @@ class PublicAdService
     public function reveal(User $user, int $adId): array
     {
         $ad = $this->find($adId);
-        $this->ads->recordContactEvent($ad, $user->id, 'reveal');
+        $this->ads->recordContactEvent($ad, $user->id, ContactEventType::Reveal);
 
         return [
             'phone' => $ad->show_phone ? $ad->phone : null,
@@ -72,30 +71,22 @@ class PublicAdService
     }
 
     /**
-     * What the Reviews module needs to accept a review (Epic 9 D2, D3): the owner, whether the ad takes new reviews (live,
-     * expired and paused do; pending, rejected, suspended and deleted do not) and whether the user pressed "show number" on it.
-     *
-     * @return array{advertiser_id: int, accepts_reviews: bool, revealed: bool}
+     * The ad's facts as seen by the user, in any status, deleted included (Epic 9 D2, D3 apply their rules to it): the
+     * owner, the status, whether it is deleted and whether the user pressed "show number" on it, at any time.
      *
      * @throws ApiException 404 when there is no such ad.
      */
-    public function reviewTarget(int $adId, int $userId): array
+    public function standingFor(int $adId, int $userId): AdStanding
     {
         $ad = $this->ads->findWithTrashed($adId) ?? throw new ApiException(ErrorCode::NotFound);
 
-        return [
-            'advertiser_id' => $ad->user_id,
-            'accepts_reviews' => ! $ad->trashed() && in_array($ad->status, [AdStatus::Live, AdStatus::Expired, AdStatus::Paused], true),
-            'revealed' => $this->ads->hasContactEvent($adId, $userId, 'reveal'),
-        ];
+        return new AdStanding($ad->user_id, $ad->status, $ad->trashed(), $this->ads->hasContactEvent($adId, $userId, ContactEventType::Reveal));
     }
 
     /**
-     * @param  'whatsapp'|'call'  $type
-     *
      * @throws ApiException
      */
-    public function recordPress(User $user, int $adId, string $type): void
+    public function recordPress(User $user, int $adId, ContactEventType $type): void
     {
         $this->ads->recordContactEvent($this->find($adId), $user->id, $type);
     }

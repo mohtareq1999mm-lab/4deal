@@ -7,6 +7,7 @@ use App\Support\Api\ErrorCode;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Services\SuspensionService;
 use Modules\Audit\Actions\AuditLogger;
 use Modules\Reports\Enums\ReportOutcome;
@@ -54,7 +55,7 @@ class ReportHandlingService
      * report of that ad with outcome `ad_suspended`, one audit entry each. All in one transaction: if the ad cannot be
      * suspended, no report changes.
      *
-     * @param  'correction'|'final'  $mode
+     * @param  value-of<SuspensionMode>  $mode
      *
      * @throws ApiException 404 unknown report or ad; 409 `ads.invalid_state` when the report is handled or the ad is not live or paused
      */
@@ -63,13 +64,26 @@ class ReportHandlingService
         DB::transaction(function () use ($actor, $reportId, $reason, $mode): void {
             $adId = $this->lockOpen($reportId)->ad_id;
             $this->suspensions->suspend($actor, $adId, $reason, $mode);
-
-            foreach ($this->reports->openForAdForUpdate($adId) as $report) {
-                $this->handle($actor, $report, ReportOutcome::AdSuspended, null, $reason);
-            }
+            $this->closeOpenReports($actor, $adId, $reason);
         });
 
         return $this->show($reportId);
+    }
+
+    /**
+     * On `AdSuspended` (D26): any suspension, also a direct one (E3-08), closes every open report of the ad with outcome
+     * `ad_suspended`, one audit entry each. After `suspendAd` there is none left to close.
+     */
+    public function closeForSuspendedAd(Admin $actor, int $adId, string $reason): void
+    {
+        DB::transaction(fn () => $this->closeOpenReports($actor, $adId, $reason));
+    }
+
+    private function closeOpenReports(Admin $actor, int $adId, string $reason): void
+    {
+        foreach ($this->reports->openForAdForUpdate($adId) as $report) {
+            $this->handle($actor, $report, ReportOutcome::AdSuspended, null, $reason);
+        }
     }
 
     /**

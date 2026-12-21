@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Ads\Enums\AdStatus;
+use Modules\Ads\Enums\SuspensionMode;
 use Modules\Ads\Events\AdApproved;
 use Modules\Ads\Events\AdRejected;
 use Modules\Ads\Models\Ad;
@@ -51,13 +52,14 @@ class AdReviewService
      */
     public function queue(array $filters, int $perPage): LengthAwarePaginator
     {
+        [$from, $to] = $this->time->utcRangeOfCairoDates($filters['submitted_from'] ?? null, $filters['submitted_to'] ?? null);
         $query = array_filter([
             'type' => $filters['type'] ?? null,
             'category_ids' => isset($filters['category_id']) ? $this->categoryWithDescendants((int) $filters['category_id']) : null,
             'governorate_id' => $filters['governorate_id'] ?? null,
             'area_id' => $filters['area_id'] ?? null,
-            'from' => isset($filters['submitted_from']) ? $this->time->fromCairoDate($filters['submitted_from'])[0]->utc()->format('Y-m-d H:i:s') : null,
-            'to' => isset($filters['submitted_to']) ? $this->time->fromCairoDate($filters['submitted_to'])[1]->utc()->format('Y-m-d H:i:s') : null,
+            'from' => $from,
+            'to' => $to,
         ], fn (mixed $value): bool => $value !== null);
 
         return $this->ads->paginateReviewQueue($query, $perPage);
@@ -208,7 +210,7 @@ class AdReviewService
     private function recordRejectedCorrectionIsFinal(Ad $ad): bool
     {
         $count = $ad->correction_count + 1;
-        $this->ads->update($ad, ['correction_count' => $count] + ($count >= self::MAX_CORRECTIONS ? ['suspension_mode' => 'final'] : []));
+        $this->ads->update($ad, ['correction_count' => $count] + ($count >= self::MAX_CORRECTIONS ? ['suspension_mode' => SuspensionMode::Final->value] : []));
 
         return $count >= self::MAX_CORRECTIONS;
     }

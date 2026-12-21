@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Admin\Models\Admin;
 use Modules\Audit\Actions\AuditLogger;
+use Modules\Audit\Support\ChangedFields;
 use Modules\Subscriptions\Models\Package;
 use Modules\Subscriptions\Repositories\PackageRepository;
 
@@ -59,9 +60,8 @@ class PackageService
             $package = $this->packages->findForUpdate($package->id) ?? $package;
             $before = $this->snapshot($package);
             $this->packages->update($package, $values);
-            $after = $this->snapshot($package);
-            $changed = array_keys(array_filter($after, fn (mixed $value, string $field): bool => $value != $before[$field], ARRAY_FILTER_USE_BOTH));
-            $this->audit->log('package.updated', $package, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)), actor: $actor);
+            [$old, $new] = ChangedFields::between($before, $this->snapshot($package));
+            $this->audit->log('package.updated', $package, $old, $new, actor: $actor);
 
             return $package;
         });

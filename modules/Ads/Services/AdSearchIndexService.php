@@ -42,18 +42,6 @@ class AdSearchIndexService
     }
 
     /**
-     * Stores the review numbers the Reviews module recomputed for the ad (Epic 9 D9) and reindexes it, so the
-     * `good_reviews` sort follows them. The only way another module writes these `ads` columns.
-     *
-     * @param  array{review_count: int, good_review_count: int, rating_average: float}  $numbers
-     */
-    public function storeReviewNumbers(int $adId, array $numbers): void
-    {
-        $this->ads->storeReviewNumbers($adId, $numbers);
-        $this->reindexAds([$adId]);
-    }
-
-    /**
      * @param  list<int>  $categoryRootIds  Each category and every category below it.
      */
     public function reindexCategorySubtrees(array $categoryRootIds): void

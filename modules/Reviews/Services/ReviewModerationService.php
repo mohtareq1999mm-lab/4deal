@@ -36,18 +36,19 @@ class ReviewModerationService
      */
     public function queue(array $filters, int $perPage): LengthAwarePaginator
     {
+        [$from, $to] = $this->time->utcRangeOfCairoDates($filters['created_from'] ?? null, $filters['created_to'] ?? null);
         $query = array_filter([
             'status' => $filters['status'] ?? null,
             'ad_id' => isset($filters['ad_id']) ? (int) $filters['ad_id'] : null,
-            'from' => isset($filters['created_from']) ? $this->time->fromCairoDate($filters['created_from'])[0]->utc()->format('Y-m-d H:i:s') : null,
-            'to' => isset($filters['created_to']) ? $this->time->fromCairoDate($filters['created_to'])[1]->utc()->format('Y-m-d H:i:s') : null,
+            'from' => $from,
+            'to' => $to,
         ], fn (mixed $value): bool => $value !== null);
 
         return $this->reviews->paginateForAdmin($query, $perPage);
     }
 
     /**
-     * @throws ApiException 404 unknown review; 409 `ads.invalid_state` when the review is not pending
+     * @throws ApiException 404 unknown review; 409 `ads.invalid_state` when the review is not pending or its ad was purged (D25)
      */
     public function approve(Admin $actor, int $reviewId): Review
     {
@@ -57,7 +58,7 @@ class ReviewModerationService
     }
 
     /**
-     * @throws ApiException 404 unknown review; 409 `ads.invalid_state` when the review is not pending
+     * @throws ApiException 404 unknown review; 409 `ads.invalid_state` when the review is not pending or its ad was purged (D25)
      */
     public function reject(Admin $actor, int $reviewId, string $reason): Review
     {
@@ -67,7 +68,7 @@ class ReviewModerationService
     }
 
     /**
-     * Unknown ids and reviews that are not pending are skipped (D7).
+     * Unknown ids, reviews that are not pending and reviews of a purged ad are skipped (D7, D25).
      *
      * @param  list<int>  $reviewIds
      * @return array{done: list<int>, skipped: list<int>}
@@ -105,7 +106,7 @@ class ReviewModerationService
             $review = $this->reviews->findForUpdate($reviewId) ?? throw new ApiException(ErrorCode::NotFound);
 
             // shortcut: no review-specific code in the plan's list (D6), so a decided review reuses `ads.invalid_state`.
-            if ($review->status !== ReviewStatus::Pending) {
+            if (! $this->isDecidable($review)) {
                 throw new ApiException(ErrorCode::AdsInvalidState);
             }
 
@@ -130,7 +131,7 @@ class ReviewModerationService
             foreach ($ids as $id) {
                 $review = $this->reviews->findForUpdate($id);
 
-                if ($review !== null && $review->status === ReviewStatus::Pending) {
+                if ($review !== null && $this->isDecidable($review)) {
                     $decided[] = $this->decide($actor, $review, $to, $reason);
                 }
             }
@@ -145,6 +146,14 @@ class ReviewModerationService
         $done = array_map(fn (Review $review): int => $review->id, $decided);
 
         return ['done' => $done, 'skipped' => array_values(array_diff($ids, $done))];
+    }
+
+    /**
+     * Only a pending review whose ad still exists: a purged ad's review keeps its stars out of every count for good (D25).
+     */
+    private function isDecidable(Review $review): bool
+    {
+        return $review->status === ReviewStatus::Pending && $review->ad_id !== null;
     }
 
     /**
